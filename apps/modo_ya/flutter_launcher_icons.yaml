@@ -5,7 +5,7 @@
 flutter_launcher_icons:
   image_path: "assets/icono/icono.png"
   android: true
-  ios: false
+  ios: true
   # Icono adaptativo: fondo negro y el logo transparente con margen, para que
   # el recorte redondo/cuadrado de cada celular no lo corte.
   adaptive_icon_background: "#000000"
