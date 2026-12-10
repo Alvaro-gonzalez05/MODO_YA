@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r14",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Rider: así arranca tu *jornada*.",
+   "pause": 0.2
+  },
+  {
+   "id": "conectar",
+   "text": "Tocás *Conectarme*…",
+   "pause": 0.12
+  },
+  {
+   "id": "viaje",
+   "text": "te entra un *viaje*, lo aceptás y salís.",
+   "pause": 0.2
+  },
+  {
+   "id": "papeles",
+   "text": "Tus papeles, *al día*, adentro de la app.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA Riders*. Sumate.",
+   "pause": 0.3
+  }
+ ]
+}

@@ -22,12 +22,30 @@ ENV = os.path.join(os.path.dirname(__file__), "..", ".env")
 MODELS = ["gemini-3.8-flash-tts", "gemini-2.5-pro-preview-tts", "gemini-2.5-flash-preview-tts"]
 
 
-def api_key() -> str:
+def api_key(nombre: str = "GEMINI_DEMO_API_KEY") -> str:
     with open(ENV, encoding="utf-8") as f:
         for line in f:
-            if line.startswith("GEMINI_DEMO_API_KEY="):
-                return line.split("=", 1)[1].strip().strip('"')
-    sys.exit("No encontré GEMINI_DEMO_API_KEY en marketing/videos/.env")
+            if line.startswith(nombre + "="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    sys.exit(f"No encontré {nombre} en marketing/videos/.env")
+
+
+def synth_openrouter(prompt: str, voice: str, model: str) -> bytes:
+    """El MISMO modelo y la misma voz, por OpenRouter: para cuando el plan gratis de Gemini se agota (429).
+    No es un plan B con otra voz: es otra puerta al mismo modelo."""
+    import io
+    import wave
+
+    body = {"model": f"google/{model}", "input": prompt, "voice": voice, "response_format": "wav"}
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/audio/speech",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key('OPENROUTER_API_KEY')}"},
+    )
+    with urllib.request.urlopen(req, timeout=180) as r:
+        w = wave.open(io.BytesIO(r.read()))
+    assert w.getframerate() == 24000 and w.getsampwidth() == 2 and w.getnchannels() == 1, "OpenRouter devolvió otro formato de audio"
+    return w.readframes(w.getnframes())
 
 
 def synth(text: str, voice: str, style: str, model: str) -> bytes:
@@ -52,8 +70,14 @@ def synth(text: str, voice: str, style: str, model: str) -> bytes:
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key()})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        d = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code != 429:
+            raise
+        print("   Gemini sin cupo hoy: mismo modelo por OpenRouter")
+        return synth_openrouter(prompt, voice, model)
     part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
     return base64.b64decode(part["data"])  # PCM 16-bit, 24 kHz, mono
 

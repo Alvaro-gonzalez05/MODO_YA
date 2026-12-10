@@ -1,0 +1,214 @@
+{
+ "total": 8.31,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.18
+  },
+  {
+   "id": "mandar",
+   "start": 1.3,
+   "end": 2.31
+  },
+  {
+   "id": "repartir",
+   "start": 2.43,
+   "end": 3.76
+  },
+  {
+   "id": "todo",
+   "start": 3.96,
+   "end": 6.12
+  },
+  {
+   "id": "cierre",
+   "start": 6.37,
+   "end": 8.01
+  }
+ ],
+ "words": [
+  {
+   "w": "Una",
+   "start": 0.2,
+   "end": 0.42,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "app",
+   "start": 0.42,
+   "end": 0.62,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "para",
+   "start": 0.62,
+   "end": 0.82,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pedir…",
+   "start": 0.82,
+   "end": 1.12,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "para",
+   "start": 1.44,
+   "end": 1.52,
+   "k": false,
+   "scene": "mandar"
+  },
+  {
+   "w": "mandar",
+   "start": 1.52,
+   "end": 1.74,
+   "k": true,
+   "scene": "mandar"
+  },
+  {
+   "w": "lo",
+   "start": 1.74,
+   "end": 1.88,
+   "k": false,
+   "scene": "mandar"
+  },
+  {
+   "w": "que",
+   "start": 1.88,
+   "end": 2.08,
+   "k": false,
+   "scene": "mandar"
+  },
+  {
+   "w": "sea…",
+   "start": 2.08,
+   "end": 2.3,
+   "k": false,
+   "scene": "mandar"
+  },
+  {
+   "w": "y",
+   "start": 2.54,
+   "end": 2.7,
+   "k": false,
+   "scene": "repartir"
+  },
+  {
+   "w": "otra",
+   "start": 2.7,
+   "end": 2.9,
+   "k": false,
+   "scene": "repartir"
+  },
+  {
+   "w": "para",
+   "start": 2.9,
+   "end": 3.12,
+   "k": false,
+   "scene": "repartir"
+  },
+  {
+   "w": "los",
+   "start": 3.12,
+   "end": 3.26,
+   "k": false,
+   "scene": "repartir"
+  },
+  {
+   "w": "que",
+   "start": 3.26,
+   "end": 3.44,
+   "k": false,
+   "scene": "repartir"
+  },
+  {
+   "w": "reparten.",
+   "start": 3.44,
+   "end": 3.76,
+   "k": true,
+   "scene": "repartir"
+  },
+  {
+   "w": "Todo",
+   "start": 4.06,
+   "end": 4.24,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "conectado,",
+   "start": 4.24,
+   "end": 4.9,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "en",
+   "start": 4.9,
+   "end": 5.16,
+   "k": true,
+   "scene": "todo"
+  },
+  {
+   "w": "vivo,",
+   "start": 5.16,
+   "end": 5.34,
+   "k": true,
+   "scene": "todo"
+  },
+  {
+   "w": "en",
+   "start": 5.34,
+   "end": 5.68,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 5.68,
+   "end": 6.12,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "MODO",
+   "start": 6.63,
+   "end": 7.01,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 7.01,
+   "end": 7.19,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Bajá",
+   "start": 7.49,
+   "end": 7.63,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "la",
+   "start": 7.63,
+   "end": 7.81,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "tuya.",
+   "start": 7.81,
+   "end": 7.99,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

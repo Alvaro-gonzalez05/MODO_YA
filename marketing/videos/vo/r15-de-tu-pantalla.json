@@ -1,0 +1,25 @@
+{
+ "out": "../public/vo/r15",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Todo empieza en tu *pantalla*…",
+   "pause": 0.12
+  },
+  {
+   "id": "casa",
+   "text": "sigue hasta tu *casa*…",
+   "pause": 0.12
+  },
+  {
+   "id": "ciudad",
+   "text": "y recorre *todo Malargüe*.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. De tu pantalla a tu puerta.",
+   "pause": 0.3
+  }
+ ]
+}

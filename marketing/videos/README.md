@@ -16,6 +16,11 @@ Los videos verticales de marketing de **MODO YA**, hechos con código en
 | `Reel08-Postal` | Malargüe | Payún, Pincheira, Llancanelo, gauchos… y le faltaba delivery. |
 | `Reel09-Tres-Pasos` | Producto | Tutorial: elegís, pagás, lo seguís. |
 | `Reel10-Riders` | Riders | ¿Tenés moto? Termina con el logo de MODO YA Riders. |
+| `Reel11-Por-Dentro` | App real | Celular 3D: entra de espaldas, gira, y las partes de la pantalla real salen flotando. |
+| `Reel12-Agarra-El-Celu` | App real | Una mano agarra el celular, un dedo toca "mandado", los campos se llenan, sale el rider. |
+| `Reel13-Dos-Apps` | App real | Carrusel 3D de tres celulares: pedir, mandar, la app del rider. |
+| `Reel14-Conectate` | Riders | La app del rider: conectarse, aceptar un viaje, papeles al día. |
+| `Reel15-De-Tu-Pantalla` | App real | Un solo zoom hacia atrás: pantalla → mano → casa en el mapa → Malargüe. |
 
 Todos terminan igual: el logo oficial cae y rebota, la frase y "Descargá la app".
 
@@ -43,6 +48,7 @@ src/
     tipo.tsx      <Titular> cinético, <Pastilla>, <Bajada>, <Boton>
     ui.tsx        <Celular>, <Local>, <Paso>, <Codigo>, <Renglon>
     mapa.tsx      <MapaMalargue> (calles reales + la moto), <Eta>
+    celular3d.tsx <Celular3D> que gira, <Mano>, <Dedo>, <Pantalla> con toques y parches
     foto.tsx      <Foto> con movimiento, <Plato>, <Ruleta>
     ritmo.tsx     <Punch>, <Lineas>, <Palabrazo>, <Contador>, <Barrido>, <Nieve>
     mensajes.tsx  <Burbuja> de chat, <Aviso>, <Reloj>
@@ -52,7 +58,8 @@ src/
   reels/               Reel01…Reel10
 public/
   marca/   logo, logo de riders, pin con la moto
-  ia/      comida sobre negro y escenas de Malargüe generadas con IA
+  app/     capturas reales de la app (ficha de Play, 432×768)
+  ia/      comida, escenas de Malargüe y la mano con el celular, generadas con IA
   fotos/   paisajes con licencia libre (CREDITOS.md)
   music/   pistas propias (Lyria y sintetizadas)
   sfx/     efectos (Kenney CC0 + sintetizados)
@@ -82,7 +89,9 @@ reacomoda solo.
 - `"pronunciar"` en `_voz.json` cambia cómo se le escribe una palabra al TTS sin
   cambiar los subtítulos. Así "Malargüe" se dice ma-LAR-güe.
 - La clave de Gemini va en `marketing/videos/.env` (`GEMINI_DEMO_API_KEY`,
-  ignorado por git). El plan gratis da pocos pedidos por día por modelo.
+  ignorado por git). Cuando el plan gratis se agota (429), se pide **el mismo
+  modelo con la misma voz** por OpenRouter (`OPENROUTER_API_KEY`): no cambia
+  cómo suena.
 
 ## Imágenes, música y mapa
 
@@ -93,7 +102,9 @@ node scripts/fotos.mjs                  # paisajes con licencia libre (Openverse
 node scripts/mapa_osm.mjs <osm.xml>     # calles de Malargüe (OpenStreetMap)
 ```
 
-Las dos primeras usan `OPENROUTER_API_KEY` del mismo `.env`. Los prompts de las
+Las dos primeras usan `OPENROUTER_API_KEY` del mismo `.env`. La mano con el
+celular sale con la pantalla en verde: `scripts/mano.py` la recorta y anota
+dónde quedó la pantalla (`src/mapa/mano.json`), y ahí adentro va la captura real. Los prompts de las
 escenas describen Malargüe (calles anchas, acequias, álamos, casas bajas): sin
 eso la IA dibuja Cusco o un suburbio de Estados Unidos.
 

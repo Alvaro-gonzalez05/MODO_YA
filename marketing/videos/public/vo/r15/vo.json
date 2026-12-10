@@ -1,0 +1,174 @@
+{
+ "total": 7.31,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.67
+  },
+  {
+   "id": "casa",
+   "start": 1.79,
+   "end": 2.68
+  },
+  {
+   "id": "ciudad",
+   "start": 2.8,
+   "end": 4.12
+  },
+  {
+   "id": "cierre",
+   "start": 4.37,
+   "end": 7.01
+  }
+ ],
+ "words": [
+  {
+   "w": "Todo",
+   "start": 0.2,
+   "end": 0.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "empieza",
+   "start": 0.7,
+   "end": 1.02,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 1.02,
+   "end": 1.14,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "tu",
+   "start": 1.14,
+   "end": 1.24,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pantalla…",
+   "start": 1.24,
+   "end": 1.67,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "sigue",
+   "start": 1.98,
+   "end": 2.12,
+   "k": false,
+   "scene": "casa"
+  },
+  {
+   "w": "hasta",
+   "start": 2.12,
+   "end": 2.3,
+   "k": false,
+   "scene": "casa"
+  },
+  {
+   "w": "tu",
+   "start": 2.3,
+   "end": 2.42,
+   "k": false,
+   "scene": "casa"
+  },
+  {
+   "w": "casa…",
+   "start": 2.42,
+   "end": 2.68,
+   "k": true,
+   "scene": "casa"
+  },
+  {
+   "w": "y",
+   "start": 2.8,
+   "end": 3.11,
+   "k": false,
+   "scene": "ciudad"
+  },
+  {
+   "w": "recorre",
+   "start": 3.11,
+   "end": 3.47,
+   "k": false,
+   "scene": "ciudad"
+  },
+  {
+   "w": "todo",
+   "start": 3.47,
+   "end": 3.71,
+   "k": true,
+   "scene": "ciudad"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 3.71,
+   "end": 4.12,
+   "k": true,
+   "scene": "ciudad"
+  },
+  {
+   "w": "MODO",
+   "start": 4.64,
+   "end": 4.9,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 4.9,
+   "end": 5.16,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "De",
+   "start": 5.54,
+   "end": 5.68,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 5.68,
+   "end": 5.8,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "pantalla",
+   "start": 5.8,
+   "end": 6.16,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "a",
+   "start": 6.16,
+   "end": 6.62,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 6.62,
+   "end": 6.72,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "puerta.",
+   "start": 6.72,
+   "end": 6.94,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

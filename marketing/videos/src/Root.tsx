@@ -11,6 +11,11 @@ import { REEL07_FRAMES, Reel07Mandados } from "./reels/Reel07Mandados";
 import { REEL08_FRAMES, Reel08Postal } from "./reels/Reel08Postal";
 import { REEL09_FRAMES, Reel09TresPasos } from "./reels/Reel09TresPasos";
 import { REEL10_FRAMES, Reel10Riders } from "./reels/Reel10Riders";
+import { REEL11_FRAMES, Reel11PorDentro } from "./reels/Reel11PorDentro";
+import { REEL12_FRAMES, Reel12AgarraElCelu } from "./reels/Reel12AgarraElCelu";
+import { REEL13_FRAMES, Reel13DosApps } from "./reels/Reel13DosApps";
+import { REEL14_FRAMES, Reel14Conectate } from "./reels/Reel14Conectate";
+import { REEL15_FRAMES, Reel15DeTuPantalla } from "./reels/Reel15DeTuPantalla";
 
 /**
  * Los reels de MODO YA. 1080×1920 a 30 fps, que es el formato de Reels,
@@ -39,6 +44,13 @@ export const RemotionRoot: React.FC = () => (
     <Folder name="Mapa-y-Malargue">
       <Composition id="Reel05-El-Recorrido" component={Reel05ElRecorrido} durationInFrames={REEL05_FRAMES} {...reel} />
       <Composition id="Reel08-Postal" component={Reel08Postal} durationInFrames={REEL08_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="App-real">
+      <Composition id="Reel11-Por-Dentro" component={Reel11PorDentro} durationInFrames={REEL11_FRAMES} {...reel} />
+      <Composition id="Reel12-Agarra-El-Celu" component={Reel12AgarraElCelu} durationInFrames={REEL12_FRAMES} {...reel} />
+      <Composition id="Reel13-Dos-Apps" component={Reel13DosApps} durationInFrames={REEL13_FRAMES} {...reel} />
+      <Composition id="Reel14-Conectate" component={Reel14Conectate} durationInFrames={REEL14_FRAMES} {...reel} />
+      <Composition id="Reel15-De-Tu-Pantalla" component={Reel15DeTuPantalla} durationInFrames={REEL15_FRAMES} {...reel} />
     </Folder>
     <Folder name="Instagram">
       <Still id="Perfil-Foto" component={Avatar} width={1080} height={1080} />

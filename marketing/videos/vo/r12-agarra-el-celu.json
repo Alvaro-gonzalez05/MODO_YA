@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r12",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "¿Necesitás que te lleven *algo*?",
+   "pause": 0.2
+  },
+  {
+   "id": "toca",
+   "text": "Abrís *MODO YA* y tocás *mandado*.",
+   "pause": 0.15
+  },
+  {
+   "id": "completa",
+   "text": "Ponés de dónde lo retira y *a dónde lo lleva*.",
+   "pause": 0.15
+  },
+  {
+   "id": "rider",
+   "text": "Y un *rider* sale para allá. Así de simple.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Mandados en Malargüe.",
+   "pause": 0.3
+  }
+ ]
+}

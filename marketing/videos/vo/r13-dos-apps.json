@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r13",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Una app para *pedir*…",
+   "pause": 0.12
+  },
+  {
+   "id": "mandar",
+   "text": "para *mandar* lo que sea…",
+   "pause": 0.12
+  },
+  {
+   "id": "repartir",
+   "text": "y otra para los que *reparten*.",
+   "pause": 0.2
+  },
+  {
+   "id": "todo",
+   "text": "Todo conectado, *en vivo*, en Malargüe.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Bajá la tuya.",
+   "pause": 0.3
+  }
+ ]
+}

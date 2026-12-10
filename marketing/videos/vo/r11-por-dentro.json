@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r11",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Mirá *MODO YA* por dentro.",
+   "pause": 0.2
+  },
+  {
+   "id": "buscas",
+   "text": "Arriba, buscás lo que *se te antoja*.",
+   "pause": 0.15
+  },
+  {
+   "id": "categorias",
+   "text": "Hamburguesas, pizzas, lomos… *todo Malargüe*.",
+   "pause": 0.15
+  },
+  {
+   "id": "mandado",
+   "text": "Y si necesitás un *mandado*, está a un toque.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Bajala y probala.",
+   "pause": 0.3
+  }
+ ]
+}

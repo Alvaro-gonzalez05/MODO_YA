@@ -1,0 +1,221 @@
+{
+ "total": 10.09,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.22
+  },
+  {
+   "id": "conectar",
+   "start": 1.42,
+   "end": 2.45
+  },
+  {
+   "id": "viaje",
+   "start": 2.57,
+   "end": 5.27
+  },
+  {
+   "id": "papeles",
+   "start": 5.47,
+   "end": 7.62
+  },
+  {
+   "id": "cierre",
+   "start": 7.87,
+   "end": 9.79
+  }
+ ],
+ "words": [
+  {
+   "w": "Rider:",
+   "start": 0.2,
+   "end": 0.28,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "así",
+   "start": 0.2,
+   "end": 0.42,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "arranca",
+   "start": 0.42,
+   "end": 0.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "tu",
+   "start": 0.7,
+   "end": 0.82,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "jornada.",
+   "start": 0.82,
+   "end": 1.22,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Tocás",
+   "start": 1.59,
+   "end": 1.85,
+   "k": false,
+   "scene": "conectar"
+  },
+  {
+   "w": "Conectarme…",
+   "start": 1.85,
+   "end": 2.45,
+   "k": true,
+   "scene": "conectar"
+  },
+  {
+   "w": "te",
+   "start": 2.72,
+   "end": 2.88,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "entra",
+   "start": 2.88,
+   "end": 3.0,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "un",
+   "start": 3.0,
+   "end": 3.14,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "viaje,",
+   "start": 3.14,
+   "end": 3.34,
+   "k": true,
+   "scene": "viaje"
+  },
+  {
+   "w": "lo",
+   "start": 3.82,
+   "end": 3.98,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "aceptás",
+   "start": 3.98,
+   "end": 4.52,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "y",
+   "start": 4.52,
+   "end": 4.96,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "salís.",
+   "start": 4.96,
+   "end": 5.27,
+   "k": false,
+   "scene": "viaje"
+  },
+  {
+   "w": "Tus",
+   "start": 5.6,
+   "end": 5.74,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "papeles,",
+   "start": 5.74,
+   "end": 6.14,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "al",
+   "start": 6.14,
+   "end": 6.42,
+   "k": true,
+   "scene": "papeles"
+  },
+  {
+   "w": "día,",
+   "start": 6.42,
+   "end": 6.66,
+   "k": true,
+   "scene": "papeles"
+  },
+  {
+   "w": "adentro",
+   "start": 6.66,
+   "end": 7.24,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "de",
+   "start": 7.24,
+   "end": 7.34,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "la",
+   "start": 7.34,
+   "end": 7.48,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "app.",
+   "start": 7.48,
+   "end": 7.62,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "MODO",
+   "start": 8.01,
+   "end": 8.31,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA",
+   "start": 8.31,
+   "end": 8.49,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Riders.",
+   "start": 8.49,
+   "end": 9.07,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Sumate.",
+   "start": 9.53,
+   "end": 9.77,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

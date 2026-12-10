@@ -1,0 +1,277 @@
+{
+ "total": 11.612,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.49
+  },
+  {
+   "id": "toca",
+   "start": 1.69,
+   "end": 4.0
+  },
+  {
+   "id": "completa",
+   "start": 4.15,
+   "end": 6.37
+  },
+  {
+   "id": "rider",
+   "start": 6.52,
+   "end": 8.89
+  },
+  {
+   "id": "cierre",
+   "start": 9.14,
+   "end": 11.312
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Necesitás",
+   "start": 0.2,
+   "end": 0.66,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "que",
+   "start": 0.66,
+   "end": 0.78,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "te",
+   "start": 0.78,
+   "end": 0.9,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "lleven",
+   "start": 0.9,
+   "end": 1.12,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "algo?",
+   "start": 1.12,
+   "end": 1.38,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Abrís",
+   "start": 1.81,
+   "end": 2.29,
+   "k": false,
+   "scene": "toca"
+  },
+  {
+   "w": "MODO",
+   "start": 2.29,
+   "end": 2.59,
+   "k": true,
+   "scene": "toca"
+  },
+  {
+   "w": "YA",
+   "start": 2.59,
+   "end": 2.79,
+   "k": true,
+   "scene": "toca"
+  },
+  {
+   "w": "y",
+   "start": 2.79,
+   "end": 3.09,
+   "k": false,
+   "scene": "toca"
+  },
+  {
+   "w": "tocás",
+   "start": 3.09,
+   "end": 3.41,
+   "k": false,
+   "scene": "toca"
+  },
+  {
+   "w": "mandado.",
+   "start": 3.41,
+   "end": 4.0,
+   "k": true,
+   "scene": "toca"
+  },
+  {
+   "w": "Ponés",
+   "start": 4.26,
+   "end": 4.52,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "de",
+   "start": 4.52,
+   "end": 4.84,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "dónde",
+   "start": 4.84,
+   "end": 4.96,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "lo",
+   "start": 4.96,
+   "end": 5.22,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "retira",
+   "start": 5.22,
+   "end": 5.5,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "y",
+   "start": 5.5,
+   "end": 5.72,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "a",
+   "start": 5.72,
+   "end": 5.8,
+   "k": true,
+   "scene": "completa"
+  },
+  {
+   "w": "dónde",
+   "start": 5.8,
+   "end": 5.92,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "lo",
+   "start": 5.92,
+   "end": 6.12,
+   "k": false,
+   "scene": "completa"
+  },
+  {
+   "w": "lleva.",
+   "start": 6.12,
+   "end": 6.34,
+   "k": true,
+   "scene": "completa"
+  },
+  {
+   "w": "Y",
+   "start": 6.65,
+   "end": 6.71,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "un",
+   "start": 6.69,
+   "end": 6.89,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "rider",
+   "start": 6.89,
+   "end": 7.25,
+   "k": true,
+   "scene": "rider"
+  },
+  {
+   "w": "sale",
+   "start": 7.25,
+   "end": 7.57,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "para",
+   "start": 7.57,
+   "end": 7.83,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "allá.",
+   "start": 7.83,
+   "end": 8.03,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "Así",
+   "start": 8.35,
+   "end": 8.45,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "de",
+   "start": 8.45,
+   "end": 8.63,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "simple.",
+   "start": 8.63,
+   "end": 8.89,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "MODO",
+   "start": 9.33,
+   "end": 9.61,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 9.61,
+   "end": 9.81,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Mandados",
+   "start": 10.15,
+   "end": 10.51,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 10.51,
+   "end": 10.79,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 10.79,
+   "end": 11.13,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

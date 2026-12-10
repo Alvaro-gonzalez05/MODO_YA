@@ -40,10 +40,10 @@ Cada pieza cae en uno. La mezcla semanal apunta a 40 / 25 / 20 / 15.
 
 | Pilar | % | Para qué | Reels hechos |
 | --- | --- | --- | --- |
-| **Antojo y producto** | 40% | Frenar el pulgar y mostrar la app | 01 Qué pedir · 02 No salir · 06 Antojo · 09 Tres pasos |
+| **Antojo y producto** | 40% | Frenar el pulgar y mostrar la app | 01 Qué pedir · 02 No salir · 06 Antojo · 09 Tres pasos · 11 Por dentro · 12 Agarrá el celu · 13 Dos apps · 15 De tu pantalla |
 | **Historias de Malargüe** | 25% | Que se identifiquen: "me pasó" | 04 Ir a buscarlo · 07 Mandados |
 | **Mapa y orgullo local** | 20% | Marca: somos de acá, lo ves en vivo | 05 El recorrido · 08 Postal |
-| **Comercios y riders** | 15% | Sumar oferta y repartidores | 03 Tenés un local · 10 Riders |
+| **Comercios y riders** | 15% | Sumar oferta y repartidores | 03 Tenés un local · 10 Riders · 14 Conectate |
 
 ## El perfil
 
@@ -79,6 +79,20 @@ derecha):
 | 9 | Reel 01 · Qué pedir | Cierre de la tanda, el más "meme". |
 
 Después, Reel 10 (riders) cuando se abra la convocatoria.
+
+### La segunda tanda: la app real
+
+Los reels 11 a 15 muestran **pantallas reales de la app** (las capturas de la
+ficha de Play) en un celular 3D que gira, en una mano que lo agarra y con un
+dedo que toca. Son los que responden "¿y cómo es la app?": conviene
+intercalarlos con los de la primera tanda, uno por semana, y fijar el **11 (Por
+dentro)** junto al 09 en el perfil. El **14 (Conectate)** va con el 10 cuando
+se busquen riders.
+
+Para tener más pantallas (catálogo de un local, carrito, seguimiento con el
+mapa), hace falta capturarlas con la app abierta y una cuenta de demostración:
+se ponen en `videos/public/app/` y se usan igual. En las capturas de la cuenta
+de prueba, el nombre "Revisor" se tapa con "Hola, Juli" (`PARCHES_INICIO`).
 
 ## Frecuencia
 

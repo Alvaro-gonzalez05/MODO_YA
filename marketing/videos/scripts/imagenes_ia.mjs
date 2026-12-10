@@ -40,6 +40,10 @@ const IMAGENES = {
   "rider-noche": ["9:16", `${ESCENA} ${PUEBLO} A delivery rider on a 150cc motorcycle with a plain yellow delivery box on the back, riding at dusk down one of these wide streets, motion blur on the background, black helmet, winter jacket, dynamic low angle.`],
   "rider-puerta": ["9:16", `${ESCENA} ${PUEBLO} At the front door of one of these low brick houses with an iron gate, at night, a delivery rider in a helmet hands a warm paper bag of food over the gate to a smiling young person wearing a hoodie. Warm light from the doorway, cold blue night outside.`],
   "cocina-local": ["9:16", `${ESCENA} Inside the small kitchen of a family-run local restaurant in Argentina, a cook packs freshly baked empanadas into a paper bag, warm light, steam, busy but friendly mood.`],
+  // Manos para los reels de "agarrá el celu": la pantalla en verde puro para
+  // recortarla y poner adentro la captura real (scripts/mano.py).
+  "mano-celular": ["9:16", "Studio product photograph: a realistic young adult hand holding a modern black smartphone upright, seen perfectly straight from the front, phone centered and vertical, not tilted, thumb resting on the right edge of the phone, the phone screen is a flat uniform pure bright chroma green (#00FF00) filling the whole display edge to edge with no reflections and no notch content, isolated on a pure solid black background (#000000), soft studio light, no text, no logos."],
+  "dedo": ["1:1", "Studio photograph of a realistic hand with the index finger extended pointing straight up as if about to tap a touchscreen, the hand enters from the bottom of the frame, isolated on a pure solid black background (#000000), soft studio light, no text."],
   "camino-ripio": ["9:16", `${ESCENA} A long empty gravel road crossing a dry Patagonian steppe towards a volcano under a dramatic sky, strong wind, golden hour.`],
 };
 
