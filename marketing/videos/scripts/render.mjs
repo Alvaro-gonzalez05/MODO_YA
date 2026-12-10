@@ -1,53 +1,84 @@
-// Renderiza los reels de MODO YA a out/ y los deja con el audio parejo.
+// Renderiza todo lo de MODO YA (reels, portadas, posts, carruseles y la vista
+// del perfil) a D:\modoya-videos, ordenado por carpeta.
 //
-//   node scripts/render.mjs            # los tres
-//   node scripts/render.mjs Reel01-Que-Pedir
+//   node scripts/render.mjs                    # todo
+//   node scripts/render.mjs Reel01-Que-Pedir   # uno o varios, por id
 //
-// El loudness se normaliza a -14 LUFS, que es lo que piden Instagram y TikTok:
-// si se sube más fuerte, la plataforma lo baja igual y además comprime.
+// Pensado para dejarlo corriendo solo: si una pieza falla, se anota en
+// render.log y sigue con la siguiente. Al final el log dice qué salió y qué no.
+//
+// El audio de los reels se normaliza a -14 LUFS, que es lo que piden Instagram
+// y TikTok: si se sube más fuerte, la plataforma lo baja igual y además comprime.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, unlinkSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-// Los videos terminados salen a D:, no al repo: pesan, y el C: de esta máquina está lleno.
+// Todo a D:, no al repo: pesa, y el C: de esta máquina está lleno.
 const SALIDA = process.env.MODOYA_VIDEOS_OUT ?? "D:/modoya-videos";
+const BUNDLE = join(SALIDA, "bundle");
+const LOG = join(SALIDA, "render.log");
+// Remotion guarda los cuadros en la carpeta temporal mientras renderiza: en C: no entran.
+const TEMP = "D:/cache/tmp";
+const env = { ...process.env, TEMP, TMP: TEMP };
 
-// Sin argumentos, renderiza todos los que estén registrados en src/Root.tsx.
-const todos = () => {
-  const r = spawnSync("npx", ["remotion", "compositions", "src/index.ts", "--quiet"], { cwd: RAIZ, shell: true, encoding: "utf8" });
-  return r.stdout.split(/\s+/).filter((x) => /^Reel\d/.test(x));
-};
-
-const correr = (cmd, args, opciones = {}) => {
-  const r = spawnSync(cmd, args, { stdio: "inherit", cwd: RAIZ, shell: true, ...opciones });
-  if (r.status !== 0) process.exit(r.status ?? 1);
-};
-
+mkdirSync(TEMP, { recursive: true });
 mkdirSync(SALIDA, { recursive: true });
 
-const pedidos = process.argv.slice(2);
-const lista = pedidos.length ? pedidos : todos();
+const correr = (cmd, args) => spawnSync(cmd, args, { stdio: "inherit", cwd: RAIZ, shell: true, env }).status === 0;
+const anotar = (linea) => {
+  console.log(linea);
+  appendFileSync(LOG, `${new Date().toLocaleString("es-AR")}  ${linea}\n`);
+};
 
-for (const id of lista) {
-  const crudo = join(SALIDA, `${id}-crudo.mp4`);
-  const final = join(SALIDA, `${id}.mp4`);
+/** A qué carpeta va cada pieza, según su id. */
+const destino = (id) => {
+  if (/^Reel\d/.test(id)) return { dir: "reels", archivo: `${id}.mp4`, video: true };
+  if (id.startsWith("Portada-")) return { dir: "portadas", archivo: `${id.slice(8)}.png` };
+  const c = id.match(/^(Carrusel-.+)-(\d+)$/);
+  if (c) return { dir: join("carruseles", c[1]), archivo: `${c[2]}.png` };
+  if (id.startsWith("Post-")) return { dir: "posts", archivo: `${id}.png` };
+  return { dir: "perfil", archivo: `${id}.png` };
+};
 
-  console.log(`\n▶ ${id}`);
-  correr("npx", ["remotion", "render", "src/index.ts", id, crudo, "--concurrency=4"]);
-
-  // Audio a -14 LUFS. El video se copia tal cual: no se vuelve a comprimir.
-  correr("ffmpeg", [
-    "-v", "error", "-y",
-    "-i", `"${crudo}"`,
-    "-c:v", "copy",
-    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-    "-c:a", "aac", "-b:a", "192k",
-    `"${final}"`,
-  ]);
-
-  if (existsSync(crudo)) unlinkSync(crudo);
-  console.log(`✓ ${final}`);
+writeFileSync(LOG, "");
+anotar("Armando el bundle…");
+if (!correr("npx", ["remotion", "bundle", "src/index.ts", "--out-dir", BUNDLE, "--log=error"])) {
+  anotar("✗ No se pudo armar el bundle");
+  process.exit(1);
 }
+
+const todos = () => {
+  const r = spawnSync("npx", ["remotion", "compositions", BUNDLE, "--quiet"], { cwd: RAIZ, shell: true, encoding: "utf8", env });
+  return r.stdout.split(/\s+/).filter((x) => /^[A-Z][\w-]+$/.test(x));
+};
+const pedidos = process.argv.slice(2);
+// Primero las imágenes (son rápidas) y después los reels.
+const lista = (pedidos.length ? pedidos : todos()).sort((a, b) => Number(/^Reel/.test(a)) - Number(/^Reel/.test(b)) || a.localeCompare(b));
+
+let bien = 0;
+const mal = [];
+for (const id of lista) {
+  const d = destino(id);
+  mkdirSync(join(SALIDA, d.dir), { recursive: true });
+  const final = join(SALIDA, d.dir, d.archivo);
+  let ok;
+  if (d.video) {
+    anotar(`▶ ${id}`);
+    const crudo = join(SALIDA, d.dir, `${id}-crudo.mp4`);
+    ok =
+      correr("npx", ["remotion", "render", BUNDLE, id, `"${crudo}"`, "--concurrency=4", "--log=error"]) &&
+      // Audio a -14 LUFS. El video se copia tal cual: no se vuelve a comprimir.
+      correr("ffmpeg", ["-v", "error", "-y", "-i", `"${crudo}"`, "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", `"${final}"`]);
+    if (existsSync(crudo)) unlinkSync(crudo);
+  } else {
+    ok = correr("npx", ["remotion", "still", BUNDLE, id, `"${final}"`, "--log=error"]);
+  }
+  if (ok) bien++;
+  else mal.push(id);
+  anotar(`${ok ? "✓" : "✗"} ${id} → ${final}`);
+}
+
+anotar(`Listo: ${bien} bien, ${mal.length} con error${mal.length ? `: ${mal.join(", ")}` : ""}.`);

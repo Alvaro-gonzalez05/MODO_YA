@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { EXPO, pop } from "../anim";
 import { K, titulo } from "./tokens";
@@ -68,6 +68,10 @@ export const Lineas: React.FC<{ cantidad?: number; color?: string; velocidad?: n
 /**
  * Una palabra enorme que cae de golpe y ocupa el cuadro ("¿PIZZA?").
  * Entra grande y desenfocada y se asienta: se siente como un golpe.
+ *
+ * Se mide el ancho real del texto en cada fotograma: si no entra en el cuadro
+ * se achica, y el zoom de entrada se limita para que, en su punto más grande,
+ * tampoco se salga por los costados (antes arrancaba a 2,2× y se cortaba).
  */
 export const Palabrazo: React.FC<{ texto: string; at?: number; size?: number; color?: string; y?: number; wdth?: number }> = ({
   texto,
@@ -78,24 +82,38 @@ export const Palabrazo: React.FC<{ texto: string; at?: number; size?: number; co
   wdth = 125,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width } = useVideoConfig();
+  const ref = useRef<HTMLDivElement>(null);
   const t = pop(frame, fps, at, 12, 0.6);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.offsetWidth; // sin transformaciones: el ancho natural
+    // 0,84 y 0,9 y no 1: encima van el zoom de la escena y el golpe de cámara (hasta ~11% más)
+    const entra = width * 0.84;
+    const encaje = Math.min(1, entra / w);
+    const maximo = Math.max(1, Math.min(2.2, (width * 0.9) / (w * encaje)));
+    el.style.scale = String(encaje * (maximo - (maximo - 1) * t));
+  });
   if (frame < at) return null;
   return (
-    <div
-      style={{
-        ...titulo(size, wdth),
-        color,
-        textAlign: "center",
-        whiteSpace: "nowrap",
-        scale: String(2.2 - 1.2 * t),
-        opacity: Math.min(1, t * 2),
-        filter: `blur(${Math.max(0, (1 - t) * 18)}px)`,
-        translate: `0 ${y}px`,
-        textShadow: "0 18px 40px rgba(0,0,0,0.45)",
-      }}
-    >
-      {texto}
+    <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+      <div
+        ref={ref}
+        style={{
+          ...titulo(size, wdth),
+          color,
+          textAlign: "center",
+          whiteSpace: "nowrap",
+          opacity: Math.min(1, t * 2),
+          filter: `blur(${Math.max(0, (1 - t) * 18)}px)`,
+          translate: `0 ${y}px`,
+          textShadow: "0 18px 40px rgba(0,0,0,0.45)",
+          flexShrink: 0,
+        }}
+      >
+        {texto}
+      </div>
     </div>
   );
 };

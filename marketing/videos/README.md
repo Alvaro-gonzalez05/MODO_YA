@@ -31,7 +31,7 @@ Todos terminan igual: el logo oficial cae y rebota, la frase y "Descargá la app
 
 ```console
 npm run dev       # Remotion Studio en el navegador: ver y retocar antes de renderizar
-npm run render    # todos los reels → D:\modoya-videos
+npm run render    # todo (reels, portadas, posts, carruseles, perfil) → D:\modoya-videos
 node scripts/render.mjs Reel02-No-Salir   # uno solo
 ```
 
@@ -39,8 +39,11 @@ node scripts/render.mjs Reel02-No-Salir   # uno solo
 `Documents/UcoBot/motion-graphics/modo-ya`: el C: de esta máquina no tiene lugar
 para otra copia. En otra compu, `npm install` y listo.
 
-Los videos terminados salen a `D:\modoya-videos` (o a `MODOYA_VIDEOS_OUT`), no
-al repo: pesan, y se suben a Instagram desde ahí. El render normaliza el audio
+Todo sale a `D:\modoya-videos` (o a `MODOYA_VIDEOS_OUT`), no al repo: pesa, y
+se sube a Instagram desde ahí. Queda ordenado en `reels/`, `portadas/` (la
+portada de cada reel, para elegirla al subirlo), `posts/`, `carruseles/` y
+`perfil/` (foto, destacadas y `Perfil-Preview.png`, la maqueta del perfil
+armado). `render.log` dice qué salió bien y qué no. El render normaliza el audio
 a **-14 LUFS**, que es lo que piden Instagram y TikTok.
 
 ```

@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Folder, Still } from "remotion";
-import { Avatar, DESTACADAS, Destacada, Lanzamiento } from "./Instagram";
+import { Avatar, DESTACADAS, Destacada } from "./Instagram";
+import { CARRUSELES, LaminaPost, PERFIL_ALTO, Perfil, PORTADAS, PortadaReel, POSTS } from "./Piezas";
 import { REEL01_FRAMES, Reel01QuePedir } from "./reels/Reel01QuePedir";
 import { REEL02_FRAMES, Reel02NoSalir } from "./reels/Reel02NoSalir";
 import { REEL03_FRAMES, Reel03TenesUnLocal } from "./reels/Reel03TenesUnLocal";
@@ -62,10 +63,29 @@ export const RemotionRoot: React.FC = () => (
     </Folder>
     <Folder name="Instagram">
       <Still id="Perfil-Foto" component={Avatar} width={1080} height={1080} />
-      <Still id="Post-Lanzamiento" component={Lanzamiento} width={1080} height={1350} />
       {DESTACADAS.map((d) => (
         <Still key={d.id} id={d.id} component={() => <Destacada icono={d.icono} texto={d.texto} />} width={1080} height={1080} />
       ))}
+    </Folder>
+    <Folder name="Perfil-Preview">
+      <Still id="Perfil-Preview" component={Perfil} width={1080} height={PERFIL_ALTO} />
+    </Folder>
+    <Folder name="Portadas">
+      {PORTADAS.map((p) => (
+        <Still key={p.id} id={`Portada-${p.id}`} component={() => <PortadaReel {...p} />} width={1080} height={1920} />
+      ))}
+    </Folder>
+    <Folder name="Posts">
+      {POSTS.map((p) => (
+        <Still key={p.id} id={p.id} component={p.componente ?? (() => <LaminaPost {...p.lamina!} />)} width={1080} height={1350} />
+      ))}
+    </Folder>
+    <Folder name="Carruseles">
+      {CARRUSELES.flatMap((c) =>
+        c.laminas.map((l, i) => (
+          <Still key={`${c.id}-${i + 1}`} id={`${c.id}-${i + 1}`} component={() => <LaminaPost {...l} n={String(i + 1)} total={c.laminas.length} />} width={1080} height={1350} />
+        )),
+      )}
     </Folder>
     <Folder name="Comercios-y-Riders">
       <Composition id="Reel03-Tenes-Un-Local" component={Reel03TenesUnLocal} durationInFrames={REEL03_FRAMES} {...reel} />
