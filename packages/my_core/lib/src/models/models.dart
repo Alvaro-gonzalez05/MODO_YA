@@ -198,6 +198,7 @@ class Comercio {
     this.descuento,
     this.abierto = false,
     this.aceptaPedidos = true,
+    this.enHorario = false,
     this.demoraEstimadaMin = 25,
   });
 
@@ -226,6 +227,9 @@ class Comercio {
   /// Calculado en la base con los horarios y el interruptor de pausa.
   final bool abierto;
   final bool aceptaPedidos;
+
+  /// Ahora cae dentro de su horario. Solo así puede abrir (0082).
+  final bool enHorario;
   final int demoraEstimadaMin;
 
   bool get puedePedirEnvios => aprobacion.puedeOperar && direccion.tieneCoordenadas;
@@ -250,6 +254,7 @@ class Comercio {
         descuento: Fila.enteroOpcional(f, 'descuento'),
         abierto: Fila.booleano(f, 'abierto'),
         aceptaPedidos: Fila.booleano(f, 'acepta_pedidos', true),
+        enHorario: Fila.booleano(f, 'en_horario'),
         demoraEstimadaMin: Fila.entero(f, 'demora_estimada_min', 25),
       );
 }

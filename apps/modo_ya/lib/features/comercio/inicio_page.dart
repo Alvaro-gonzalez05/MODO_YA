@@ -400,7 +400,9 @@ class _EstadoLocal extends ConsumerWidget {
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              color: comercio.abierto ? MyColors.success : MyColors.outline,
+              color: comercio.abierto
+                  ? MyColors.success
+                  : (comercio.enHorario ? MyColors.error : MyColors.outline),
               shape: BoxShape.circle,
             ),
           ),
@@ -409,11 +411,13 @@ class _EstadoLocal extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(comercio.abierto ? 'Recibiendo pedidos' : 'Cerrado para la app', style: MyType.labelLg),
+                Text(comercio.abierto ? 'Abierto' : 'Cerrado', style: MyType.labelLg),
                 Text(
-                  comercio.aceptaPedidos
-                      ? (comercio.abierto ? 'Los clientes te ven abierto' : 'Fuera de tu horario')
-                      : 'Pausado a mano',
+                  comercio.abierto
+                      ? 'Recibís pedidos. Se cierra solo cuando termina tu horario'
+                      : comercio.enHorario
+                          ? 'Abrilo para que los clientes te puedan pedir'
+                          : 'Fuera de tu horario: vas a poder abrir cuando empiece',
                   style: MyType.bodySm.copyWith(color: MyColors.secondary),
                 ),
               ],

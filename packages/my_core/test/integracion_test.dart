@@ -231,6 +231,11 @@ void main() {
     await comercios.guardarHorarios([
       for (var d = 0; d < 7; d++) Horario(dia: d, abre: '00:00', cierra: '23:59'),
     ]);
+    // El horario solo no lo abre: nace cerrado y se abre a mano (0082).
+    final cerrado = await comercios.porId(sLocal.comercioId!);
+    expect(cerrado!.enHorario, isTrue);
+    expect(cerrado.abierto, isFalse, reason: 'el local nace cerrado aunque este en horario');
+    await comercios.actualizar(sLocal.comercioId!, aceptaPedidos: true);
     final abierto = await comercios.porId(sLocal.comercioId!);
     expect(abierto!.abierto, isTrue);
   }, timeout: largo);

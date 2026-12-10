@@ -8,6 +8,7 @@ import 'package:my_ui/my_ui.dart';
 import '../../comun/escritorio/escritorio.dart';
 import '../../comun/menu_usuario.dart';
 import '../../comun/notificaciones.dart';
+import 'widgets/abrir_local.dart';
 import 'widgets/pedido.dart';
 
 /// Contenedor de las pantallas del local: barra lateral en la PC, dock en el
@@ -81,14 +82,18 @@ class ComercioShell extends ConsumerWidget {
       estado: comercio == null
           ? null
           : MyPastillaEstado(
-              texto: comercio.abierto ? 'Recibiendo pedidos' : (comercio.aceptaPedidos ? 'Fuera de horario' : 'Pausado'),
+              // Se actualiza sola: el local llega en vivo, y el cierre
+              // automático del horario también es un cambio de la fila.
+              texto: comercio.abierto ? 'Abierto' : (comercio.enHorario ? 'Cerrado' : 'Fuera de horario'),
               detalle: nuevos > 0 ? '$nuevos pedido${nuevos == 1 ? '' : 's'} nuevo${nuevos == 1 ? '' : 's'}' : null,
-              color: comercio.abierto ? MyColors.success : MyColors.outline,
+              color: comercio.abierto
+                  ? MyColors.success
+                  : (comercio.enHorario ? MyColors.error : MyColors.outline),
             ),
       version: versionVisible,
       mostrarDock: enRaiz,
       accionBarra: const MiCampanita(),
-      body: navigationShell,
+      body: AbrirLocalAlEntrar(child: navigationShell),
       ),
     );
   }
