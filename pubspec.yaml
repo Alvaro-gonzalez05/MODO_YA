@@ -10,3 +10,6 @@ workspace:
   - apps/repartidor
   - packages/my_core
   - packages/my_ui
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4

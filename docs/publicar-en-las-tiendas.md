@@ -1,5 +1,8 @@
 # Publicar en Google Play y en la App Store
 
+> El estado de este plan es histórico. Para iOS, ver el relevamiento y la
+> preparación actualizados en `docs/app-store-ios.md` (27/11/2026).
+
 Son dos apps en cada tienda: **MODO YA** (clientes, locales y administración) y
 **MODO YA Rider**. Hoy se distribuyen como APK desde GitHub Releases; esto es lo
 que falta para las tiendas.

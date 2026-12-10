@@ -9,7 +9,7 @@ import 'backend.dart';
 /// Las notificaciones que llegan al celular con la app cerrada.
 ///
 /// Firebase entra **solo como el caño**: los datos siguen en Supabase y la app
-/// los lee de ahí. FCM es lo único que despierta un Android con la app cerrada,
+/// los lee de ahí. FCM despierta el celular con la app cerrada,
 /// porque el sistema operativo mantiene una sola conexión para todas las apps
 /// en vez de una por app.
 ///
@@ -27,11 +27,13 @@ class MyPush {
   /// Llega el `data` que mandó la Edge Function (destino, pedido_id...).
   static final alTocar = StreamController<Map<String, String>>.broadcast();
 
-  /// Solo Android por ahora. iOS necesita cuenta de desarrollador de Apple y
-  /// certificados; Windows no lo soporta FCM (y ahí la app está abierta
+  /// iOS requiere que Firebase y APNs estén configurados para cada app.
+  /// Windows no soporta FCM (y ahí la app está abierta
   /// mientras se usa, así que recibe todo en vivo por Realtime).
   static bool get soportado =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Arranca Firebase. Se llama una vez, antes de `runApp`.
   static Future<void> iniciar() async {
@@ -110,10 +112,15 @@ class MyPush {
 
   static Future<void> _guardar(String token) async {
     try {
-      await Backend.db.rpc('guardar_push_token', params: {
-        'p_token': token,
-        'p_plataforma': 'android',
-      });
+      await Backend.db.rpc(
+        'guardar_push_token',
+        params: {
+          'p_token': token,
+          'p_plataforma': defaultTargetPlatform == TargetPlatform.iOS
+              ? 'ios'
+              : 'android',
+        },
+      );
     } catch (e) {
       debugPrint('MyPush: no se pudo guardar el token: $e');
     }

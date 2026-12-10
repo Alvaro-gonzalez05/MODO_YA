@@ -1,0 +1,55 @@
+name: Verificar iOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/verificar-ios.yml'
+      - 'apps/modo_ya/**'
+      - 'apps/repartidor/**'
+      - 'packages/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+
+jobs:
+  compilar:
+    name: Compilar las dos apps sin firma
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+
+      - name: Preparar dependencias
+        run: flutter pub get
+
+      - name: Tomar la versión del último tag
+        run: |
+          version="$(git describe --tags --abbrev=0 --match 'v[0-9]*' | sed 's/^v//')"
+          IFS=. read -r mayor menor parche <<< "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "BUILD=$((mayor * 10000 + menor * 100 + parche))" >> "$GITHUB_ENV"
+
+      - name: Compilar MODO YA
+        working-directory: apps/modo_ya
+        run: >
+          flutter build ios --release --no-codesign
+          --build-name=${{ env.VERSION }} --build-number=${{ env.BUILD }}
+          --dart-define-from-file=../../env/publico.json
+          --dart-define=MY_VERSION=${{ env.VERSION }}
+          --dart-define=MY_TIENDA=true
+
+      - name: Compilar MODO YA Rider
+        working-directory: apps/repartidor
+        run: >
+          flutter build ios --release --no-codesign
+          --build-name=${{ env.VERSION }} --build-number=${{ env.BUILD }}
+          --dart-define-from-file=../../env/publico.json
+          --dart-define=MY_VERSION=${{ env.VERSION }}
+          --dart-define=MY_TIENDA=true
