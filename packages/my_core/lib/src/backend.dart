@@ -84,6 +84,11 @@ ErrorModoYa traducirError(Object e) {
       final err = detalles['error'] as Map;
       return ErrorModoYa('${err['mensaje']}', codigo: '${err['codigo']}');
     }
+    // `pagar-pedido` contesta los rechazos de negocio (409) como
+    // `{error: "texto"}`: sin esto el cliente leía "HTTP 409" en vez del motivo.
+    if (detalles is Map && detalles['error'] is String) {
+      return ErrorModoYa(detalles['error'] as String, codigo: '${e.status}');
+    }
     return ErrorModoYa('No pudimos completar la operación (HTTP ${e.status}).');
   }
 

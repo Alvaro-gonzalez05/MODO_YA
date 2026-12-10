@@ -517,11 +517,15 @@ Deno.serve(async (req) => {
   const c = (await req.json().catch(() => ({}))) as Cuerpo;
   const accion = c.accion ?? 'pagar';
 
-  // Se simula si no hay credenciales **o si la app no las tenia cuando armo el
-  // token**. Una version instalada sin clave publica manda "token-simulado-…";
-  // si el servidor intentara cobrar eso contra Mercado Pago, fallaria y el
-  // cliente se quedaria sin poder pagar por una actualizacion que no hizo.
-  const simulado = SIMULADO || (c.token ?? '').startsWith('token-simulado');
+  // Se simula solo si el servidor no tiene credenciales. Antes también se
+  // simulaba cuando la app mandaba "token-simulado-…", y eso dejaba que
+  // cualquiera con su sesión llamara a esta función con ese token y se llevara
+  // el pedido (o el Plus) como pagado sin poner un peso. Los instaladores salen
+  // con la clave pública de producción, así que la app real nunca lo manda.
+  const simulado = SIMULADO;
+  if (!SIMULADO && (c.token ?? '').startsWith('token-simulado')) {
+    return responder({ error: 'Esta versión de la app no puede cobrar. Actualizala para pagar.' }, 409);
+  }
 
   // ---- Renovacion automatica (la dispara el cron, no una persona) ----------
 

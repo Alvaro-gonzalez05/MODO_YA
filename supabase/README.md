@@ -803,6 +803,7 @@ el texto del mensaje.
 | `MY007` | el costo del envío cambió entre la cotización y la confirmación |
 | `MY008` | la dirección (o el punto de retiro, o el local) queda fuera de la zona de reparto |
 | `MY009` | no se puede eliminar la cuenta con un pedido en curso |
+| `MY010` | no hay ningún rider conectado para llevar el pedido o el mandado |
 | `42501` | sin permiso o cuenta no aprobada (PostgREST → HTTP 403) |
 
 > No usar la clase `P00xx`: ya está tomada por PL/pgSQL. En particular `P0004`
