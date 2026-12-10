@@ -1,0 +1,361 @@
+{
+ "total": 14.972,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.97
+  },
+  {
+   "id": "mandados",
+   "start": 3.17,
+   "end": 5.01
+  },
+  {
+   "id": "paradas",
+   "start": 5.21,
+   "end": 9.67
+  },
+  {
+   "id": "pago",
+   "start": 9.87,
+   "end": 12.04
+  },
+  {
+   "id": "cierre",
+   "start": 12.29,
+   "end": 14.672
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Te",
+   "start": 0.2,
+   "end": 0.36,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "olvidaste",
+   "start": 0.36,
+   "end": 0.66,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "algo",
+   "start": 0.66,
+   "end": 0.84,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 0.84,
+   "end": 0.94,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "lo",
+   "start": 0.94,
+   "end": 1.02,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "de",
+   "start": 1.02,
+   "end": 1.12,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "tu",
+   "start": 1.12,
+   "end": 1.26,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "vieja?",
+   "start": 1.26,
+   "end": 1.64,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿Tenés",
+   "start": 1.94,
+   "end": 2.16,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "que",
+   "start": 2.16,
+   "end": 2.26,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "llevar",
+   "start": 2.26,
+   "end": 2.42,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "un",
+   "start": 2.42,
+   "end": 2.64,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "sobre?",
+   "start": 2.64,
+   "end": 2.82,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 3.33,
+   "end": 3.75,
+   "k": true,
+   "scene": "mandados"
+  },
+  {
+   "w": "YA",
+   "start": 3.75,
+   "end": 3.83,
+   "k": true,
+   "scene": "mandados"
+  },
+  {
+   "w": "también",
+   "start": 3.83,
+   "end": 4.25,
+   "k": false,
+   "scene": "mandados"
+  },
+  {
+   "w": "hace",
+   "start": 4.25,
+   "end": 4.49,
+   "k": false,
+   "scene": "mandados"
+  },
+  {
+   "w": "mandados.",
+   "start": 4.49,
+   "end": 5.01,
+   "k": true,
+   "scene": "mandados"
+  },
+  {
+   "w": "Farmacia,",
+   "start": 5.38,
+   "end": 5.82,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "kiosco,",
+   "start": 6.08,
+   "end": 6.56,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "lo",
+   "start": 6.68,
+   "end": 6.78,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "que",
+   "start": 6.78,
+   "end": 6.94,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "sea:",
+   "start": 6.94,
+   "end": 7.12,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "el",
+   "start": 7.52,
+   "end": 7.68,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "rider",
+   "start": 7.68,
+   "end": 7.94,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "pasa,",
+   "start": 7.94,
+   "end": 8.24,
+   "k": true,
+   "scene": "paradas"
+  },
+  {
+   "w": "lo",
+   "start": 8.52,
+   "end": 8.7,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "busca",
+   "start": 8.7,
+   "end": 8.92,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "y",
+   "start": 8.92,
+   "end": 9.22,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "te",
+   "start": 9.22,
+   "end": 9.32,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "lo",
+   "start": 9.32,
+   "end": 9.48,
+   "k": false,
+   "scene": "paradas"
+  },
+  {
+   "w": "trae.",
+   "start": 9.48,
+   "end": 9.67,
+   "k": true,
+   "scene": "paradas"
+  },
+  {
+   "w": "Los",
+   "start": 9.96,
+   "end": 10.08,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "mandados",
+   "start": 10.08,
+   "end": 10.36,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "se",
+   "start": 10.36,
+   "end": 10.54,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "pagan",
+   "start": 10.54,
+   "end": 10.68,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "en",
+   "start": 10.68,
+   "end": 10.92,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "efectivo,",
+   "start": 10.92,
+   "end": 11.32,
+   "k": true,
+   "scene": "pago"
+  },
+  {
+   "w": "cuando",
+   "start": 11.46,
+   "end": 11.7,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "te",
+   "start": 11.7,
+   "end": 11.84,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "llega.",
+   "start": 11.84,
+   "end": 12.0,
+   "k": false,
+   "scene": "pago"
+  },
+  {
+   "w": "MODO",
+   "start": 12.4,
+   "end": 12.8,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 12.8,
+   "end": 13.02,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Tu",
+   "start": 13.42,
+   "end": 13.54,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "cadete",
+   "start": 13.54,
+   "end": 13.94,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 13.94,
+   "end": 14.16,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 14.16,
+   "end": 14.46,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

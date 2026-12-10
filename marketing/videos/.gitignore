@@ -1,0 +1,5 @@
+node_modules/
+out/
+.env
+# la versión cruda de la voz, antes de normalizar
+public/vo/*/vo-raw.wav

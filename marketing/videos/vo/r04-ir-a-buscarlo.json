@@ -1,0 +1,35 @@
+{
+ "out": "../public/vo/r04",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Once de la noche. *Malargüe*. Tres bajo cero. Y se te antojó una *pizza*.",
+   "pause": 0.25
+  },
+  {
+   "id": "caminata",
+   "text": "Campera, bufanda, y a caminar: *veinte cuadras* de ida… y veinte de vuelta.",
+   "pause": 0.25
+  },
+  {
+   "id": "llegas",
+   "text": "Llegás congelado. Y la pizza… *fría*.",
+   "pause": 0.35
+  },
+  {
+   "id": "corte",
+   "text": "*Pará*. Rebobinemos.",
+   "pause": 0.3
+  },
+  {
+   "id": "moto",
+   "text": "Pedila en *MODO YA*: el viaje lo hace la moto, y vos *no te movés*.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. El antojo viaja, vos no.",
+   "pause": 0.3
+  }
+ ]
+}

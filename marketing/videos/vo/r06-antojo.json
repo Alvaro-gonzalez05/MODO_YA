@@ -1,0 +1,45 @@
+{
+ "out": "../public/vo/r06",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "¿Qué pinta hoy?",
+   "pause": 0.15
+  },
+  {
+   "id": "pizza",
+   "text": "¿*Pizza*?",
+   "pause": 0.1
+  },
+  {
+   "id": "empanadas",
+   "text": "¿*Empanadas*?",
+   "pause": 0.1
+  },
+  {
+   "id": "lomo",
+   "text": "¿Un *lomo*?",
+   "pause": 0.1
+  },
+  {
+   "id": "burger",
+   "text": "¿*Hamburguesa*?",
+   "pause": 0.1
+  },
+  {
+   "id": "helado",
+   "text": "¿Y de postre, *helado*?",
+   "pause": 0.2
+  },
+  {
+   "id": "todo",
+   "text": "Todo lo que se te antoje en Malargüe, en *una sola app*.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Pedí, y llega ya.",
+   "pause": 0.3
+  }
+ ]
+}

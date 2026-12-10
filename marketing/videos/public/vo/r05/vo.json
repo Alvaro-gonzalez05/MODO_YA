@@ -1,0 +1,256 @@
+{
+ "total": 10.422,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.97
+  },
+  {
+   "id": "sale",
+   "start": 2.22,
+   "end": 3.5
+  },
+  {
+   "id": "cruza",
+   "start": 3.65,
+   "end": 4.48
+  },
+  {
+   "id": "llega",
+   "start": 4.63,
+   "end": 6.69
+  },
+  {
+   "id": "cierre",
+   "start": 6.99,
+   "end": 10.122
+  }
+ ],
+ "words": [
+  {
+   "w": "Esto",
+   "start": 0.2,
+   "end": 0.46,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "es",
+   "start": 0.46,
+   "end": 0.64,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 0.64,
+   "end": 1.2,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Calle",
+   "start": 1.2,
+   "end": 1.54,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "por",
+   "start": 1.54,
+   "end": 1.68,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "calle.",
+   "start": 1.68,
+   "end": 1.97,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Tu",
+   "start": 2.31,
+   "end": 2.37,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "pedido",
+   "start": 2.35,
+   "end": 2.73,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "sale",
+   "start": 2.73,
+   "end": 2.93,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "del",
+   "start": 2.93,
+   "end": 3.09,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "local…",
+   "start": 3.09,
+   "end": 3.5,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "cruza",
+   "start": 3.78,
+   "end": 4.02,
+   "k": false,
+   "scene": "cruza"
+  },
+  {
+   "w": "el",
+   "start": 4.02,
+   "end": 4.2,
+   "k": false,
+   "scene": "cruza"
+  },
+  {
+   "w": "centro…",
+   "start": 4.2,
+   "end": 4.48,
+   "k": true,
+   "scene": "cruza"
+  },
+  {
+   "w": "y",
+   "start": 4.63,
+   "end": 5.27,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "en",
+   "start": 5.27,
+   "end": 5.43,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "minutos",
+   "start": 5.43,
+   "end": 5.83,
+   "k": true,
+   "scene": "llega"
+  },
+  {
+   "w": "está",
+   "start": 5.83,
+   "end": 6.15,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "en",
+   "start": 6.15,
+   "end": 6.25,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "tu",
+   "start": 6.25,
+   "end": 6.37,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "puerta.",
+   "start": 6.37,
+   "end": 6.69,
+   "k": false,
+   "scene": "llega"
+  },
+  {
+   "w": "MODO",
+   "start": 7.24,
+   "end": 7.5,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 7.5,
+   "end": 7.7,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Seguilo",
+   "start": 8.12,
+   "end": 8.3,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 8.3,
+   "end": 8.46,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "vivo,",
+   "start": 8.46,
+   "end": 8.68,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "desde",
+   "start": 8.68,
+   "end": 9.04,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "que",
+   "start": 9.04,
+   "end": 9.3,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "sale",
+   "start": 9.3,
+   "end": 9.42,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "hasta",
+   "start": 9.42,
+   "end": 9.64,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "que",
+   "start": 9.64,
+   "end": 9.82,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "llega.",
+   "start": 9.82,
+   "end": 9.92,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

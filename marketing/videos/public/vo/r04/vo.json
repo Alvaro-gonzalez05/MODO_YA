@@ -1,0 +1,436 @@
+{
+ "total": 22.272,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 4.72
+  },
+  {
+   "id": "caminata",
+   "start": 4.97,
+   "end": 9.77
+  },
+  {
+   "id": "llegas",
+   "start": 10.02,
+   "end": 12.66
+  },
+  {
+   "id": "corte",
+   "start": 13.01,
+   "end": 14.55
+  },
+  {
+   "id": "moto",
+   "start": 14.85,
+   "end": 18.91
+  },
+  {
+   "id": "cierre",
+   "start": 19.16,
+   "end": 21.972
+  }
+ ],
+ "words": [
+  {
+   "w": "Once",
+   "start": 0.2,
+   "end": 0.56,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "de",
+   "start": 0.56,
+   "end": 0.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "la",
+   "start": 0.7,
+   "end": 0.84,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "noche.",
+   "start": 0.84,
+   "end": 1.24,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 1.54,
+   "end": 2.247,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Tres",
+   "start": 2.247,
+   "end": 2.6,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "bajo",
+   "start": 2.6,
+   "end": 2.84,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "cero.",
+   "start": 2.84,
+   "end": 3.18,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Y",
+   "start": 3.18,
+   "end": 3.62,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "se",
+   "start": 3.62,
+   "end": 3.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "te",
+   "start": 3.7,
+   "end": 3.9,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "antojó",
+   "start": 3.9,
+   "end": 4.22,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "una",
+   "start": 4.22,
+   "end": 4.42,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pizza.",
+   "start": 4.42,
+   "end": 4.68,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Campera,",
+   "start": 5.12,
+   "end": 5.68,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "bufanda,",
+   "start": 5.82,
+   "end": 6.22,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "y",
+   "start": 6.22,
+   "end": 6.54,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "a",
+   "start": 6.54,
+   "end": 6.72,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "caminar:",
+   "start": 6.72,
+   "end": 7.16,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "veinte",
+   "start": 7.5,
+   "end": 7.82,
+   "k": true,
+   "scene": "caminata"
+  },
+  {
+   "w": "cuadras",
+   "start": 7.82,
+   "end": 8.22,
+   "k": true,
+   "scene": "caminata"
+  },
+  {
+   "w": "de",
+   "start": 8.22,
+   "end": 8.36,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "ida…",
+   "start": 8.36,
+   "end": 8.58,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "y",
+   "start": 8.58,
+   "end": 9.06,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "veinte",
+   "start": 9.06,
+   "end": 9.28,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "de",
+   "start": 9.28,
+   "end": 9.48,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "vuelta.",
+   "start": 9.48,
+   "end": 9.76,
+   "k": false,
+   "scene": "caminata"
+  },
+  {
+   "w": "Llegás",
+   "start": 10.13,
+   "end": 10.37,
+   "k": false,
+   "scene": "llegas"
+  },
+  {
+   "w": "congelado.",
+   "start": 10.37,
+   "end": 10.97,
+   "k": false,
+   "scene": "llegas"
+  },
+  {
+   "w": "Y",
+   "start": 10.97,
+   "end": 11.29,
+   "k": false,
+   "scene": "llegas"
+  },
+  {
+   "w": "la",
+   "start": 11.29,
+   "end": 11.43,
+   "k": false,
+   "scene": "llegas"
+  },
+  {
+   "w": "pizza…",
+   "start": 11.43,
+   "end": 11.87,
+   "k": false,
+   "scene": "llegas"
+  },
+  {
+   "w": "fría.",
+   "start": 11.87,
+   "end": 12.66,
+   "k": true,
+   "scene": "llegas"
+  },
+  {
+   "w": "Pará.",
+   "start": 13.23,
+   "end": 13.67,
+   "k": true,
+   "scene": "corte"
+  },
+  {
+   "w": "Rebobinemos.",
+   "start": 13.93,
+   "end": 14.55,
+   "k": false,
+   "scene": "corte"
+  },
+  {
+   "w": "Pedila",
+   "start": 14.94,
+   "end": 15.22,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "en",
+   "start": 15.22,
+   "end": 15.5,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "MODO",
+   "start": 15.5,
+   "end": 15.66,
+   "k": true,
+   "scene": "moto"
+  },
+  {
+   "w": "YA:",
+   "start": 15.66,
+   "end": 15.84,
+   "k": true,
+   "scene": "moto"
+  },
+  {
+   "w": "el",
+   "start": 16.3,
+   "end": 16.46,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "viaje",
+   "start": 16.46,
+   "end": 16.66,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "lo",
+   "start": 16.66,
+   "end": 16.8,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "hace",
+   "start": 16.8,
+   "end": 16.96,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "la",
+   "start": 16.96,
+   "end": 17.14,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "moto,",
+   "start": 17.14,
+   "end": 17.36,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "y",
+   "start": 17.36,
+   "end": 17.74,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "vos",
+   "start": 17.74,
+   "end": 18.1,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "no",
+   "start": 18.1,
+   "end": 18.48,
+   "k": true,
+   "scene": "moto"
+  },
+  {
+   "w": "te",
+   "start": 18.48,
+   "end": 18.62,
+   "k": false,
+   "scene": "moto"
+  },
+  {
+   "w": "movés.",
+   "start": 18.62,
+   "end": 18.84,
+   "k": true,
+   "scene": "moto"
+  },
+  {
+   "w": "MODO",
+   "start": 19.34,
+   "end": 19.66,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 19.66,
+   "end": 19.82,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "El",
+   "start": 20.14,
+   "end": 20.32,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "antojo",
+   "start": 20.32,
+   "end": 20.62,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "viaja,",
+   "start": 20.62,
+   "end": 21.18,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "vos",
+   "start": 21.44,
+   "end": 21.52,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "no.",
+   "start": 21.52,
+   "end": 21.7,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

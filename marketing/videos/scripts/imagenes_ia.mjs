@@ -1,0 +1,84 @@
+// Genera con IA (OpenRouter → Gemini) las imágenes que no hay en los bancos
+// libres: comida "de publicidad" sobre negro y escenas de invierno en un pueblo
+// andino. La clave sale de marketing/videos/.env (OPENROUTER_API_KEY).
+//
+//   node scripts/imagenes_ia.mjs            # las que falten
+//   node scripts/imagenes_ia.mjs pizza      # solo esa (la pisa)
+//
+// Las de comida van sobre negro puro a propósito: los reels son negros, y así
+// el plato "flota" sin recortarlo.
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DESTINO = join(RAIZ, "public", "ia");
+const MODELO = "google/gemini-nano-banana-3";
+
+const clave = readFileSync(join(RAIZ, ".env"), "utf8").match(/^OPENROUTER_API_KEY=(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, "");
+if (!clave) throw new Error("Falta OPENROUTER_API_KEY en marketing/videos/.env");
+
+const PLATO =
+  "Professional food advertising photograph, isolated on a pure solid black background (#000000), no table, no props, no text, no logos. Dramatic studio lighting from above with a subtle warm golden-yellow rim light. Ultra sharp, appetizing, glossy, steam where it makes sense. Centered, the whole dish visible with margin around it.";
+const ESCENA = "Cinematic vertical photograph, 35mm, shallow depth of field, realistic, no text, no logos, no brand names.";
+// Cómo es Malargüe: si no se describe, la IA dibuja Cusco o un suburbio yanqui.
+const PUEBLO =
+  "The setting is a small town in southern Mendoza, Argentina, on the flat Patagonian steppe at the foot of the Andes: very wide flat asphalt streets with wide sidewalks and open irrigation ditches, low one-story houses of brick and white or pastel stucco with flat roofs and iron window bars, tall bare poplar trees (alamos) lining the street, dry dusty climate, snowy Andes far in the distance. Not colonial, no cobblestones, no hills with houses.";
+
+const IMAGENES = {
+  pizza: ["1:1", `${PLATO} A whole Argentine muzzarella pizza with melted stretchy cheese, green olives and oregano, seen from a 3/4 high angle.`],
+  empanadas: ["1:1", `${PLATO} Four golden baked Argentine empanadas mendocinas with braided repulgue edge, one broken open showing juicy beef filling with egg and olive.`],
+  lomo: ["1:1", `${PLATO} A huge Argentine lomito sandwich in a crusty bun with steak, ham, cheese, fried egg, lettuce and tomato, cut in half showing the layers.`],
+  burger: ["1:1", `${PLATO} A double smash burger with dripping cheddar cheese, crispy bacon and pickles on a shiny brioche bun, with a few french fries.`],
+  milanesa: ["1:1", `${PLATO} An Argentine milanesa napolitana with melted cheese, tomato sauce and ham, with golden french fries on a white plate.`],
+  helado: ["1:1", `${PLATO} An Argentine ice cream takeaway cup overflowing with dulce de leche and chocolate ice cream scoops.`],
+  papas: ["1:1", `${PLATO} A paper cone overflowing with crispy golden french fries, flying salt crystals.`],
+  "calle-invierno": ["9:16", `${ESCENA} ${PUEBLO} Night in winter: a little snow on the sidewalks and wind blowing it, warm orange street lights, nobody on the street. Cold, lonely mood.`],
+  "cama-celular": ["9:16", `${ESCENA} Point of view of a person lying cozy in bed under a thick blanket at night, holding a smartphone with a glowing screen (screen content not readable), a window with falling snow in the background, warm lamp light. Comfortable mood.`],
+  "rider-noche": ["9:16", `${ESCENA} ${PUEBLO} A delivery rider on a 150cc motorcycle with a plain yellow delivery box on the back, riding at dusk down one of these wide streets, motion blur on the background, black helmet, winter jacket, dynamic low angle.`],
+  "rider-puerta": ["9:16", `${ESCENA} ${PUEBLO} At the front door of one of these low brick houses with an iron gate, at night, a delivery rider in a helmet hands a warm paper bag of food over the gate to a smiling young person wearing a hoodie. Warm light from the doorway, cold blue night outside.`],
+  "cocina-local": ["9:16", `${ESCENA} Inside the small kitchen of a family-run local restaurant in Argentina, a cook packs freshly baked empanadas into a paper bag, warm light, steam, busy but friendly mood.`],
+  "camino-ripio": ["9:16", `${ESCENA} A long empty gravel road crossing a dry Patagonian steppe towards a volcano under a dramatic sky, strong wind, golden hour.`],
+};
+
+const pedidos = process.argv.slice(2);
+mkdirSync(DESTINO, { recursive: true });
+
+const generar = async (nombre, [aspecto, prompt]) => {
+  const archivo = join(DESTINO, `${nombre}.jpg`);
+  if (!pedidos.length && (existsSync(archivo) || existsSync(archivo.replace(/\.jpg$/, ".png")))) return;
+  const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODELO,
+      modalities: ["image", "text"],
+      image_config: { aspect_ratio: aspecto },
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+  const j = await r.json();
+  const url = j.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+  if (!url) {
+    console.log(`✗ ${nombre}: ${JSON.stringify(j).slice(0, 300)}`);
+    return;
+  }
+  const crudo = join(DESTINO, `${nombre}.crudo`);
+  writeFileSync(crudo, Buffer.from(url.split(",")[1], "base64"));
+  if (aspecto === "1:1") {
+    // Comida: el negro del fondo pasa a transparente (más oscuro, más transparente),
+    // así el plato flota sobre cualquier fondo sin recuadro.
+    const alfa = "geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip((max(max(r(X,Y),g(X,Y)),b(X,Y))-10)*10,0,255)'";
+    spawnSync("ffmpeg", ["-v", "error", "-y", "-i", crudo, "-vf", `scale=900:-2,format=rgba,${alfa}`, archivo.replace(/\.jpg$/, ".png")]);
+  } else {
+    spawnSync("ffmpeg", ["-v", "error", "-y", "-i", crudo, "-vf", "scale='min(1440,iw)':-2", "-q:v", "3", archivo]);
+  }
+  spawnSync("cmd", ["/c", "del", crudo]);
+  console.log(`✓ ${nombre}`);
+};
+
+const lista = Object.entries(IMAGENES).filter(([n]) => !pedidos.length || pedidos.includes(n));
+// De a cuatro: más en paralelo y OpenRouter empieza a devolver 429.
+for (let i = 0; i < lista.length; i += 4) await Promise.all(lista.slice(i, i + 4).map(([n, v]) => generar(n, v)));

@@ -50,6 +50,21 @@
         "5072"
       ],
       "port": 5072
+    },
+    {
+      "name": "videos",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "marketing/videos",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3100",
+        "--no-open"
+      ],
+      "port": 3100
     }
   ]
 }

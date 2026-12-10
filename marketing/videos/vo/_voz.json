@@ -1,0 +1,10 @@
+{
+ "_por_que": "Lo comparten todos los guiones. Una sola voz, un solo modelo, sin plan B: si cambia el modelo, cambia la voz.",
+ "voice": "Puck",
+ "model": "gemini-3.8-flash-tts",
+ "style": "Young male voice-over from Argentina doing a fast, punchy ad for a local delivery app on Instagram Reels. Native Rioplatense Spanish: voseo, 'll' and 'y' pronounced 'sh', relaxed porteño intonation. Quick pace, confident and friendly, with a smile; short pauses only between sentences. Never shouty, never robotic. Always the same voice and energy. The town name Malargüe is pronounced ma-LAR-gwe: stress on the second syllable LAR, and 'güe' sounds like 'gwe' (never 'ge', never stressed at the end).",
+ "pronunciar": {
+  "Malargüe": "Malárgüe"
+ },
+ "lead": 0.2
+}

@@ -1,0 +1,403 @@
+{
+ "total": 17.882,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 4.24
+  },
+  {
+   "id": "pedis",
+   "start": 4.44,
+   "end": 7.25
+  },
+  {
+   "id": "seguis",
+   "start": 7.45,
+   "end": 11.33
+  },
+  {
+   "id": "codigo",
+   "start": 11.53,
+   "end": 13.7
+  },
+  {
+   "id": "cierre",
+   "start": 13.95,
+   "end": 17.582
+  }
+ ],
+ "words": [
+  {
+   "w": "Afuera",
+   "start": 0.2,
+   "end": 0.72,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "hace",
+   "start": 0.72,
+   "end": 0.9,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "cinco",
+   "start": 0.9,
+   "end": 1.28,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "grados.",
+   "start": 1.28,
+   "end": 1.76,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Y",
+   "start": 1.76,
+   "end": 1.96,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "vos",
+   "start": 1.96,
+   "end": 2.22,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "no",
+   "start": 2.22,
+   "end": 2.54,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "te",
+   "start": 2.54,
+   "end": 2.72,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "movés",
+   "start": 2.72,
+   "end": 2.92,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "de",
+   "start": 2.92,
+   "end": 3.14,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "ahí.",
+   "start": 3.14,
+   "end": 3.36,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Perfecto.",
+   "start": 3.98,
+   "end": 4.24,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Pedís",
+   "start": 4.5,
+   "end": 4.8,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "desde",
+   "start": 4.8,
+   "end": 4.98,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "la",
+   "start": 4.98,
+   "end": 5.16,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "cama.",
+   "start": 5.16,
+   "end": 5.34,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "El",
+   "start": 5.76,
+   "end": 5.84,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "local",
+   "start": 5.84,
+   "end": 6.1,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "lo",
+   "start": 6.1,
+   "end": 6.38,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "acepta",
+   "start": 6.38,
+   "end": 6.74,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "y",
+   "start": 6.74,
+   "end": 6.88,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "arranca.",
+   "start": 6.88,
+   "end": 7.25,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "Y",
+   "start": 7.52,
+   "end": 7.66,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "lo",
+   "start": 7.66,
+   "end": 7.82,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "seguís",
+   "start": 7.82,
+   "end": 8.06,
+   "k": true,
+   "scene": "seguis"
+  },
+  {
+   "w": "en",
+   "start": 8.06,
+   "end": 8.2,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "vivo:",
+   "start": 8.2,
+   "end": 8.4,
+   "k": true,
+   "scene": "seguis"
+  },
+  {
+   "w": "la",
+   "start": 8.74,
+   "end": 8.92,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "moto",
+   "start": 8.92,
+   "end": 9.18,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "cruzando",
+   "start": 9.18,
+   "end": 9.64,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 9.64,
+   "end": 10.26,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "cuadra",
+   "start": 10.26,
+   "end": 10.78,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "por",
+   "start": 10.78,
+   "end": 10.96,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "cuadra.",
+   "start": 10.96,
+   "end": 11.33,
+   "k": false,
+   "scene": "seguis"
+  },
+  {
+   "w": "Le",
+   "start": 11.65,
+   "end": 11.79,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "decís",
+   "start": 11.79,
+   "end": 12.05,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "tu",
+   "start": 12.05,
+   "end": 12.17,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "código",
+   "start": 12.17,
+   "end": 12.37,
+   "k": true,
+   "scene": "codigo"
+  },
+  {
+   "w": "en",
+   "start": 12.37,
+   "end": 12.51,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "la",
+   "start": 12.51,
+   "end": 12.65,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "puerta,",
+   "start": 12.65,
+   "end": 12.91,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "y",
+   "start": 12.91,
+   "end": 13.29,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "ya",
+   "start": 13.29,
+   "end": 13.39,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "es",
+   "start": 13.39,
+   "end": 13.49,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "tuyo.",
+   "start": 13.49,
+   "end": 13.7,
+   "k": false,
+   "scene": "codigo"
+  },
+  {
+   "w": "MODO",
+   "start": 14.19,
+   "end": 14.63,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 14.63,
+   "end": 14.87,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Sin",
+   "start": 15.25,
+   "end": 15.41,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "salir,",
+   "start": 15.41,
+   "end": 15.75,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "sin",
+   "start": 16.17,
+   "end": 16.25,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "llamar,",
+   "start": 16.25,
+   "end": 16.91,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "sin",
+   "start": 16.97,
+   "end": 17.11,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "esperar.",
+   "start": 17.11,
+   "end": 17.37,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

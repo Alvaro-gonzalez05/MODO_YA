@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r05",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Esto es *Malargüe*. Calle por calle.",
+   "pause": 0.25
+  },
+  {
+   "id": "sale",
+   "text": "Tu pedido sale del local…",
+   "pause": 0.15
+  },
+  {
+   "id": "cruza",
+   "text": "cruza el *centro*…",
+   "pause": 0.15
+  },
+  {
+   "id": "llega",
+   "text": "y en *minutos* está en tu puerta.",
+   "pause": 0.3
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Seguilo en vivo, desde que sale hasta que llega.",
+   "pause": 0.3
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r01",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Nueve de la noche en *Malargüe* y *no sabés qué pedir*.",
+   "pause": 0.2
+  },
+  {
+   "id": "vueltas",
+   "text": "Audio al grupo: uno dice pizza, otro hamburguesa… y ya pasó *media hora*.",
+   "pause": 0.2
+  },
+  {
+   "id": "abris",
+   "text": "Abrí *MODO YA*: todos los locales *abiertos ahora*, con fotos y precios.",
+   "pause": 0.2
+  },
+  {
+   "id": "pedis",
+   "text": "Elegís, *pagás con tarjeta* en la app, y listo. Sin llamar a nadie.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Todo Malargüe en tu teléfono.",
+   "pause": 0.3
+  }
+ ]
+}

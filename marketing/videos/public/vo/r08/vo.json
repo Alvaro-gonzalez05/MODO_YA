@@ -1,0 +1,303 @@
+{
+ "total": 15.452,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.79
+  },
+  {
+   "id": "castillos",
+   "start": 1.94,
+   "end": 3.21
+  },
+  {
+   "id": "campo",
+   "start": 3.36,
+   "end": 5.9
+  },
+  {
+   "id": "falta",
+   "start": 6.2,
+   "end": 8.07
+  },
+  {
+   "id": "app",
+   "start": 8.32,
+   "end": 11.83
+  },
+  {
+   "id": "cierre",
+   "start": 12.08,
+   "end": 15.152
+  }
+ ],
+ "words": [
+  {
+   "w": "Malargüe",
+   "start": 0.2,
+   "end": 0.62,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "tiene",
+   "start": 0.62,
+   "end": 0.84,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "volcanes…",
+   "start": 0.84,
+   "end": 1.68,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "castillos",
+   "start": 2.05,
+   "end": 2.37,
+   "k": false,
+   "scene": "castillos"
+  },
+  {
+   "w": "de",
+   "start": 2.37,
+   "end": 2.61,
+   "k": false,
+   "scene": "castillos"
+  },
+  {
+   "w": "piedra…",
+   "start": 2.61,
+   "end": 3.07,
+   "k": false,
+   "scene": "castillos"
+  },
+  {
+   "w": "lagunas,",
+   "start": 3.5,
+   "end": 4.04,
+   "k": false,
+   "scene": "campo"
+  },
+  {
+   "w": "montaña,",
+   "start": 4.4,
+   "end": 4.74,
+   "k": false,
+   "scene": "campo"
+  },
+  {
+   "w": "y",
+   "start": 4.74,
+   "end": 5.1,
+   "k": false,
+   "scene": "campo"
+  },
+  {
+   "w": "gauchos",
+   "start": 5.1,
+   "end": 5.5,
+   "k": true,
+   "scene": "campo"
+  },
+  {
+   "w": "de",
+   "start": 5.5,
+   "end": 5.66,
+   "k": false,
+   "scene": "campo"
+  },
+  {
+   "w": "verdad.",
+   "start": 5.66,
+   "end": 5.9,
+   "k": true,
+   "scene": "campo"
+  },
+  {
+   "w": "Lo",
+   "start": 6.31,
+   "end": 6.41,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "que",
+   "start": 6.41,
+   "end": 6.47,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "le",
+   "start": 6.47,
+   "end": 6.67,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "faltaba",
+   "start": 6.67,
+   "end": 6.99,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "era",
+   "start": 6.99,
+   "end": 7.15,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "delivery",
+   "start": 7.15,
+   "end": 7.61,
+   "k": true,
+   "scene": "falta"
+  },
+  {
+   "w": "de",
+   "start": 7.61,
+   "end": 7.83,
+   "k": false,
+   "scene": "falta"
+  },
+  {
+   "w": "verdad.",
+   "start": 7.83,
+   "end": 8.07,
+   "k": true,
+   "scene": "falta"
+  },
+  {
+   "w": "Locales",
+   "start": 8.5,
+   "end": 8.76,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "de",
+   "start": 8.76,
+   "end": 8.98,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "acá,",
+   "start": 8.98,
+   "end": 9.18,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "riders",
+   "start": 9.68,
+   "end": 9.88,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "de",
+   "start": 9.88,
+   "end": 10.1,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "acá,",
+   "start": 10.1,
+   "end": 10.28,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "y",
+   "start": 10.28,
+   "end": 10.64,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "tu",
+   "start": 10.64,
+   "end": 10.78,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "pedido",
+   "start": 10.78,
+   "end": 11.2,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "en",
+   "start": 11.2,
+   "end": 11.58,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "vivo.",
+   "start": 11.58,
+   "end": 11.83,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "MODO",
+   "start": 12.35,
+   "end": 12.65,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 12.65,
+   "end": 12.83,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Hecho",
+   "start": 13.35,
+   "end": 13.55,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 13.55,
+   "end": 13.67,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 13.67,
+   "end": 14.11,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "para",
+   "start": 14.11,
+   "end": 14.51,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 14.51,
+   "end": 14.97,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

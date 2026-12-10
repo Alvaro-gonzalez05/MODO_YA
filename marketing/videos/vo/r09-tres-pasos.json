@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r09",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Pedir en *MODO YA* son *tres pasos*.",
+   "pause": 0.2
+  },
+  {
+   "id": "uno",
+   "text": "*Uno*: elegís el local y lo que querés.",
+   "pause": 0.2
+  },
+  {
+   "id": "dos",
+   "text": "*Dos*: pagás con *tarjeta*, adentro de la app.",
+   "pause": 0.2
+  },
+  {
+   "id": "tres",
+   "text": "*Tres*: lo seguís en el mapa hasta tu puerta.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Así de fácil.",
+   "pause": 0.3
+  }
+ ]
+}

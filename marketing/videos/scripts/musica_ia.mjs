@@ -1,0 +1,57 @@
+// Música de fondo con IA (Lyria de Google, por OpenRouter). Instrumental, sin voces.
+//
+//   node scripts/musica_ia.mjs                # las que falten
+//   node scripts/musica_ia.mjs modo-ya-pulso  # solo esa (la pisa)
+//
+// Deja public/music/<nombre>.mp3. Las pistas viejas (modo-ya-ruta y
+// modo-ya-noche) son sintetizadas por scripts/audio.mjs y siguen sirviendo.
+
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const MODELO = "google/lyria-3-clip-preview";
+const clave = readFileSync(join(RAIZ, ".env"), "utf8").match(/^OPENROUTER_API_KEY=(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, "");
+
+const PISTAS = {
+  "modo-ya-pulso":
+    "Upbeat modern instrumental for a fast-paced food delivery app ad on Instagram Reels. 120 BPM, punchy electronic drums with claps, groovy synth bassline, bright plucks, light Latin percussion (shaker, congas). Energetic, young and friendly, starts immediately with the beat. No vocals.",
+  "modo-ya-frio":
+    "Instrumental for a short story ad: starts cold and quiet with soft wind-like pads and a lonely piano for a few seconds, then a sudden switch to a warm, bouncy and happy groove at 120 BPM with funky bass and claps. No vocals.",
+  "modo-ya-ruta-ia":
+    "Driving instrumental for a motion graphics map animation of a delivery motorbike crossing a town. 125 BPM, tight hi-hats, rolling bass, rising synth arpeggios, sense of speed and momentum, modern and clean. No vocals.",
+};
+
+const pedidos = process.argv.slice(2);
+
+for (const [nombre, prompt] of Object.entries(PISTAS)) {
+  const mp3 = join(RAIZ, "public", "music", `${nombre}.mp3`);
+  if (pedidos.length ? !pedidos.includes(nombre) : existsSync(mp3)) continue;
+
+  // El audio solo sale en streaming: llega en pedazos base64 dentro de los eventos.
+  const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: MODELO, modalities: ["audio", "text"], stream: true, messages: [{ role: "user", content: prompt }] }),
+  });
+  const texto = await r.text();
+  const partes = [];
+  let formato = "wav";
+  for (const linea of texto.split("\n")) {
+    if (!linea.startsWith("data: ") || linea.includes("[DONE]")) continue;
+    const audio = JSON.parse(linea.slice(6)).choices?.[0]?.delta?.audio;
+    if (audio?.data) partes.push(audio.data);
+    if (audio?.format) formato = audio.format;
+  }
+  if (!partes.length) {
+    console.log(`✗ ${nombre}: ${texto.slice(0, 300)}`);
+    continue;
+  }
+  const crudo = join(RAIZ, "public", "music", `${nombre}.crudo.${formato}`);
+  writeFileSync(crudo, Buffer.from(partes.join(""), "base64"));
+  spawnSync("ffmpeg", ["-v", "error", "-y", "-i", crudo, "-b:a", "192k", mp3]);
+  spawnSync("cmd", ["/c", "del", crudo.replace(/\//g, "\\")]);
+  console.log(`✓ ${nombre}`);
+}

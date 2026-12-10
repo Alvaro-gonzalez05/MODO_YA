@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r03",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "¿Tenés un *local* en Malargüe? Escuchá.",
+   "pause": 0.2
+  },
+  {
+   "id": "hoy",
+   "text": "Pedidos por *WhatsApp*, por teléfono, y el reparto como te lo arreglás.",
+   "pause": 0.2
+  },
+  {
+   "id": "app",
+   "text": "Con *MODO YA* te entran *ya cobrados*. Aceptás, cocinás, listo.",
+   "pause": 0.2
+  },
+  {
+   "id": "riders",
+   "text": "¿Te pidieron por afuera? Igual llamás a un *rider* desde la app.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "Sumá tu local a *MODO YA*. Anotarse es *gratis*.",
+   "pause": 0.3
+  }
+ ]
+}

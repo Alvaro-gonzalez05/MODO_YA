@@ -1,0 +1,272 @@
+{
+ "total": 10.972,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.82
+  },
+  {
+   "id": "horarios",
+   "start": 2.02,
+   "end": 4.93
+  },
+  {
+   "id": "app",
+   "start": 5.13,
+   "end": 8.79
+  },
+  {
+   "id": "cierre",
+   "start": 9.04,
+   "end": 10.672
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Tenés",
+   "start": 0.2,
+   "end": 0.5,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "moto",
+   "start": 0.5,
+   "end": 0.72,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "y",
+   "start": 0.72,
+   "end": 0.92,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "querés",
+   "start": 0.92,
+   "end": 1.1,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "ganar",
+   "start": 1.1,
+   "end": 1.4,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "plata?",
+   "start": 1.4,
+   "end": 1.66,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Con",
+   "start": 2.1,
+   "end": 2.36,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "MODO",
+   "start": 2.36,
+   "end": 2.78,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "YA",
+   "start": 2.78,
+   "end": 2.84,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "repartís",
+   "start": 2.78,
+   "end": 3.212,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "en",
+   "start": 3.212,
+   "end": 3.32,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "tus",
+   "start": 3.32,
+   "end": 3.5,
+   "k": true,
+   "scene": "horarios"
+  },
+  {
+   "w": "horarios,",
+   "start": 3.5,
+   "end": 3.92,
+   "k": true,
+   "scene": "horarios"
+  },
+  {
+   "w": "por",
+   "start": 3.92,
+   "end": 4.3,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "todo",
+   "start": 4.3,
+   "end": 4.48,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 4.48,
+   "end": 4.93,
+   "k": false,
+   "scene": "horarios"
+  },
+  {
+   "w": "La",
+   "start": 5.27,
+   "end": 5.39,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "app",
+   "start": 5.39,
+   "end": 5.53,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "te",
+   "start": 5.53,
+   "end": 5.69,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "avisa",
+   "start": 5.69,
+   "end": 5.83,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "el",
+   "start": 5.83,
+   "end": 6.01,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "pedido,",
+   "start": 6.01,
+   "end": 6.39,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "te",
+   "start": 6.53,
+   "end": 6.67,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "marca",
+   "start": 6.67,
+   "end": 6.83,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "el",
+   "start": 6.83,
+   "end": 7.03,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "recorrido,",
+   "start": 7.03,
+   "end": 7.49,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "y",
+   "start": 7.49,
+   "end": 7.91,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "cada",
+   "start": 7.91,
+   "end": 8.13,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "viaje",
+   "start": 8.13,
+   "end": 8.43,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "suma.",
+   "start": 8.43,
+   "end": 8.79,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "Sumate",
+   "start": 9.15,
+   "end": 9.43,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "a",
+   "start": 9.43,
+   "end": 9.63,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "MODO",
+   "start": 9.63,
+   "end": 9.97,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA",
+   "start": 9.97,
+   "end": 10.07,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Riders.",
+   "start": 10.07,
+   "end": 10.43,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

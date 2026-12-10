@@ -1,0 +1,257 @@
+{
+ "total": 11.362,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.05
+  },
+  {
+   "id": "pizza",
+   "start": 1.2,
+   "end": 1.86
+  },
+  {
+   "id": "empanadas",
+   "start": 1.96,
+   "end": 2.8
+  },
+  {
+   "id": "lomo",
+   "start": 2.9,
+   "end": 3.52
+  },
+  {
+   "id": "burger",
+   "start": 3.62,
+   "end": 4.28
+  },
+  {
+   "id": "helado",
+   "start": 4.38,
+   "end": 5.71
+  },
+  {
+   "id": "todo",
+   "start": 5.91,
+   "end": 8.49
+  },
+  {
+   "id": "cierre",
+   "start": 8.74,
+   "end": 11.062
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Qué",
+   "start": 0.2,
+   "end": 0.38,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pinta",
+   "start": 0.38,
+   "end": 0.78,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "hoy?",
+   "start": 0.78,
+   "end": 1.05,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿Pizza?",
+   "start": 1.25,
+   "end": 1.77,
+   "k": true,
+   "scene": "pizza"
+  },
+  {
+   "w": "¿Empanadas?",
+   "start": 2.16,
+   "end": 2.68,
+   "k": true,
+   "scene": "empanadas"
+  },
+  {
+   "w": "¿Un",
+   "start": 2.96,
+   "end": 3.16,
+   "k": false,
+   "scene": "lomo"
+  },
+  {
+   "w": "lomo?",
+   "start": 3.16,
+   "end": 3.46,
+   "k": true,
+   "scene": "lomo"
+  },
+  {
+   "w": "¿Hamburguesa?",
+   "start": 3.83,
+   "end": 4.28,
+   "k": true,
+   "scene": "burger"
+  },
+  {
+   "w": "¿Y",
+   "start": 4.43,
+   "end": 4.55,
+   "k": false,
+   "scene": "helado"
+  },
+  {
+   "w": "de",
+   "start": 4.55,
+   "end": 4.67,
+   "k": false,
+   "scene": "helado"
+  },
+  {
+   "w": "postre,",
+   "start": 4.67,
+   "end": 5.21,
+   "k": false,
+   "scene": "helado"
+  },
+  {
+   "w": "helado?",
+   "start": 5.27,
+   "end": 5.69,
+   "k": true,
+   "scene": "helado"
+  },
+  {
+   "w": "Todo",
+   "start": 6.01,
+   "end": 6.15,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "lo",
+   "start": 6.15,
+   "end": 6.31,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "que",
+   "start": 6.31,
+   "end": 6.39,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "se",
+   "start": 6.39,
+   "end": 6.53,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "te",
+   "start": 6.53,
+   "end": 6.65,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "antoje",
+   "start": 6.65,
+   "end": 6.91,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "en",
+   "start": 6.91,
+   "end": 7.03,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 7.03,
+   "end": 7.45,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "en",
+   "start": 7.45,
+   "end": 7.75,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "una",
+   "start": 7.75,
+   "end": 7.99,
+   "k": true,
+   "scene": "todo"
+  },
+  {
+   "w": "sola",
+   "start": 7.99,
+   "end": 8.17,
+   "k": false,
+   "scene": "todo"
+  },
+  {
+   "w": "app.",
+   "start": 8.17,
+   "end": 8.49,
+   "k": true,
+   "scene": "todo"
+  },
+  {
+   "w": "MODO",
+   "start": 8.87,
+   "end": 9.21,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 9.21,
+   "end": 9.51,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Pedí,",
+   "start": 9.97,
+   "end": 10.31,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "y",
+   "start": 10.31,
+   "end": 10.53,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "llega",
+   "start": 10.53,
+   "end": 10.69,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "ya.",
+   "start": 10.69,
+   "end": 10.94,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

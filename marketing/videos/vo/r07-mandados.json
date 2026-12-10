@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r07",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "¿Te olvidaste algo en lo de tu vieja? ¿Tenés que llevar un *sobre*?",
+   "pause": 0.2
+  },
+  {
+   "id": "mandados",
+   "text": "*MODO YA* también hace *mandados*.",
+   "pause": 0.2
+  },
+  {
+   "id": "paradas",
+   "text": "Farmacia, kiosco, lo que sea: el rider *pasa, lo busca y te lo trae*.",
+   "pause": 0.2
+  },
+  {
+   "id": "pago",
+   "text": "Los mandados se pagan en *efectivo*, cuando te llega.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Tu cadete en Malargüe.",
+   "pause": 0.3
+  }
+ ]
+}

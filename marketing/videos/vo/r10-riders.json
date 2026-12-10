@@ -1,0 +1,25 @@
+{
+ "out": "../public/vo/r10",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "¿Tenés *moto* y querés *ganar plata*?",
+   "pause": 0.2
+  },
+  {
+   "id": "horarios",
+   "text": "Con MODO YA repartís en *tus horarios*, por todo Malargüe.",
+   "pause": 0.2
+  },
+  {
+   "id": "app",
+   "text": "La app te avisa el pedido, te marca el *recorrido*, y cada viaje suma.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "Sumate a *MODO YA Riders*.",
+   "pause": 0.3
+  }
+ ]
+}

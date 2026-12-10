@@ -1,0 +1,375 @@
+{
+ "total": 17.092,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.31
+  },
+  {
+   "id": "hoy",
+   "start": 2.51,
+   "end": 6.61
+  },
+  {
+   "id": "app",
+   "start": 6.81,
+   "end": 10.81
+  },
+  {
+   "id": "riders",
+   "start": 11.01,
+   "end": 13.65
+  },
+  {
+   "id": "cierre",
+   "start": 13.9,
+   "end": 16.792
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Tenés",
+   "start": 0.2,
+   "end": 0.5,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "un",
+   "start": 0.5,
+   "end": 0.66,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "local",
+   "start": 0.66,
+   "end": 0.88,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 0.88,
+   "end": 1.04,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe?",
+   "start": 1.04,
+   "end": 1.701,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Escuchá.",
+   "start": 1.701,
+   "end": 2.28,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Pedidos",
+   "start": 2.54,
+   "end": 2.9,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "por",
+   "start": 2.9,
+   "end": 3.08,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "WhatsApp,",
+   "start": 3.08,
+   "end": 3.5,
+   "k": true,
+   "scene": "hoy"
+  },
+  {
+   "w": "por",
+   "start": 3.92,
+   "end": 4.06,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "teléfono,",
+   "start": 4.06,
+   "end": 4.72,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "y",
+   "start": 4.72,
+   "end": 4.92,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "el",
+   "start": 4.92,
+   "end": 5.18,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "reparto",
+   "start": 5.18,
+   "end": 5.5,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "como",
+   "start": 5.84,
+   "end": 6.0,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "te",
+   "start": 6.0,
+   "end": 6.14,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "lo",
+   "start": 6.14,
+   "end": 6.26,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "arreglás.",
+   "start": 6.26,
+   "end": 6.52,
+   "k": false,
+   "scene": "hoy"
+  },
+  {
+   "w": "Con",
+   "start": 6.87,
+   "end": 7.07,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "MODO",
+   "start": 7.07,
+   "end": 7.49,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "YA",
+   "start": 7.49,
+   "end": 7.63,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "te",
+   "start": 7.63,
+   "end": 7.99,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "entran",
+   "start": 7.99,
+   "end": 8.25,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "ya",
+   "start": 8.25,
+   "end": 8.47,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "cobrados.",
+   "start": 8.47,
+   "end": 9.03,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "Aceptás,",
+   "start": 9.19,
+   "end": 9.7,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "cocinás,",
+   "start": 9.7,
+   "end": 10.21,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "listo.",
+   "start": 10.51,
+   "end": 10.79,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "¿Te",
+   "start": 11.01,
+   "end": 11.21,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "pidieron",
+   "start": 11.21,
+   "end": 11.41,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "por",
+   "start": 11.41,
+   "end": 11.61,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "afuera?",
+   "start": 11.61,
+   "end": 11.91,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "Igual",
+   "start": 12.21,
+   "end": 12.45,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "llamás",
+   "start": 12.45,
+   "end": 12.71,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "a",
+   "start": 12.71,
+   "end": 12.77,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "un",
+   "start": 12.77,
+   "end": 12.87,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "rider",
+   "start": 12.87,
+   "end": 13.09,
+   "k": true,
+   "scene": "riders"
+  },
+  {
+   "w": "desde",
+   "start": 13.09,
+   "end": 13.37,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "la",
+   "start": 13.37,
+   "end": 13.51,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "app.",
+   "start": 13.51,
+   "end": 13.65,
+   "k": false,
+   "scene": "riders"
+  },
+  {
+   "w": "Sumá",
+   "start": 14.06,
+   "end": 14.24,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 14.24,
+   "end": 14.36,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "local",
+   "start": 14.36,
+   "end": 14.66,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "a",
+   "start": 14.66,
+   "end": 14.98,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "MODO",
+   "start": 14.98,
+   "end": 15.3,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 15.3,
+   "end": 15.54,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Anotarse",
+   "start": 15.84,
+   "end": 16.26,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "es",
+   "start": 16.26,
+   "end": 16.36,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "gratis.",
+   "start": 16.36,
+   "end": 16.6,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

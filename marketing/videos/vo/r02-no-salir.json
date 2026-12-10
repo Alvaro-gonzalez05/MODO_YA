@@ -1,0 +1,30 @@
+{
+ "out": "../public/vo/r02",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Afuera hace *cinco grados*. Y vos no te movés de ahí. *Perfecto*.",
+   "pause": 0.2
+  },
+  {
+   "id": "pedis",
+   "text": "Pedís desde la cama. El local lo *acepta* y arranca.",
+   "pause": 0.2
+  },
+  {
+   "id": "seguis",
+   "text": "Y lo *seguís en vivo*: la moto cruzando Malargüe, cuadra por cuadra.",
+   "pause": 0.2
+  },
+  {
+   "id": "codigo",
+   "text": "Le decís tu *código* en la puerta, y ya es tuyo.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Sin salir, sin llamar, sin esperar.",
+   "pause": 0.3
+  }
+ ]
+}

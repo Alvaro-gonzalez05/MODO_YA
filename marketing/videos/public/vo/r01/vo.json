@@ -1,0 +1,424 @@
+{
+ "total": 17.452,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.57
+  },
+  {
+   "id": "vueltas",
+   "start": 2.77,
+   "end": 6.82
+  },
+  {
+   "id": "abris",
+   "start": 7.02,
+   "end": 11.1
+  },
+  {
+   "id": "pedis",
+   "start": 11.3,
+   "end": 14.51
+  },
+  {
+   "id": "cierre",
+   "start": 14.76,
+   "end": 17.152
+  }
+ ],
+ "words": [
+  {
+   "w": "Nueve",
+   "start": 0.2,
+   "end": 0.5,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "de",
+   "start": 0.5,
+   "end": 0.66,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "la",
+   "start": 0.66,
+   "end": 0.78,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "noche",
+   "start": 0.78,
+   "end": 0.94,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 0.94,
+   "end": 1.1,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe",
+   "start": 1.1,
+   "end": 1.527,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "y",
+   "start": 1.527,
+   "end": 1.587,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "no",
+   "start": 1.58,
+   "end": 1.74,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "sabés",
+   "start": 1.74,
+   "end": 2.028,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "qué",
+   "start": 2.028,
+   "end": 2.2,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pedir.",
+   "start": 2.2,
+   "end": 2.57,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Audio",
+   "start": 2.97,
+   "end": 3.09,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "al",
+   "start": 3.09,
+   "end": 3.27,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "grupo:",
+   "start": 3.27,
+   "end": 3.65,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "uno",
+   "start": 3.91,
+   "end": 3.97,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "dice",
+   "start": 3.97,
+   "end": 4.23,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "pizza,",
+   "start": 4.23,
+   "end": 4.65,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "otro",
+   "start": 4.81,
+   "end": 4.91,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "hamburguesa…",
+   "start": 4.91,
+   "end": 5.67,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "y",
+   "start": 5.67,
+   "end": 5.91,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "ya",
+   "start": 5.91,
+   "end": 6.09,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "pasó",
+   "start": 6.09,
+   "end": 6.29,
+   "k": false,
+   "scene": "vueltas"
+  },
+  {
+   "w": "media",
+   "start": 6.29,
+   "end": 6.53,
+   "k": true,
+   "scene": "vueltas"
+  },
+  {
+   "w": "hora.",
+   "start": 6.53,
+   "end": 6.82,
+   "k": true,
+   "scene": "vueltas"
+  },
+  {
+   "w": "Abrí",
+   "start": 7.15,
+   "end": 7.41,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "MODO",
+   "start": 7.41,
+   "end": 7.71,
+   "k": true,
+   "scene": "abris"
+  },
+  {
+   "w": "YA:",
+   "start": 7.71,
+   "end": 7.99,
+   "k": true,
+   "scene": "abris"
+  },
+  {
+   "w": "todos",
+   "start": 8.43,
+   "end": 8.55,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "los",
+   "start": 8.55,
+   "end": 8.75,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "locales",
+   "start": 8.75,
+   "end": 9.03,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "abiertos",
+   "start": 9.03,
+   "end": 9.47,
+   "k": true,
+   "scene": "abris"
+  },
+  {
+   "w": "ahora,",
+   "start": 9.47,
+   "end": 9.79,
+   "k": true,
+   "scene": "abris"
+  },
+  {
+   "w": "con",
+   "start": 10.09,
+   "end": 10.15,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "fotos",
+   "start": 10.15,
+   "end": 10.49,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "y",
+   "start": 10.49,
+   "end": 10.73,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "precios.",
+   "start": 10.73,
+   "end": 11.1,
+   "k": false,
+   "scene": "abris"
+  },
+  {
+   "w": "Elegís,",
+   "start": 11.45,
+   "end": 11.91,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "pagás",
+   "start": 12.09,
+   "end": 12.25,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "con",
+   "start": 12.25,
+   "end": 12.41,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "tarjeta",
+   "start": 12.41,
+   "end": 12.73,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "en",
+   "start": 12.73,
+   "end": 12.79,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "la",
+   "start": 12.75,
+   "end": 12.85,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "app,",
+   "start": 12.85,
+   "end": 13.03,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "y",
+   "start": 13.03,
+   "end": 13.23,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "listo.",
+   "start": 13.23,
+   "end": 13.77,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "Sin",
+   "start": 13.81,
+   "end": 13.93,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "llamar",
+   "start": 13.93,
+   "end": 14.21,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "a",
+   "start": 14.21,
+   "end": 14.31,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "nadie.",
+   "start": 14.31,
+   "end": 14.49,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "MODO",
+   "start": 14.95,
+   "end": 15.31,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 15.31,
+   "end": 15.63,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Todo",
+   "start": 15.95,
+   "end": 16.07,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Malargüe",
+   "start": 16.07,
+   "end": 16.41,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 16.41,
+   "end": 16.51,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 16.51,
+   "end": 16.63,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "teléfono.",
+   "start": 16.63,
+   "end": 16.97,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

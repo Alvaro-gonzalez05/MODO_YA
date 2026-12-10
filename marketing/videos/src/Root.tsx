@@ -1,0 +1,55 @@
+import React from "react";
+import { Composition, Folder, Still } from "remotion";
+import { Avatar, DESTACADAS, Destacada, Lanzamiento } from "./Instagram";
+import { REEL01_FRAMES, Reel01QuePedir } from "./reels/Reel01QuePedir";
+import { REEL02_FRAMES, Reel02NoSalir } from "./reels/Reel02NoSalir";
+import { REEL03_FRAMES, Reel03TenesUnLocal } from "./reels/Reel03TenesUnLocal";
+import { REEL04_FRAMES, Reel04IrABuscarlo } from "./reels/Reel04IrABuscarlo";
+import { REEL05_FRAMES, Reel05ElRecorrido } from "./reels/Reel05ElRecorrido";
+import { REEL06_FRAMES, Reel06Antojo } from "./reels/Reel06Antojo";
+import { REEL07_FRAMES, Reel07Mandados } from "./reels/Reel07Mandados";
+import { REEL08_FRAMES, Reel08Postal } from "./reels/Reel08Postal";
+import { REEL09_FRAMES, Reel09TresPasos } from "./reels/Reel09TresPasos";
+import { REEL10_FRAMES, Reel10Riders } from "./reels/Reel10Riders";
+
+/**
+ * Los reels de MODO YA. 1080×1920 a 30 fps, que es el formato de Reels,
+ * TikTok y estados de WhatsApp — el mismo archivo sirve para los tres.
+ *
+ * La duración de cada uno la decide la voz en off: sale de `vo/<id>/vo.json`,
+ * no de un número puesto a mano. Si se cambia el guion y se regenera la voz,
+ * el video se reacomoda solo.
+ *
+ * Las carpetas son los pilares de la estrategia (marketing/estrategia.md).
+ */
+const reel = { fps: 30, width: 1080, height: 1920 } as const;
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Folder name="Clientes">
+      <Composition id="Reel01-Que-Pedir" component={Reel01QuePedir} durationInFrames={REEL01_FRAMES} {...reel} />
+      <Composition id="Reel02-No-Salir" component={Reel02NoSalir} durationInFrames={REEL02_FRAMES} {...reel} />
+      <Composition id="Reel06-Antojo" component={Reel06Antojo} durationInFrames={REEL06_FRAMES} {...reel} />
+      <Composition id="Reel09-Tres-Pasos" component={Reel09TresPasos} durationInFrames={REEL09_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="Historias">
+      <Composition id="Reel04-Ir-A-Buscarlo" component={Reel04IrABuscarlo} durationInFrames={REEL04_FRAMES} {...reel} />
+      <Composition id="Reel07-Mandados" component={Reel07Mandados} durationInFrames={REEL07_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="Mapa-y-Malargue">
+      <Composition id="Reel05-El-Recorrido" component={Reel05ElRecorrido} durationInFrames={REEL05_FRAMES} {...reel} />
+      <Composition id="Reel08-Postal" component={Reel08Postal} durationInFrames={REEL08_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="Instagram">
+      <Still id="Perfil-Foto" component={Avatar} width={1080} height={1080} />
+      <Still id="Post-Lanzamiento" component={Lanzamiento} width={1080} height={1350} />
+      {DESTACADAS.map((d) => (
+        <Still key={d.id} id={d.id} component={() => <Destacada icono={d.icono} texto={d.texto} />} width={1080} height={1080} />
+      ))}
+    </Folder>
+    <Folder name="Comercios-y-Riders">
+      <Composition id="Reel03-Tenes-Un-Local" component={Reel03TenesUnLocal} durationInFrames={REEL03_FRAMES} {...reel} />
+      <Composition id="Reel10-Riders" component={Reel10Riders} durationInFrames={REEL10_FRAMES} {...reel} />
+    </Folder>
+  </>
+);

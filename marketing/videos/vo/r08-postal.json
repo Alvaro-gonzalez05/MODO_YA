@@ -1,0 +1,35 @@
+{
+ "out": "../public/vo/r08",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "*Malargüe* tiene volcanes…",
+   "pause": 0.15
+  },
+  {
+   "id": "castillos",
+   "text": "castillos de piedra…",
+   "pause": 0.15
+  },
+  {
+   "id": "campo",
+   "text": "lagunas, montaña, y *gauchos de verdad*.",
+   "pause": 0.3
+  },
+  {
+   "id": "falta",
+   "text": "Lo que le faltaba era *delivery de verdad*.",
+   "pause": 0.25
+  },
+  {
+   "id": "app",
+   "text": "Locales de acá, riders de acá, y tu pedido *en vivo*.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Hecho en Malargüe, para Malargüe.",
+   "pause": 0.3
+  }
+ ]
+}
