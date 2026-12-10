@@ -20,6 +20,9 @@ Los videos verticales de marketing de **MODO YA**, hechos con código en
 | `Reel12-Agarra-El-Celu` | App real | Una mano agarra el celular, un dedo toca "mandado", los campos se llenan, sale el rider. |
 | `Reel13-Dos-Apps` | App real | Carrusel 3D de tres celulares: pedir, mandar, la app del rider. |
 | `Reel14-Conectate` | Riders | La app del rider: conectarse, aceptar un viaje, papeles al día. |
+| `Reel16-La-Previa` | Historia larga | ~50 s. Seis amigos, partido en media hora, heladera vacía: piden, siguen la moto, llega justo. |
+| `Reel17-Un-Dia-De-Mati` | Historia larga | ~45 s. La jornada de un rider: se conecta, un pedido, un mandado, papeles al día. |
+| `Reel18-El-Local-De-Rosa` | Historia larga | ~45 s. Una rotisería: el viernes de antes (WhatsApp, papelitos) y el de ahora. |
 | `Reel15-De-Tu-Pantalla` | App real | Un solo zoom hacia atrás: pantalla → mano → casa en el mapa → Malargüe. |
 
 Todos terminan igual: el logo oficial cae y rebota, la frase y "Descargá la app".

@@ -80,6 +80,13 @@ derecha):
 
 Después, Reel 10 (riders) cuando se abra la convocatoria.
 
+### Las historias largas
+
+Los reels 16 a 18 duran 45–50 s y cuentan una historia con personajes (la
+previa del partido, un rider, una rotisería). Retienen menos al principio que
+los cortos, pero se guardan y se comparten más: probarlos uno por semana y
+comparar las reproducciones completas contra los de 15–20 s antes de hacer más.
+
 ### La segunda tanda: la app real
 
 Los reels 11 a 15 muestran **pantallas reales de la app** (las capturas de la

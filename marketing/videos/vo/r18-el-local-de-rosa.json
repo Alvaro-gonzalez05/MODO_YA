@@ -1,0 +1,45 @@
+{
+ "out": "../public/vo/r18",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Ella es *Rosa*. Tiene una rotisería en *Malargüe*: las mejores empanadas del barrio, según todo el barrio.",
+   "pause": 0.45
+  },
+  {
+   "id": "antes",
+   "text": "Pero los viernes eran un caos. El *WhatsApp* explotado, el teléfono que no paraba, y los pedidos anotados en *papelitos*…",
+   "pause": 0.4
+  },
+  {
+   "id": "errores",
+   "text": "…y siempre alguno se *perdía*. O llegaba el cadete, y el cliente no tenía *cambio*.",
+   "pause": 0.45
+  },
+  {
+   "id": "ahora",
+   "text": "Ahora los pedidos le entran por *MODO YA*: con lo que pidieron, con la dirección… y *ya cobrados*.",
+   "pause": 0.45
+  },
+  {
+   "id": "acepta",
+   "text": "Rosa lo acepta, cocina, y cuando está listo, un *rider* pasa a buscarlo.",
+   "pause": 0.45
+  },
+  {
+   "id": "seguis",
+   "text": "El cliente lo sigue en vivo. Y Rosa ya no sale a repartir ni cuenta *vueltos*.",
+   "pause": 0.45
+  },
+  {
+   "id": "final",
+   "text": "El viernes sigue siendo viernes. Pero ahora, *ordenado*.",
+   "pause": 0.4
+  },
+  {
+   "id": "cierre",
+   "text": "¿Tenés un local? Sumalo a *MODO YA*. Anotarse es *gratis*.",
+   "pause": 0.3
+  }
+ ]
+}

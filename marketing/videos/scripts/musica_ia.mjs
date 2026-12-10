@@ -20,6 +20,15 @@ const PISTAS = {
     "Upbeat modern instrumental for a fast-paced food delivery app ad on Instagram Reels. 120 BPM, punchy electronic drums with claps, groovy synth bassline, bright plucks, light Latin percussion (shaker, congas). Energetic, young and friendly, starts immediately with the beat. No vocals.",
   "modo-ya-frio":
     "Instrumental for a short story ad: starts cold and quiet with soft wind-like pads and a lonely piano for a few seconds, then a sudden switch to a warm, bouncy and happy groove at 120 BPM with funky bass and claps. No vocals.",
+  // Para los reels largos (45–55 s): Lyria Pro, que hace pistas de más de 30 s.
+  "modo-ya-historia": [
+    "google/lyria-3-pro-preview",
+    "Instrumental background for a 60-second funny storytelling ad about friends ordering food on a Saturday night in a small Argentine town. 105 BPM, warm and playful: plucked guitar, groovy bass, light hand percussion and claps, small builds every 15 seconds, feel-good. Steady energy from start to end, no long intro, no vocals.",
+  ],
+  "modo-ya-jornada": [
+    "google/lyria-3-pro-preview",
+    "Instrumental background for a 60-second mini documentary about a young delivery rider's evening shift in a small town at the foot of the Andes. 100 BPM, warm lo-fi hip hop groove with soft electric piano, mellow guitar and a steady beat, hopeful and cozy. Steady energy from start to end, no vocals.",
+  ],
   "modo-ya-ruta-ia":
     "Driving instrumental for a motion graphics map animation of a delivery motorbike crossing a town. 125 BPM, tight hi-hats, rolling bass, rising synth arpeggios, sense of speed and momentum, modern and clean. No vocals.",
 };
@@ -31,10 +40,11 @@ for (const [nombre, prompt] of Object.entries(PISTAS)) {
   if (pedidos.length ? !pedidos.includes(nombre) : existsSync(mp3)) continue;
 
   // El audio solo sale en streaming: llega en pedazos base64 dentro de los eventos.
+  const [modelo, texto0] = Array.isArray(prompt) ? prompt : [MODELO, prompt];
   const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: MODELO, modalities: ["audio", "text"], stream: true, messages: [{ role: "user", content: prompt }] }),
+    body: JSON.stringify({ model: modelo, modalities: ["audio", "text"], stream: true, messages: [{ role: "user", content: texto0 }] }),
   });
   const texto = await r.text();
   const partes = [];

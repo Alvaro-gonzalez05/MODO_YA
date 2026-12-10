@@ -1,0 +1,45 @@
+{
+ "out": "../public/vo/r17",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Él es *Mati*. Tiene una moto, vive en *Malargüe*, y hace un mes que reparte con *MODO YA*.",
+   "pause": 0.45
+  },
+  {
+   "id": "conecta",
+   "text": "A las siete sale del taller, se pone el casco y toca *Conectarme*. Desde ahí, le llegan los viajes que tiene cerca.",
+   "pause": 0.45
+  },
+  {
+   "id": "primero",
+   "text": "El primero: una pizzería del centro. Retira el pedido, y la app le marca el *camino* hasta la casa.",
+   "pause": 0.45
+  },
+  {
+   "id": "entrega",
+   "text": "En la puerta, el cliente le dice el *código* de entrega. Pedido entregado, y a seguir.",
+   "pause": 0.45
+  },
+  {
+   "id": "mandado",
+   "text": "Después, un *mandado*: un sobre que va de una punta del pueblo a la otra. Mati no compra ni pone plata: *solo lleva y trae*.",
+   "pause": 0.45
+  },
+  {
+   "id": "papeles",
+   "text": "Sus papeles están al día, adentro de la app: *licencia*, *seguro*, *DNI*. Todo aprobado.",
+   "pause": 0.45
+  },
+  {
+   "id": "cierra",
+   "text": "A las once se desconecta. Recorrió todo Malargüe, en *sus horarios*.",
+   "pause": 0.4
+  },
+  {
+   "id": "cierre",
+   "text": "¿Tenés moto? Sumate a *MODO YA Riders*.",
+   "pause": 0.3
+  }
+ ]
+}

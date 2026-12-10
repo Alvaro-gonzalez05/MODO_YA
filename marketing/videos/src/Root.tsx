@@ -16,6 +16,9 @@ import { REEL12_FRAMES, Reel12AgarraElCelu } from "./reels/Reel12AgarraElCelu";
 import { REEL13_FRAMES, Reel13DosApps } from "./reels/Reel13DosApps";
 import { REEL14_FRAMES, Reel14Conectate } from "./reels/Reel14Conectate";
 import { REEL15_FRAMES, Reel15DeTuPantalla } from "./reels/Reel15DeTuPantalla";
+import { REEL16_FRAMES, Reel16LaPrevia } from "./reels/Reel16LaPrevia";
+import { REEL17_FRAMES, Reel17UnDiaDeMati } from "./reels/Reel17UnDiaDeMati";
+import { REEL18_FRAMES, Reel18ElLocalDeRosa } from "./reels/Reel18ElLocalDeRosa";
 
 /**
  * Los reels de MODO YA. 1080×1920 a 30 fps, que es el formato de Reels,
@@ -51,6 +54,11 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="Reel13-Dos-Apps" component={Reel13DosApps} durationInFrames={REEL13_FRAMES} {...reel} />
       <Composition id="Reel14-Conectate" component={Reel14Conectate} durationInFrames={REEL14_FRAMES} {...reel} />
       <Composition id="Reel15-De-Tu-Pantalla" component={Reel15DeTuPantalla} durationInFrames={REEL15_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="Historias-largas">
+      <Composition id="Reel16-La-Previa" component={Reel16LaPrevia} durationInFrames={REEL16_FRAMES} {...reel} />
+      <Composition id="Reel17-Un-Dia-De-Mati" component={Reel17UnDiaDeMati} durationInFrames={REEL17_FRAMES} {...reel} />
+      <Composition id="Reel18-El-Local-De-Rosa" component={Reel18ElLocalDeRosa} durationInFrames={REEL18_FRAMES} {...reel} />
     </Folder>
     <Folder name="Instagram">
       <Still id="Perfil-Foto" component={Avatar} width={1080} height={1080} />

@@ -1,0 +1,971 @@
+{
+ "total": 41.292,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 5.16
+  },
+  {
+   "id": "conecta",
+   "start": 5.61,
+   "end": 11.26
+  },
+  {
+   "id": "primero",
+   "start": 11.71,
+   "end": 16.73
+  },
+  {
+   "id": "entrega",
+   "start": 17.18,
+   "end": 21.24
+  },
+  {
+   "id": "mandado",
+   "start": 21.69,
+   "end": 28.62
+  },
+  {
+   "id": "papeles",
+   "start": 29.07,
+   "end": 33.96
+  },
+  {
+   "id": "cierra",
+   "start": 34.41,
+   "end": 38.21
+  },
+  {
+   "id": "cierre",
+   "start": 38.61,
+   "end": 40.992
+  }
+ ],
+ "words": [
+  {
+   "w": "Él",
+   "start": 0.2,
+   "end": 0.36,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "es",
+   "start": 0.36,
+   "end": 0.5,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Mati.",
+   "start": 0.5,
+   "end": 1.0,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Tiene",
+   "start": 1.18,
+   "end": 1.26,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "una",
+   "start": 1.26,
+   "end": 1.48,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "moto,",
+   "start": 1.48,
+   "end": 1.82,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "vive",
+   "start": 2.04,
+   "end": 2.24,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 2.24,
+   "end": 2.4,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 2.4,
+   "end": 2.76,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "y",
+   "start": 2.76,
+   "end": 3.18,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "hace",
+   "start": 3.18,
+   "end": 3.36,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "un",
+   "start": 3.36,
+   "end": 3.58,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "mes",
+   "start": 3.58,
+   "end": 3.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "que",
+   "start": 3.7,
+   "end": 3.96,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "reparte",
+   "start": 3.96,
+   "end": 4.24,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "con",
+   "start": 4.24,
+   "end": 4.54,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 4.54,
+   "end": 4.86,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "YA.",
+   "start": 4.86,
+   "end": 5.16,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "A",
+   "start": 5.7,
+   "end": 5.8,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "las",
+   "start": 5.8,
+   "end": 5.94,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "siete",
+   "start": 5.94,
+   "end": 6.14,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "sale",
+   "start": 6.14,
+   "end": 6.34,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "del",
+   "start": 6.34,
+   "end": 6.52,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "taller,",
+   "start": 6.52,
+   "end": 6.84,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "se",
+   "start": 7.08,
+   "end": 7.26,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "pone",
+   "start": 7.26,
+   "end": 7.38,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "el",
+   "start": 7.38,
+   "end": 7.58,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "casco",
+   "start": 7.58,
+   "end": 7.92,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "y",
+   "start": 7.92,
+   "end": 8.12,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "toca",
+   "start": 8.12,
+   "end": 8.38,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "Conectarme.",
+   "start": 8.38,
+   "end": 9.08,
+   "k": true,
+   "scene": "conecta"
+  },
+  {
+   "w": "Desde",
+   "start": 9.52,
+   "end": 9.68,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "ahí,",
+   "start": 9.68,
+   "end": 9.94,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "le",
+   "start": 9.94,
+   "end": 10.12,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "llegan",
+   "start": 10.12,
+   "end": 10.32,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "los",
+   "start": 10.32,
+   "end": 10.48,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "viajes",
+   "start": 10.48,
+   "end": 10.68,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "que",
+   "start": 10.68,
+   "end": 10.82,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "tiene",
+   "start": 10.82,
+   "end": 10.94,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "cerca.",
+   "start": 10.94,
+   "end": 11.26,
+   "k": false,
+   "scene": "conecta"
+  },
+  {
+   "w": "El",
+   "start": 11.79,
+   "end": 11.95,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "primero:",
+   "start": 11.95,
+   "end": 12.21,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "una",
+   "start": 12.51,
+   "end": 12.69,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "pizzería",
+   "start": 12.69,
+   "end": 13.11,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "del",
+   "start": 13.11,
+   "end": 13.31,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "centro.",
+   "start": 13.31,
+   "end": 13.67,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "Retira",
+   "start": 14.21,
+   "end": 14.47,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "el",
+   "start": 14.47,
+   "end": 14.65,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "pedido,",
+   "start": 14.65,
+   "end": 14.93,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "y",
+   "start": 14.93,
+   "end": 15.27,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "la",
+   "start": 15.27,
+   "end": 15.43,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "app",
+   "start": 15.43,
+   "end": 15.538,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "le",
+   "start": 15.538,
+   "end": 15.61,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "marca",
+   "start": 15.61,
+   "end": 15.81,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "el",
+   "start": 15.81,
+   "end": 15.95,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "camino",
+   "start": 15.95,
+   "end": 16.17,
+   "k": true,
+   "scene": "primero"
+  },
+  {
+   "w": "hasta",
+   "start": 16.17,
+   "end": 16.35,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "la",
+   "start": 16.35,
+   "end": 16.51,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "casa.",
+   "start": 16.51,
+   "end": 16.73,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "En",
+   "start": 17.25,
+   "end": 17.37,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "la",
+   "start": 17.37,
+   "end": 17.55,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "puerta,",
+   "start": 17.55,
+   "end": 17.83,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "el",
+   "start": 18.05,
+   "end": 18.11,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "cliente",
+   "start": 18.11,
+   "end": 18.43,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "le",
+   "start": 18.43,
+   "end": 18.55,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "dice",
+   "start": 18.55,
+   "end": 18.67,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "el",
+   "start": 18.67,
+   "end": 18.81,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "código",
+   "start": 18.81,
+   "end": 19.03,
+   "k": true,
+   "scene": "entrega"
+  },
+  {
+   "w": "de",
+   "start": 19.03,
+   "end": 19.25,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "entrega.",
+   "start": 19.25,
+   "end": 19.73,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "Pedido",
+   "start": 19.93,
+   "end": 20.17,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "entregado,",
+   "start": 20.17,
+   "end": 20.63,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "y",
+   "start": 20.63,
+   "end": 20.85,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "a",
+   "start": 20.85,
+   "end": 21.01,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "seguir.",
+   "start": 21.01,
+   "end": 21.23,
+   "k": false,
+   "scene": "entrega"
+  },
+  {
+   "w": "Después,",
+   "start": 21.77,
+   "end": 22.15,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "un",
+   "start": 22.23,
+   "end": 22.39,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "mandado:",
+   "start": 22.39,
+   "end": 22.85,
+   "k": true,
+   "scene": "mandado"
+  },
+  {
+   "w": "un",
+   "start": 23.21,
+   "end": 23.35,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "sobre",
+   "start": 23.35,
+   "end": 23.49,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "que",
+   "start": 23.49,
+   "end": 23.67,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "va",
+   "start": 23.67,
+   "end": 23.73,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "de",
+   "start": 23.73,
+   "end": 23.85,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "una",
+   "start": 23.85,
+   "end": 23.99,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "punta",
+   "start": 23.99,
+   "end": 24.21,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "del",
+   "start": 24.21,
+   "end": 24.33,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "pueblo",
+   "start": 24.33,
+   "end": 24.57,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "a",
+   "start": 24.57,
+   "end": 24.79,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "la",
+   "start": 24.79,
+   "end": 25.01,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "otra.",
+   "start": 25.01,
+   "end": 25.23,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "Mati",
+   "start": 25.83,
+   "end": 26.05,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "no",
+   "start": 26.05,
+   "end": 26.27,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "compra",
+   "start": 26.27,
+   "end": 26.67,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "ni",
+   "start": 26.67,
+   "end": 26.91,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "pone",
+   "start": 26.91,
+   "end": 27.13,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "plata:",
+   "start": 27.13,
+   "end": 27.47,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "solo",
+   "start": 27.71,
+   "end": 27.95,
+   "k": true,
+   "scene": "mandado"
+  },
+  {
+   "w": "lleva",
+   "start": 27.95,
+   "end": 28.21,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "y",
+   "start": 28.21,
+   "end": 28.43,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "trae.",
+   "start": 28.43,
+   "end": 28.62,
+   "k": true,
+   "scene": "mandado"
+  },
+  {
+   "w": "Sus",
+   "start": 29.07,
+   "end": 29.28,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "papeles",
+   "start": 29.28,
+   "end": 29.6,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "están",
+   "start": 29.6,
+   "end": 29.8,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "al",
+   "start": 29.8,
+   "end": 30.04,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "día,",
+   "start": 30.04,
+   "end": 30.3,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "adentro",
+   "start": 30.3,
+   "end": 30.7,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "de",
+   "start": 30.7,
+   "end": 30.8,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "la",
+   "start": 30.8,
+   "end": 30.9,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "app:",
+   "start": 30.9,
+   "end": 31.18,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "licencia,",
+   "start": 31.44,
+   "end": 31.96,
+   "k": true,
+   "scene": "papeles"
+  },
+  {
+   "w": "seguro,",
+   "start": 32.16,
+   "end": 32.48,
+   "k": true,
+   "scene": "papeles"
+  },
+  {
+   "w": "DNI.",
+   "start": 32.66,
+   "end": 33.2,
+   "k": true,
+   "scene": "papeles"
+  },
+  {
+   "w": "Todo",
+   "start": 33.42,
+   "end": 33.52,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "aprobado.",
+   "start": 33.52,
+   "end": 33.96,
+   "k": false,
+   "scene": "papeles"
+  },
+  {
+   "w": "A",
+   "start": 34.53,
+   "end": 34.61,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "las",
+   "start": 34.61,
+   "end": 34.79,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "once",
+   "start": 34.79,
+   "end": 34.97,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "se",
+   "start": 34.97,
+   "end": 35.23,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "desconecta.",
+   "start": 35.23,
+   "end": 35.87,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "Recorrió",
+   "start": 36.15,
+   "end": 36.57,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "todo",
+   "start": 36.57,
+   "end": 36.87,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 36.87,
+   "end": 37.35,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "en",
+   "start": 37.35,
+   "end": 37.65,
+   "k": false,
+   "scene": "cierra"
+  },
+  {
+   "w": "sus",
+   "start": 37.65,
+   "end": 37.81,
+   "k": true,
+   "scene": "cierra"
+  },
+  {
+   "w": "horarios.",
+   "start": 37.81,
+   "end": 38.21,
+   "k": true,
+   "scene": "cierra"
+  },
+  {
+   "w": "¿Tenés",
+   "start": 38.67,
+   "end": 38.93,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "moto?",
+   "start": 38.93,
+   "end": 39.13,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Sumate",
+   "start": 39.55,
+   "end": 39.77,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "a",
+   "start": 39.77,
+   "end": 40.01,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "MODO",
+   "start": 40.01,
+   "end": 40.31,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA",
+   "start": 40.31,
+   "end": 40.51,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "Riders.",
+   "start": 40.51,
+   "end": 40.77,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

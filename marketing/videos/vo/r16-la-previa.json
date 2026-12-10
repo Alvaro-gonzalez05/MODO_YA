@@ -1,0 +1,50 @@
+{
+ "out": "../public/vo/r16",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Sábado a la noche en *Malargüe*. Hay partido en media hora, en lo de Fede somos seis… y la heladera, *vacía*.",
+   "pause": 0.45
+  },
+  {
+   "id": "problema",
+   "text": "Nadie quiere salir. Afuera hace *frío*, el auto lo tiene el hermano, y el kiosco ya *cerró*.",
+   "pause": 0.45
+  },
+  {
+   "id": "grupo",
+   "text": "Arranca la discusión: que pizza, que empanadas, que el lomo de siempre… y el *reloj* corre.",
+   "pause": 0.45
+  },
+  {
+   "id": "app",
+   "text": "Hasta que Juli saca el celu y abre *MODO YA*. Están todos los locales abiertos, con fotos y precios.",
+   "pause": 0.4
+  },
+  {
+   "id": "pedido",
+   "text": "Dos pizzas grandes y una docena de empanadas. Paga con *tarjeta*, ahí mismo, y nadie tiene que juntar plata.",
+   "pause": 0.45
+  },
+  {
+   "id": "espera",
+   "text": "El local lo acepta, y en el mapa vemos salir la *moto*. Cruza la San Martín, dobla en la Roca… y todos mirando el celu en vez de la tele.",
+   "pause": 0.45
+  },
+  {
+   "id": "llega",
+   "text": "Suena el timbre justo cuando arranca el partido. Juli dice el *código*, y las cajas entran calentitas.",
+   "pause": 0.45
+  },
+  {
+   "id": "final",
+   "text": "*Partido*. *Pizza*. *Amigos*. Y nadie se movió del sillón.",
+   "pause": 0.4
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. Para que la previa sea en casa.",
+   "pause": 0.3
+  }
+ ]
+}
