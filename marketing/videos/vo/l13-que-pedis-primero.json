@@ -1,0 +1,10 @@
+{
+ "out": "../public/vo/l13",
+ "scenes": [
+  { "id": "gancho", "text": "Cuando salga *MODO YA*... ¿qué es lo *primero* que pedís?", "pause": 0.15 },
+  { "id": "ruleta", "text": "¿*Pizza*? ¿*Empanadas*? ¿Un *lomo*? ¿*Helado*?", "pause": 0.15 },
+  { "id": "comenta", "text": "Dejalo en los *comentarios*.", "pause": 0.15 },
+  { "id": "avisa", "text": "Seguinos y activá las *notificaciones*: te avisamos *el día que sale*.", "pause": 0.25 },
+  { "id": "cierre", "text": "*MODO YA*. *Ya casi*.", "pause": 0.3 }
+ ]
+}

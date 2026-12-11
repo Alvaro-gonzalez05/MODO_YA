@@ -1,0 +1,238 @@
+{
+ "total": 20.36,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.22
+  },
+  {
+   "id": "viene",
+   "start": 2.12,
+   "end": 2.88
+  },
+  {
+   "id": "faltaba",
+   "start": 3.88,
+   "end": 5.16
+  },
+  {
+   "id": "sin",
+   "start": 5.86,
+   "end": 8.58
+  },
+  {
+   "id": "aca",
+   "start": 9.28,
+   "end": 11.14
+  },
+  {
+   "id": "cuenta",
+   "start": 12.04,
+   "end": 14.05
+  },
+  {
+   "id": "cierre",
+   "start": 18.25,
+   "end": 19.96
+  }
+ ],
+ "words": [
+  {
+   "w": "Malargüe...",
+   "start": 1.04,
+   "end": 1.22,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Algo",
+   "start": 2.19,
+   "end": 2.47,
+   "k": true,
+   "scene": "viene"
+  },
+  {
+   "w": "se",
+   "start": 2.47,
+   "end": 2.65,
+   "k": false,
+   "scene": "viene"
+  },
+  {
+   "w": "viene.",
+   "start": 2.65,
+   "end": 2.87,
+   "k": true,
+   "scene": "viene"
+  },
+  {
+   "w": "Algo",
+   "start": 3.99,
+   "end": 4.25,
+   "k": false,
+   "scene": "faltaba"
+  },
+  {
+   "w": "que",
+   "start": 4.25,
+   "end": 4.33,
+   "k": false,
+   "scene": "faltaba"
+  },
+  {
+   "w": "te",
+   "start": 4.33,
+   "end": 4.59,
+   "k": false,
+   "scene": "faltaba"
+  },
+  {
+   "w": "faltaba.",
+   "start": 4.59,
+   "end": 5.16,
+   "k": true,
+   "scene": "faltaba"
+  },
+  {
+   "w": "Sin",
+   "start": 5.99,
+   "end": 6.11,
+   "k": false,
+   "scene": "sin"
+  },
+  {
+   "w": "llamar.",
+   "start": 6.11,
+   "end": 6.73,
+   "k": true,
+   "scene": "sin"
+  },
+  {
+   "w": "Sin",
+   "start": 6.87,
+   "end": 6.99,
+   "k": false,
+   "scene": "sin"
+  },
+  {
+   "w": "salir.",
+   "start": 6.99,
+   "end": 7.31,
+   "k": true,
+   "scene": "sin"
+  },
+  {
+   "w": "Sin",
+   "start": 7.53,
+   "end": 7.71,
+   "k": false,
+   "scene": "sin"
+  },
+  {
+   "w": "esperar.",
+   "start": 7.71,
+   "end": 8.21,
+   "k": true,
+   "scene": "sin"
+  },
+  {
+   "w": "Algo",
+   "start": 9.48,
+   "end": 9.66,
+   "k": false,
+   "scene": "aca"
+  },
+  {
+   "w": "de",
+   "start": 9.66,
+   "end": 9.9,
+   "k": true,
+   "scene": "aca"
+  },
+  {
+   "w": "acá.",
+   "start": 9.9,
+   "end": 10.14,
+   "k": true,
+   "scene": "aca"
+  },
+  {
+   "w": "Para",
+   "start": 10.14,
+   "end": 10.6,
+   "k": false,
+   "scene": "aca"
+  },
+  {
+   "w": "los",
+   "start": 10.6,
+   "end": 10.74,
+   "k": true,
+   "scene": "aca"
+  },
+  {
+   "w": "de",
+   "start": 10.74,
+   "end": 11.0,
+   "k": false,
+   "scene": "aca"
+  },
+  {
+   "w": "acá.",
+   "start": 11.0,
+   "end": 11.14,
+   "k": true,
+   "scene": "aca"
+  },
+  {
+   "w": "Tres...",
+   "start": 12.22,
+   "end": 12.66,
+   "k": false,
+   "scene": "cuenta"
+  },
+  {
+   "w": "dos...",
+   "start": 12.94,
+   "end": 13.28,
+   "k": false,
+   "scene": "cuenta"
+  },
+  {
+   "w": "uno...",
+   "start": 13.88,
+   "end": 14.05,
+   "k": false,
+   "scene": "cuenta"
+  },
+  {
+   "w": "MODO",
+   "start": 18.51,
+   "end": 18.79,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 18.79,
+   "end": 19.03,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Muy",
+   "start": 19.47,
+   "end": 19.61,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "pronto.",
+   "start": 19.61,
+   "end": 19.89,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

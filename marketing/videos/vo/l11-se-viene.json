@@ -1,0 +1,9 @@
+{
+ "out": "../public/vo/l11",
+ "scenes": [
+  { "id": "aviso", "text": "*No digas* que no te avisamos.", "pause": 0.3 },
+  { "id": "gancho", "text": "Malargüe... *algo se viene*.", "pause": 0.35 },
+  { "id": "pistas", "text": "Tiene *moto*. Tiene los *locales de acá*. Y entra en tu *bolsillo*.", "pause": 0.3 },
+  { "id": "cierre", "text": "Ya casi está. *MODO YA*. *Muy pronto*.", "pause": 0.3 }
+ ]
+}

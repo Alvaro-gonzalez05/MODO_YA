@@ -1,0 +1,11 @@
+{
+ "out": "../public/vo/lc",
+ "scenes": [
+  { "id": "gancho", "text": "*Cuatro* cosas que vas a poder hacer con *MODO YA*.", "pause": 0.2 },
+  { "id": "cuatro", "text": "*Cuatro*: pedir de los locales de Malargüe, *sin llamar a nadie*.", "pause": 0.15 },
+  { "id": "tres", "text": "*Tres*: pagar con *tarjeta*, ahí mismo.", "pause": 0.15 },
+  { "id": "dos", "text": "*Dos*: ver la *moto en vivo*, hasta tu puerta.", "pause": 0.15 },
+  { "id": "uno", "text": "Y *uno*: pedir un *mandado*, lo que necesites.", "pause": 0.25 },
+  { "id": "cierre", "text": "*MODO YA*. Muy pronto, *en tu celular*.", "pause": 0.3 }
+ ]
+}

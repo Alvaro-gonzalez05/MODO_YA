@@ -1,0 +1,394 @@
+{
+ "total": 16.14,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.51
+  },
+  {
+   "id": "cuatro",
+   "start": 2.71,
+   "end": 5.7
+  },
+  {
+   "id": "tres",
+   "start": 5.85,
+   "end": 8.13
+  },
+  {
+   "id": "dos",
+   "start": 8.28,
+   "end": 10.7
+  },
+  {
+   "id": "uno",
+   "start": 10.85,
+   "end": 13.3
+  },
+  {
+   "id": "cierre",
+   "start": 13.55,
+   "end": 15.84
+  }
+ ],
+ "words": [
+  {
+   "w": "Cuatro",
+   "start": 0.2,
+   "end": 0.57,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "cosas",
+   "start": 0.57,
+   "end": 0.85,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "que",
+   "start": 0.85,
+   "end": 1.01,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "vas",
+   "start": 1.01,
+   "end": 1.17,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "a",
+   "start": 1.17,
+   "end": 1.33,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "poder",
+   "start": 1.33,
+   "end": 1.49,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "hacer",
+   "start": 1.49,
+   "end": 1.77,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "con",
+   "start": 1.77,
+   "end": 2.05,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 2.05,
+   "end": 2.45,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "YA.",
+   "start": 2.45,
+   "end": 2.51,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Cuatro:",
+   "start": 2.8,
+   "end": 3.24,
+   "k": true,
+   "scene": "cuatro"
+  },
+  {
+   "w": "pedir",
+   "start": 3.38,
+   "end": 3.68,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "de",
+   "start": 3.68,
+   "end": 3.82,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "los",
+   "start": 3.82,
+   "end": 3.98,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "locales",
+   "start": 3.98,
+   "end": 4.3,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "de",
+   "start": 4.3,
+   "end": 4.44,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 4.44,
+   "end": 4.76,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "sin",
+   "start": 4.76,
+   "end": 5.0,
+   "k": true,
+   "scene": "cuatro"
+  },
+  {
+   "w": "llamar",
+   "start": 5.0,
+   "end": 5.36,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "a",
+   "start": 5.36,
+   "end": 5.48,
+   "k": false,
+   "scene": "cuatro"
+  },
+  {
+   "w": "nadie.",
+   "start": 5.48,
+   "end": 5.68,
+   "k": true,
+   "scene": "cuatro"
+  },
+  {
+   "w": "Tres:",
+   "start": 5.98,
+   "end": 6.42,
+   "k": true,
+   "scene": "tres"
+  },
+  {
+   "w": "pagar",
+   "start": 6.58,
+   "end": 6.78,
+   "k": false,
+   "scene": "tres"
+  },
+  {
+   "w": "con",
+   "start": 6.78,
+   "end": 7.02,
+   "k": false,
+   "scene": "tres"
+  },
+  {
+   "w": "tarjeta,",
+   "start": 7.02,
+   "end": 7.64,
+   "k": true,
+   "scene": "tres"
+  },
+  {
+   "w": "ahí",
+   "start": 7.72,
+   "end": 7.82,
+   "k": false,
+   "scene": "tres"
+  },
+  {
+   "w": "mismo.",
+   "start": 7.82,
+   "end": 8.12,
+   "k": false,
+   "scene": "tres"
+  },
+  {
+   "w": "Dos:",
+   "start": 8.35,
+   "end": 8.63,
+   "k": true,
+   "scene": "dos"
+  },
+  {
+   "w": "ver",
+   "start": 9.03,
+   "end": 9.19,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "la",
+   "start": 9.19,
+   "end": 9.31,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "moto",
+   "start": 9.31,
+   "end": 9.49,
+   "k": true,
+   "scene": "dos"
+  },
+  {
+   "w": "en",
+   "start": 9.49,
+   "end": 9.71,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "vivo,",
+   "start": 9.71,
+   "end": 9.91,
+   "k": true,
+   "scene": "dos"
+  },
+  {
+   "w": "hasta",
+   "start": 10.15,
+   "end": 10.23,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "tu",
+   "start": 10.23,
+   "end": 10.37,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "puerta.",
+   "start": 10.37,
+   "end": 10.63,
+   "k": false,
+   "scene": "dos"
+  },
+  {
+   "w": "Y",
+   "start": 10.98,
+   "end": 11.08,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "uno:",
+   "start": 11.08,
+   "end": 11.3,
+   "k": true,
+   "scene": "uno"
+  },
+  {
+   "w": "pedir",
+   "start": 11.5,
+   "end": 11.74,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "un",
+   "start": 11.74,
+   "end": 11.98,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "mandado,",
+   "start": 11.98,
+   "end": 12.4,
+   "k": true,
+   "scene": "uno"
+  },
+  {
+   "w": "lo",
+   "start": 12.52,
+   "end": 12.66,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "que",
+   "start": 12.66,
+   "end": 12.88,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "necesites.",
+   "start": 12.88,
+   "end": 13.3,
+   "k": false,
+   "scene": "uno"
+  },
+  {
+   "w": "MODO",
+   "start": 13.82,
+   "end": 14.14,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 14.14,
+   "end": 14.3,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Muy",
+   "start": 14.62,
+   "end": 14.78,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "pronto,",
+   "start": 14.78,
+   "end": 15.12,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 15.12,
+   "end": 15.36,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 15.36,
+   "end": 15.46,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "celular.",
+   "start": 15.46,
+   "end": 15.76,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

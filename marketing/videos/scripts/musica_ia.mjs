@@ -31,6 +31,9 @@ const PISTAS = {
   ],
   "modo-ya-verano":
     "Upbeat summer instrumental for a funny delivery app ad about a scorching hot midday. 100 BPM, laid-back Latin groove: modern cumbia-pop with a reggaeton-lite beat, bright marimba and guitar, shakers, warm bass, sunny and playful. Starts immediately with the beat, steady energy, no long intro. No vocals.",
+  // Para los avances del lanzamiento: suspenso que crece y explota al final.
+  "modo-ya-teaser":
+    "Instrumental teaser for a coming-soon announcement of a local delivery app. 120 BPM. Starts dark and minimal with a ticking clock-like hi-hat, deep pulsing sub bass and tense rising synth, builds tension for about 9 seconds, then a big punchy drop with bright plucks, claps and energetic drums. Modern, cinematic, exciting. No vocals.",
   "modo-ya-ruta-ia":
     "Driving instrumental for a motion graphics map animation of a delivery motorbike crossing a town. 125 BPM, tight hi-hats, rolling bass, rising synth arpeggios, sense of speed and momentum, modern and clean. No vocals.",
 };

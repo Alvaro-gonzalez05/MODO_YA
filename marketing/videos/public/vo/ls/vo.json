@@ -1,0 +1,293 @@
+{
+ "total": 11.38,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.45
+  },
+  {
+   "id": "sale",
+   "start": 2.65,
+   "end": 6.21
+  },
+  {
+   "id": "primero",
+   "start": 6.41,
+   "end": 8.8
+  },
+  {
+   "id": "cierre",
+   "start": 9.0,
+   "end": 11.08
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Tenés",
+   "start": 0.2,
+   "end": 0.46,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "un",
+   "start": 0.46,
+   "end": 0.62,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "local",
+   "start": 0.62,
+   "end": 0.84,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 0.84,
+   "end": 0.96,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe?",
+   "start": 0.96,
+   "end": 1.42,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿O",
+   "start": 1.42,
+   "end": 1.9,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "una",
+   "start": 1.9,
+   "end": 2.1,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "moto?",
+   "start": 2.1,
+   "end": 2.32,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 2.81,
+   "end": 3.17,
+   "k": true,
+   "scene": "sale"
+  },
+  {
+   "w": "YA",
+   "start": 3.17,
+   "end": 3.27,
+   "k": true,
+   "scene": "sale"
+  },
+  {
+   "w": "sale",
+   "start": 3.27,
+   "end": 3.53,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "muy",
+   "start": 3.53,
+   "end": 3.81,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "pronto,",
+   "start": 3.81,
+   "end": 4.19,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "y",
+   "start": 4.19,
+   "end": 4.51,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "ya",
+   "start": 4.51,
+   "end": 4.67,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "estamos",
+   "start": 4.67,
+   "end": 4.87,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "sumando",
+   "start": 4.87,
+   "end": 5.25,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "locales",
+   "start": 5.25,
+   "end": 5.69,
+   "k": true,
+   "scene": "sale"
+  },
+  {
+   "w": "y",
+   "start": 5.69,
+   "end": 5.79,
+   "k": false,
+   "scene": "sale"
+  },
+  {
+   "w": "riders.",
+   "start": 5.79,
+   "end": 6.15,
+   "k": true,
+   "scene": "sale"
+  },
+  {
+   "w": "Si",
+   "start": 6.48,
+   "end": 6.6,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "te",
+   "start": 6.6,
+   "end": 6.74,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "anotás",
+   "start": 6.74,
+   "end": 7.08,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "ahora,",
+   "start": 7.08,
+   "end": 7.38,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "arrancás",
+   "start": 7.72,
+   "end": 7.88,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "desde",
+   "start": 7.88,
+   "end": 8.1,
+   "k": true,
+   "scene": "primero"
+  },
+  {
+   "w": "el",
+   "start": 8.1,
+   "end": 8.34,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "primer",
+   "start": 8.34,
+   "end": 8.54,
+   "k": false,
+   "scene": "primero"
+  },
+  {
+   "w": "día.",
+   "start": 8.54,
+   "end": 8.8,
+   "k": true,
+   "scene": "primero"
+  },
+  {
+   "w": "Anotarse",
+   "start": 9.06,
+   "end": 9.44,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "es",
+   "start": 9.44,
+   "end": 9.56,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "gratis.",
+   "start": 9.56,
+   "end": 10.02,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "El",
+   "start": 10.26,
+   "end": 10.38,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "link",
+   "start": 10.38,
+   "end": 10.56,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "está",
+   "start": 10.56,
+   "end": 10.76,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 10.76,
+   "end": 10.82,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "la",
+   "start": 10.82,
+   "end": 10.94,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "bio.",
+   "start": 10.94,
+   "end": 11.08,
+   "k": false,
+   "scene": "cierre"
+  }
+ ]
+}

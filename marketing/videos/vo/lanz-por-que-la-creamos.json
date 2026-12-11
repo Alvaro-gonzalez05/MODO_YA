@@ -1,0 +1,12 @@
+{
+ "out": "../public/vo/lh",
+ "scenes": [
+  { "id": "intro", "text": "Somos de *Malargüe*. Y como vos, lo vivimos *mil veces*.", "pause": 0.3 },
+  { "id": "caminar", "text": "Caminar *veinte cuadras* para buscar un pedido. Con frío, con viento... o con un *calor que mata*.", "pause": 0.3 },
+  { "id": "esperar", "text": "Llamar al local y que *no atiendan*. Mandar un mensaje, y esperar... *sin saber nada*.", "pause": 0.4 },
+  { "id": "idea", "text": "Hasta que un día dijimos: ¿y si lo hacemos *nosotros*?", "pause": 0.4 },
+  { "id": "nacio", "text": "Así nació *MODO YA*. Una app hecha *acá*: con los *locales de acá*, y *riders de acá*.", "pause": 0.3 },
+  { "id": "lista", "text": "Ya *casi* está. Y muy pronto, la vas a tener *en tu celular*.", "pause": 0.3 },
+  { "id": "cierre", "text": "*MODO YA*. Por fin, *de acá*.", "pause": 0.3 }
+ ]
+}

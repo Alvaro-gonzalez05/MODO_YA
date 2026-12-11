@@ -1,0 +1,11 @@
+{
+ "out": "../public/vo/l12",
+ "scenes": [
+  { "id": "gancho", "text": "¿Qué es *MODO YA*?", "pause": 0.15 },
+  { "id": "app", "text": "El *delivery de Malargüe*, en una app.", "pause": 0.15 },
+  { "id": "pedis", "text": "Pedís de los *locales de acá*, pagás con *tarjeta*, y seguís la *moto en vivo*.", "pause": 0.15 },
+  { "id": "mandado", "text": "¿Un *mandado*? También.", "pause": 0.2 },
+  { "id": "casi", "text": "Ya *casi* está. *Preparate*.", "pause": 0.25 },
+  { "id": "cierre", "text": "*MODO YA*. Muy pronto, *en tu celular*.", "pause": 0.3 }
+ ]
+}

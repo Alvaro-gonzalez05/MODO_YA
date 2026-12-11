@@ -21,6 +21,14 @@ import { REEL16_FRAMES, Reel16LaPrevia } from "./reels/Reel16LaPrevia";
 import { REEL17_FRAMES, Reel17UnDiaDeMati } from "./reels/Reel17UnDiaDeMati";
 import { REEL18_FRAMES, Reel18ElLocalDeRosa } from "./reels/Reel18ElLocalDeRosa";
 import { REEL19_FRAMES, Reel19Calor } from "./reels/Reel19Calor";
+import { LANZ11_FRAMES, Lanz11SeViene } from "./lanzamiento/Lanz11SeViene";
+import { LANZ11X_FRAMES, Lanz11SeVieneExtendido } from "./lanzamiento/Lanz11SeVieneExtendido";
+import { LANZ12_FRAMES, Lanz12QueEs } from "./lanzamiento/Lanz12QueEs";
+import { LANZ13_FRAMES, Lanz13QuePedisPrimero } from "./lanzamiento/Lanz13QuePedisPrimero";
+import { LANZ_HISTORIA_FRAMES, LanzPorQueLaCreamos } from "./lanzamiento/LanzPorQueLaCreamos";
+import { LANZ_CUATRO_FRAMES, LanzCuatroCosas } from "./lanzamiento/LanzCuatroCosas";
+import { LANZ_SUMATE_FRAMES, LanzSumateAntes } from "./lanzamiento/LanzSumateAntes";
+import { CARRUSEL_LANZ, HistoriaLanz, HISTORIAS_LANZ, POSTS_LANZ } from "./lanzamiento/piezas";
 
 /**
  * Los reels de MODO YA. 1080×1920 a 30 fps, que es el formato de Reels,
@@ -34,8 +42,40 @@ import { REEL19_FRAMES, Reel19Calor } from "./reels/Reel19Calor";
  */
 const reel = { fps: 30, width: 1080, height: 1920 } as const;
 
+/** Las piezas del lanzamiento de un día (11, 12 o 13 de diciembre): el reel, historias, post o carrusel. */
+const Dia: React.FC<{ n: "11" | "12" | "13"; reels: [string, React.FC, number][] }> = ({ n, reels }) => (
+  <Folder name={`Dia-${n}`}>
+    {reels.map(([id, componente, frames]) => (
+      <Composition key={id} id={`Lanz${n}-${id}`} component={componente} durationInFrames={frames} {...reel} />
+    ))}
+    {HISTORIAS_LANZ.filter((h) => h.id.startsWith(`Lanz${n}-`)).map((h) => (
+      <Still key={h.id} id={h.id} component={() => <HistoriaLanz {...h} />} width={1080} height={1920} />
+    ))}
+    {POSTS_LANZ.filter((p) => p.id.startsWith(`Lanz${n}-`)).map((p) => (
+      <Still key={p.id} id={p.id} component={() => <LaminaPost {...p.lamina} />} width={1080} height={1350} />
+    ))}
+    {CARRUSEL_LANZ.id.startsWith(`Lanz${n}-`)
+      ? CARRUSEL_LANZ.laminas.map((l, i) => (
+          <Still key={i} id={`${CARRUSEL_LANZ.id}-${i + 1}`} component={() => <LaminaPost {...l} n={String(i + 1)} total={CARRUSEL_LANZ.laminas.length} />} width={1080} height={1350} />
+        ))
+      : null}
+  </Folder>
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
+    {/* Arriba de todo: es lo que se publica primero (la app todavía no salió). */}
+    <Folder name="Lanzamiento">
+      <Dia n="11" reels={[["Reel-Se-Viene", Lanz11SeViene, LANZ11_FRAMES], ["Reel-Se-Viene-Extendido", Lanz11SeVieneExtendido, LANZ11X_FRAMES]]} />
+      <Dia n="12" reels={[["Reel-Que-Es", Lanz12QueEs, LANZ12_FRAMES]]} />
+      <Dia n="13" reels={[["Reel-Que-Pedis-Primero", Lanz13QuePedisPrimero, LANZ13_FRAMES]]} />
+      {/* Más reels de lanzamiento, sin día fijo: se programan aparte. */}
+      <Folder name="Mas-reels">
+        <Composition id="LanzMas-Reel-Por-Que-La-Creamos" component={LanzPorQueLaCreamos} durationInFrames={LANZ_HISTORIA_FRAMES} {...reel} />
+        <Composition id="LanzMas-Reel-Cuatro-Cosas" component={LanzCuatroCosas} durationInFrames={LANZ_CUATRO_FRAMES} {...reel} />
+        <Composition id="LanzMas-Reel-Sumate-Antes" component={LanzSumateAntes} durationInFrames={LANZ_SUMATE_FRAMES} {...reel} />
+      </Folder>
+    </Folder>
     <Folder name="Clientes">
       <Composition id="Reel01-Que-Pedir" component={Reel01QuePedir} durationInFrames={REEL01_FRAMES} {...reel} />
       <Composition id="Reel02-No-Salir" component={Reel02NoSalir} durationInFrames={REEL02_FRAMES} {...reel} />

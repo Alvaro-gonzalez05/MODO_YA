@@ -33,6 +33,22 @@ están en `D:\modoya-videos` (`reels/`, `portadas/`, `posts/`, `carruseles/`,
 | Reel18-El-Local-De-Rosa | 43 s | Rotisería: el viernes antes (papelitos, vueltos) y ahora | Comercio | Hecho |
 | Reel19-Calor | 27 s | **Verano**: mediodía, 34°, "¿salir? ni loco"; busca "helado" en la app real | Cliente | Hecho |
 
+## Lanzamiento ("se viene", antes de que salga la app)
+
+Detalle, textos y stickers en [`lanzamiento.md`](lanzamiento.md). Están en el
+Studio, carpeta Lanzamiento, y renderizados en `D:\modoya-videos\lanzamiento`.
+
+| Pieza | Idea / gancho | Estado |
+| --- | --- | --- |
+| Lanz11-Reel-Se-Viene | "No digas que no te avisamos" con una notificación; "algo se viene", tres pistas, el celu de espaldas | Renderizado |
+| Lanz11-Reel-Se-Viene-Extendido | El teaser con la música entera: cuenta regresiva y explosión en el golpe, cortes a tempo | Renderizado |
+| Lanz12-Reel-Que-Es | Qué es la app real; "ya casi está", PRÓXIMAMENTE | Renderizado |
+| Lanz13-Reel-Que-Pedis-Primero | "¿Qué pedís primero?", comentarios, seguir y activar notificaciones | Renderizado |
+| LanzMas-Reel-Por-Que-La-Creamos | Historia de origen: cansados de caminar y esperar, "¿y si lo hacemos nosotros?" | Renderizado |
+| LanzMas-Reel-Cuatro-Cosas | Cuenta regresiva 4→1 de lo que hace la app | Renderizado |
+| LanzMas-Reel-Sumate-Antes | Locales y riders: anotate ahora, arrancás el primer día | Renderizado |
+| 9 historias, 2 posts y un carrusel de 5 | Una tanda por día (11, 12 y 13) | Renderizado |
+
 ## Posts y carruseles
 
 | Pieza | Formato | Idea | Estado |
@@ -53,6 +69,7 @@ están en `D:\modoya-videos` (`reels/`, `portadas/`, `posts/`, `carruseles/`,
 - "Lo de tu vieja", farmacia y kiosco para mandados (R07, R12).
 - Mano que agarra el celu (R12, R15) · celular 3D que gira (R11, R13) · zoom pantalla → mapa (R15).
 - Personajes: Juli (cliente), Mati (rider), Rosa (rotisería), Fede (el de la casa en R16).
+- Lanzamiento: "no digas que no te avisamos" (con notificación), "algo se viene", el cartel de PRÓXIMAMENTE, la cuenta regresiva 3-2-1 con explosión, "¿qué pedís primero?", la historia de por qué la creamos, cuenta regresiva 4→1, "arrancás desde el primer día".
 - Cierres: "Sin salir, sin llamar, sin esperar", "El antojo viaja, vos no", "Para que la previa sea en casa", "El calor, que se quede afuera".
 
 ## Ideas que todavía no usamos

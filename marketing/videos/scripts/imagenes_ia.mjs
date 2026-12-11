@@ -58,6 +58,9 @@ const IMAGENES = {
   "calle-calor": ["9:16", `${ESCENA} ${PUEBLO} Midday in summer: blazing white sun high in the sky, harsh light and short shadows, heat haze shimmering over the empty asphalt, the poplars green and still, nobody on the street. Hot, overwhelming mood.`],
   "ventilador": ["9:16", `${ESCENA} Midday in summer inside a modest Argentine living room with the blinds half closed: a young adult lying on the sofa in shorts and a tank top, sweaty and exhausted by the heat, right in front of an electric fan blowing their hair, holding a smartphone (screen not readable). Warm hazy light through the blinds, funny mood.`],
   "rider-verano": ["9:16", `${ESCENA} ${PUEBLO} Summer midday, strong sun: at the front door of one of these low brick houses with an iron gate, a delivery rider in a helmet and a light short-sleeve shirt hands a paper bag and an ice cream takeaway cup over the gate to a smiling young person standing in the shade of the doorway, wearing sunglasses on the head.`],
+  // Lanzamiento: "por qué creamos MODO YA".
+  "caminando-pizza": ["9:16", `${ESCENA} ${PUEBLO} Dusk in autumn, strong cold wind blowing dust and dry leaves: a tired young adult in a hoodie walking alone along the wide sidewalk carrying a pizza box, hood up, squinting against the wind. Lonely, a bit funny mood.`],
+  "esperando-celu": ["9:16", `${ESCENA} Night, a modest Argentine kitchen: a young adult sitting at the table staring impatiently at a smartphone (screen not readable), chin on hand, bored and hungry, a clock on the wall, warm lamp light. Funny waiting mood.`],
   "camino-ripio": ["9:16", `${ESCENA} A long empty gravel road crossing a dry Patagonian steppe towards a volcano under a dramatic sky, strong wind, golden hour.`],
 };
 

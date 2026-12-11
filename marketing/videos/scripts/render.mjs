@@ -35,6 +35,13 @@ const anotar = (linea) => {
 
 /** A qué carpeta va cada pieza, según su id. */
 const destino = (id) => {
+  // Lanzamiento: una carpeta por día, con el reel, las historias y el post o carrusel.
+  // Los "LanzMas-" son reels sin día fijo: van a lanzamiento/mas-reels.
+  const l = id.match(/^Lanz(\d\d|Mas)-(.+)$/);
+  if (l) {
+    const dir = join("lanzamiento", l[1] === "Mas" ? "mas-reels" : `dia-${l[1]}`);
+    return l[2].startsWith("Reel") ? { dir, archivo: `${l[2]}.mp4`, video: true } : { dir, archivo: `${l[2]}.png` };
+  }
   if (/^Reel\d/.test(id)) return { dir: "reels", archivo: `${id}.mp4`, video: true };
   if (id.startsWith("Portada-")) return { dir: "portadas", archivo: `${id.slice(8)}.png` };
   const c = id.match(/^(Carrusel-.+)-(\d+)$/);

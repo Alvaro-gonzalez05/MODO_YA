@@ -1,0 +1,270 @@
+{
+ "total": 12.422,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 2.58
+  },
+  {
+   "id": "ruleta",
+   "start": 2.73,
+   "end": 5.43
+  },
+  {
+   "id": "comenta",
+   "start": 5.58,
+   "end": 6.59
+  },
+  {
+   "id": "avisa",
+   "start": 6.74,
+   "end": 10.2
+  },
+  {
+   "id": "cierre",
+   "start": 10.45,
+   "end": 12.122
+  }
+ ],
+ "words": [
+  {
+   "w": "Cuando",
+   "start": 0.2,
+   "end": 0.46,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "salga",
+   "start": 0.46,
+   "end": 0.78,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 0.78,
+   "end": 1.087,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "YA...",
+   "start": 1.087,
+   "end": 1.24,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿qué",
+   "start": 1.64,
+   "end": 1.7,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "es",
+   "start": 1.7,
+   "end": 1.86,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "lo",
+   "start": 1.86,
+   "end": 1.92,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "primero",
+   "start": 1.88,
+   "end": 2.1,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "que",
+   "start": 2.1,
+   "end": 2.28,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "pedís?",
+   "start": 2.28,
+   "end": 2.58,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿Pizza?",
+   "start": 2.74,
+   "end": 3.08,
+   "k": true,
+   "scene": "ruleta"
+  },
+  {
+   "w": "¿Empanadas?",
+   "start": 3.48,
+   "end": 4.04,
+   "k": true,
+   "scene": "ruleta"
+  },
+  {
+   "w": "¿Un",
+   "start": 4.22,
+   "end": 4.44,
+   "k": false,
+   "scene": "ruleta"
+  },
+  {
+   "w": "lomo?",
+   "start": 4.44,
+   "end": 4.82,
+   "k": true,
+   "scene": "ruleta"
+  },
+  {
+   "w": "¿Helado?",
+   "start": 5.06,
+   "end": 5.36,
+   "k": true,
+   "scene": "ruleta"
+  },
+  {
+   "w": "Dejalo",
+   "start": 5.62,
+   "end": 5.92,
+   "k": false,
+   "scene": "comenta"
+  },
+  {
+   "w": "en",
+   "start": 5.92,
+   "end": 5.98,
+   "k": false,
+   "scene": "comenta"
+  },
+  {
+   "w": "los",
+   "start": 5.96,
+   "end": 6.12,
+   "k": false,
+   "scene": "comenta"
+  },
+  {
+   "w": "comentarios.",
+   "start": 6.12,
+   "end": 6.58,
+   "k": true,
+   "scene": "comenta"
+  },
+  {
+   "w": "Seguinos",
+   "start": 6.91,
+   "end": 7.23,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "y",
+   "start": 7.23,
+   "end": 7.51,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "activá",
+   "start": 7.51,
+   "end": 7.73,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "las",
+   "start": 7.73,
+   "end": 7.87,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "notificaciones:",
+   "start": 7.87,
+   "end": 8.57,
+   "k": true,
+   "scene": "avisa"
+  },
+  {
+   "w": "te",
+   "start": 8.87,
+   "end": 9.05,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "avisamos",
+   "start": 9.05,
+   "end": 9.41,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "el",
+   "start": 9.41,
+   "end": 9.65,
+   "k": true,
+   "scene": "avisa"
+  },
+  {
+   "w": "día",
+   "start": 9.65,
+   "end": 9.81,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "que",
+   "start": 9.81,
+   "end": 10.01,
+   "k": false,
+   "scene": "avisa"
+  },
+  {
+   "w": "sale.",
+   "start": 10.01,
+   "end": 10.19,
+   "k": true,
+   "scene": "avisa"
+  },
+  {
+   "w": "MODO",
+   "start": 10.72,
+   "end": 11.093,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 11.093,
+   "end": 11.28,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Ya",
+   "start": 11.58,
+   "end": 11.74,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "casi.",
+   "start": 11.74,
+   "end": 11.92,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

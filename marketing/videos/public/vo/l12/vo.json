@@ -1,0 +1,317 @@
+{
+ "total": 12.732,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 1.06
+  },
+  {
+   "id": "app",
+   "start": 1.21,
+   "end": 3.06
+  },
+  {
+   "id": "pedis",
+   "start": 3.21,
+   "end": 6.59
+  },
+  {
+   "id": "mandado",
+   "start": 6.74,
+   "end": 7.99
+  },
+  {
+   "id": "casi",
+   "start": 8.19,
+   "end": 10.076
+  },
+  {
+   "id": "cierre",
+   "start": 10.326,
+   "end": 12.432
+  }
+ ],
+ "words": [
+  {
+   "w": "¿Qué",
+   "start": 0.2,
+   "end": 0.36,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "es",
+   "start": 0.36,
+   "end": 0.54,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "MODO",
+   "start": 0.54,
+   "end": 0.82,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "YA?",
+   "start": 0.82,
+   "end": 0.96,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "El",
+   "start": 1.27,
+   "end": 1.47,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "delivery",
+   "start": 1.47,
+   "end": 1.79,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "de",
+   "start": 1.79,
+   "end": 1.99,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "Malargüe,",
+   "start": 1.99,
+   "end": 2.41,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "en",
+   "start": 2.41,
+   "end": 2.67,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "una",
+   "start": 2.67,
+   "end": 2.85,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "app.",
+   "start": 2.85,
+   "end": 2.99,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "Pedís",
+   "start": 3.26,
+   "end": 3.5,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "de",
+   "start": 3.5,
+   "end": 3.62,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "los",
+   "start": 3.62,
+   "end": 3.78,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "locales",
+   "start": 3.78,
+   "end": 4.06,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "de",
+   "start": 4.06,
+   "end": 4.18,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "acá,",
+   "start": 4.18,
+   "end": 4.42,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "pagás",
+   "start": 4.64,
+   "end": 4.8,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "con",
+   "start": 4.8,
+   "end": 4.98,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "tarjeta,",
+   "start": 4.98,
+   "end": 5.48,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "y",
+   "start": 5.48,
+   "end": 5.68,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "seguís",
+   "start": 5.68,
+   "end": 5.94,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "la",
+   "start": 5.94,
+   "end": 6.06,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "moto",
+   "start": 6.06,
+   "end": 6.22,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "en",
+   "start": 6.22,
+   "end": 6.38,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "vivo.",
+   "start": 6.38,
+   "end": 6.58,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "¿Un",
+   "start": 6.78,
+   "end": 6.92,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "mandado?",
+   "start": 6.92,
+   "end": 7.38,
+   "k": true,
+   "scene": "mandado"
+  },
+  {
+   "w": "También.",
+   "start": 7.62,
+   "end": 7.96,
+   "k": false,
+   "scene": "mandado"
+  },
+  {
+   "w": "Ya",
+   "start": 8.32,
+   "end": 8.38,
+   "k": false,
+   "scene": "casi"
+  },
+  {
+   "w": "casi",
+   "start": 8.38,
+   "end": 8.58,
+   "k": true,
+   "scene": "casi"
+  },
+  {
+   "w": "está.",
+   "start": 8.58,
+   "end": 8.88,
+   "k": false,
+   "scene": "casi"
+  },
+  {
+   "w": "Preparate.",
+   "start": 9.14,
+   "end": 10.076,
+   "k": true,
+   "scene": "casi"
+  },
+  {
+   "w": "MODO",
+   "start": 10.326,
+   "end": 10.742,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 10.742,
+   "end": 10.95,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "Muy",
+   "start": 11.17,
+   "end": 11.37,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "pronto,",
+   "start": 11.37,
+   "end": 11.65,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "en",
+   "start": 11.65,
+   "end": 11.79,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "tu",
+   "start": 11.79,
+   "end": 11.89,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "celular.",
+   "start": 11.89,
+   "end": 12.19,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

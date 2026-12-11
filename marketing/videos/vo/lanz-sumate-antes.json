@@ -1,0 +1,9 @@
+{
+ "out": "../public/vo/ls",
+ "scenes": [
+  { "id": "gancho", "text": "¿Tenés un *local* en Malargüe? ¿O una *moto*?", "pause": 0.2 },
+  { "id": "sale", "text": "*MODO YA* sale muy pronto, y ya estamos sumando *locales* y *riders*.", "pause": 0.2 },
+  { "id": "primero", "text": "Si te anotás ahora, arrancás *desde el primer día*.", "pause": 0.2 },
+  { "id": "cierre", "text": "Anotarse es *gratis*. El link está en la bio.", "pause": 0.3 }
+ ]
+}

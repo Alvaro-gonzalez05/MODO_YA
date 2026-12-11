@@ -1,0 +1,12 @@
+{
+ "out": "../public/vo/l11x",
+ "scenes": [
+  { "id": "gancho", "text": "Malargüe...", "pause": 0.9 },
+  { "id": "viene", "text": "*Algo se viene*.", "pause": 1.0 },
+  { "id": "faltaba", "text": "Algo que te *faltaba*.", "pause": 0.7 },
+  { "id": "sin", "text": "Sin *llamar*. Sin *salir*. Sin *esperar*.", "pause": 0.7 },
+  { "id": "aca", "text": "Algo *de acá*. Para *los de acá*.", "pause": 0.9 },
+  { "id": "cuenta", "text": "Tres... dos... uno...", "pause": 4.2 },
+  { "id": "cierre", "text": "*MODO YA*. *Muy pronto*.", "pause": 0.4 }
+ ]
+}

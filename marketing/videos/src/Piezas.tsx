@@ -19,9 +19,9 @@ import { PARCHES_INICIO } from "./reels/Reel11PorDentro";
 
 // ── Fondos ───────────────────────────────────────────────────────────────
 
-type Fondo = { foto?: string; color?: "negro" | "amarillo"; foco?: string; visual?: React.ReactNode };
+export type Fondo = { foto?: string; color?: "negro" | "amarillo"; foco?: string; visual?: React.ReactNode };
 
-const Fondo: React.FC<Fondo & { oscuro?: number }> = ({ foto, color = "negro", foco = "center", visual, oscuro = 0.7 }) => (
+export const Fondo: React.FC<Fondo & { oscuro?: number }> = ({ foto, color = "negro", foco = "center", visual, oscuro = 0.7 }) => (
   <AbsoluteFill style={{ background: color === "amarillo" ? K.amarillo : K.negro }}>
     {foto ? <Img src={staticFile(foto)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: foco }} /> : null}
     {visual}
@@ -30,7 +30,7 @@ const Fondo: React.FC<Fondo & { oscuro?: number }> = ({ foto, color = "negro", f
 );
 
 /** El pin de la marca chiquito, arriba, para que en la grilla se reconozca de quién es. */
-const Marca: React.FC<{ y: number; oscuro?: boolean }> = ({ y, oscuro }) => (
+export const Marca: React.FC<{ y: number; oscuro?: boolean }> = ({ y, oscuro }) => (
   <div style={{ position: "absolute", top: y, left: 70, display: "flex", alignItems: "center", gap: 14 }}>
     <Img src={staticFile("marca/pin-moto.png")} style={{ width: 70 }} />
     <span style={{ ...titulo(34, 115), color: oscuro ? K.negro : K.blanco }}>MODO YA</span>
@@ -38,7 +38,7 @@ const Marca: React.FC<{ y: number; oscuro?: boolean }> = ({ y, oscuro }) => (
 );
 
 /** Un título donde lo que va entre *asteriscos* sale en el color de acento. */
-const Texto: React.FC<{ t: string; size: number; color: string; acento: string }> = ({ t, size, color, acento }) => (
+export const Texto: React.FC<{ t: string; size: number; color: string; acento: string }> = ({ t, size, color, acento }) => (
   <div style={{ ...titulo(size, 118), color, lineHeight: 0.98, textShadow: color === K.blanco ? "0 8px 30px rgba(0,0,0,0.5)" : undefined }}>
     {t.split(/(\*[^*]+\*)/).map((p, i) => (p.startsWith("*") ? <span key={i} style={{ color: acento }}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>))}
   </div>
@@ -77,7 +77,7 @@ const mapa = (r: "largo" | "centro" | "mandado") => (
     <MapaMalargue recorrido={r} at={-100} desde={-100} dur={1} zoom={1.3} sigue={0.5} etiquetas={[]} />
   </div>
 );
-const plato = (src: string, y = 820, size = 820) => <Plato src={src} at={-100} size={size} x={540} y={y} giro={-6} />;
+export const plato = (src: string, y = 820, size = 820) => <Plato src={src} at={-100} size={size} x={540} y={y} giro={-6} />;
 
 export const PORTADAS: Portada[] = [
   { id: "Reel01-Que-Pedir", etiqueta: "¿Qué pedimos?", titulo: "Nueve de la noche y *no sabés qué pedir*", visual: plato("ia/pizza.png") },
@@ -103,7 +103,7 @@ export const PORTADAS: Portada[] = [
 
 // ── Láminas 4:5 (posts y carruseles, 1080×1350) ──────────────────────────
 
-type Lamina = Fondo & { titulo: string; bajada?: string; n?: string; total?: number; sigue?: boolean; cta?: string; riders?: boolean; size?: number };
+export type Lamina = Fondo & { titulo: string; bajada?: string; n?: string; total?: number; sigue?: boolean; cta?: string; riders?: boolean; size?: number };
 
 export const LaminaPost: React.FC<Lamina> = (l) => {
   const am = sobreAmarillo(l);
@@ -130,12 +130,12 @@ export const LaminaPost: React.FC<Lamina> = (l) => {
   );
 };
 
-const celu45 = (src: string, riders = false, ry = -16) => (
+export const celu45 = (src: string, riders = false, ry = -16) => (
   <AbsoluteFill style={{ top: -190 }}>
     <Celular3D ancho={360} riders={riders} mov={() => ({ ry, rx: 6, y: 0, s: 1 })} pasos={[{ src, desde: 0, parches: src === "app/inicio.jpg" ? PARCHES_INICIO : undefined }]} />
   </AbsoluteFill>
 );
-const pago = (
+export const pago = (
   <AbsoluteFill style={{ alignItems: "center", top: 150 }}>
     <Celular at={-100} w={520} h={640} rot={-5} flota={false}>
       <BarraApp titulo="Tu pedido" />
@@ -148,7 +148,7 @@ const pago = (
     </Celular>
   </AbsoluteFill>
 );
-const mapa45 = (
+export const mapa45 = (
   <div style={{ opacity: 0.95 }}>
     <MapaMalargue recorrido="centro" at={-100} desde={-100} dur={1} zoom={1.9} sigue={0.6} etiquetas={["Local", "Tu casa"]} alto={1350} />
   </div>
