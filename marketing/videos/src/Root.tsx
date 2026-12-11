@@ -20,6 +20,7 @@ import { REEL15_FRAMES, Reel15DeTuPantalla } from "./reels/Reel15DeTuPantalla";
 import { REEL16_FRAMES, Reel16LaPrevia } from "./reels/Reel16LaPrevia";
 import { REEL17_FRAMES, Reel17UnDiaDeMati } from "./reels/Reel17UnDiaDeMati";
 import { REEL18_FRAMES, Reel18ElLocalDeRosa } from "./reels/Reel18ElLocalDeRosa";
+import { REEL19_FRAMES, Reel19Calor } from "./reels/Reel19Calor";
 
 /**
  * Los reels de MODO YA. 1080×1920 a 30 fps, que es el formato de Reels,
@@ -40,6 +41,9 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="Reel02-No-Salir" component={Reel02NoSalir} durationInFrames={REEL02_FRAMES} {...reel} />
       <Composition id="Reel06-Antojo" component={Reel06Antojo} durationInFrames={REEL06_FRAMES} {...reel} />
       <Composition id="Reel09-Tres-Pasos" component={Reel09TresPasos} durationInFrames={REEL09_FRAMES} {...reel} />
+    </Folder>
+    <Folder name="Verano">
+      <Composition id="Reel19-Calor" component={Reel19Calor} durationInFrames={REEL19_FRAMES} {...reel} />
     </Folder>
     <Folder name="Historias">
       <Composition id="Reel04-Ir-A-Buscarlo" component={Reel04IrABuscarlo} durationInFrames={REEL04_FRAMES} {...reel} />

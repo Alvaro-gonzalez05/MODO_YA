@@ -29,6 +29,8 @@ const PISTAS = {
     "google/lyria-3-pro-preview",
     "Instrumental background for a 60-second mini documentary about a young delivery rider's evening shift in a small town at the foot of the Andes. 100 BPM, warm lo-fi hip hop groove with soft electric piano, mellow guitar and a steady beat, hopeful and cozy. Steady energy from start to end, no vocals.",
   ],
+  "modo-ya-verano":
+    "Upbeat summer instrumental for a funny delivery app ad about a scorching hot midday. 100 BPM, laid-back Latin groove: modern cumbia-pop with a reggaeton-lite beat, bright marimba and guitar, shakers, warm bass, sunny and playful. Starts immediately with the beat, steady energy, no long intro. No vocals.",
   "modo-ya-ruta-ia":
     "Driving instrumental for a motion graphics map animation of a delivery motorbike crossing a town. 125 BPM, tight hi-hats, rolling bass, rising synth arpeggios, sense of speed and momentum, modern and clean. No vocals.",
 };

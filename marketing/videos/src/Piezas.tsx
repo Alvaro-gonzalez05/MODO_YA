@@ -98,6 +98,7 @@ export const PORTADAS: Portada[] = [
   { id: "Reel16-La-Previa", etiqueta: "Historia", titulo: "Partido en media hora y la heladera *vacía*", foto: "ia/amigos-sillon.jpg", size: 104 },
   { id: "Reel17-Un-Dia-De-Mati", etiqueta: "Historia · Riders", titulo: "Un día de *Mati*, rider", foto: "ia/rider-casco.jpg" },
   { id: "Reel18-El-Local-De-Rosa", etiqueta: "Historia · Comercios", titulo: "El viernes de *Rosa*", foto: "ia/rosa-mostrador.jpg" },
+  { id: "Reel19-Calor", etiqueta: "Verano", titulo: "Afuera, *34°*. ¿Salir? Ni loco.", foto: "ia/ventilador.jpg" },
 ];
 
 // ── Láminas 4:5 (posts y carruseles, 1080×1350) ──────────────────────────
@@ -234,6 +235,7 @@ const GRILLA = () => [
   post("Post-Lanzamiento", true),
   reel("Reel09-Tres-Pasos", true),
   reel("Reel11-Por-Dentro", true),
+  reel("Reel19-Calor"),
   reel("Reel16-La-Previa"),
   carrusel("Carrusel-Tenes-Un-Local"),
   reel("Reel12-Agarra-El-Celu"),
@@ -257,7 +259,7 @@ const GRILLA = () => [
   reel("Reel05-El-Recorrido"),
 ];
 
-export const PERFIL_ALTO = 960 + Math.ceil(24 / 3) * (358 * 1.25 + 3);
+export const PERFIL_ALTO = Math.ceil(960 + Math.ceil(GRILLA().length / 3) * (358 * 1.25 + 3));
 
 /** Cómo se vería el perfil con todo publicado (maqueta, no captura de Instagram). */
 export const Perfil: React.FC = () => (
@@ -272,7 +274,7 @@ export const Perfil: React.FC = () => (
         </div>
         <div style={{ display: "flex", gap: 70, textAlign: "center", fontSize: 30 }}>
           {[
-            ["24", "publicaciones"],
+            [String(GRILLA().length), "publicaciones"],
             ["—", "seguidores"],
             ["—", "seguidos"],
           ].map(([n, t]) => (

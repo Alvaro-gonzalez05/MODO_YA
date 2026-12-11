@@ -1,0 +1,35 @@
+{
+ "out": "../public/vo/r19",
+ "scenes": [
+  {
+   "id": "gancho",
+   "text": "Mediodía en *Malargüe*. *Treinta y cuatro* grados.",
+   "pause": 0.2
+  },
+  {
+   "id": "salir",
+   "text": "¿Salir a buscar algo fresco? *Ni loco*. Hace un calor que *derrite*.",
+   "pause": 0.15
+  },
+  {
+   "id": "app",
+   "text": "Agarrás el celu, abrís *MODO YA* y buscás... *helado*.",
+   "pause": 0.1
+  },
+  {
+   "id": "pedis",
+   "text": "Un cuarto de *dulce de leche*, una gaseosa *bien fría*. Lo que pinte.",
+   "pause": 0.15
+  },
+  {
+   "id": "rider",
+   "text": "Un *rider* te lo deja en la puerta. Y vos, *ni te asomás* al sol.",
+   "pause": 0.25
+  },
+  {
+   "id": "cierre",
+   "text": "*MODO YA*. El calor, que se quede *afuera*.",
+   "pause": 0.3
+  }
+ ]
+}

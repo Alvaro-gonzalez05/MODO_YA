@@ -1,0 +1,485 @@
+{
+ "total": 25.652,
+ "scenes": [
+  {
+   "id": "gancho",
+   "start": 0.2,
+   "end": 3.81
+  },
+  {
+   "id": "salir",
+   "start": 4.01,
+   "end": 8.76
+  },
+  {
+   "id": "app",
+   "start": 8.91,
+   "end": 13.28
+  },
+  {
+   "id": "pedis",
+   "start": 13.38,
+   "end": 17.86
+  },
+  {
+   "id": "rider",
+   "start": 18.01,
+   "end": 22.11
+  },
+  {
+   "id": "cierre",
+   "start": 22.36,
+   "end": 25.352
+  }
+ ],
+ "words": [
+  {
+   "w": "Mediodía",
+   "start": 0.2,
+   "end": 0.96,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "en",
+   "start": 0.96,
+   "end": 1.02,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "Malargüe.",
+   "start": 1.02,
+   "end": 1.609,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "Treinta",
+   "start": 1.609,
+   "end": 2.125,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "y",
+   "start": 2.125,
+   "end": 2.198,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "cuatro",
+   "start": 2.198,
+   "end": 2.64,
+   "k": true,
+   "scene": "gancho"
+  },
+  {
+   "w": "grados.",
+   "start": 2.64,
+   "end": 3.68,
+   "k": false,
+   "scene": "gancho"
+  },
+  {
+   "w": "¿Salir",
+   "start": 4.14,
+   "end": 4.32,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "a",
+   "start": 4.32,
+   "end": 4.46,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "buscar",
+   "start": 4.46,
+   "end": 4.68,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "algo",
+   "start": 4.68,
+   "end": 4.88,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "fresco?",
+   "start": 4.88,
+   "end": 5.6,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "Ni",
+   "start": 5.94,
+   "end": 6.12,
+   "k": true,
+   "scene": "salir"
+  },
+  {
+   "w": "loco.",
+   "start": 6.12,
+   "end": 6.76,
+   "k": true,
+   "scene": "salir"
+  },
+  {
+   "w": "Hace",
+   "start": 7.22,
+   "end": 7.32,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "un",
+   "start": 7.32,
+   "end": 7.6,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "calor",
+   "start": 7.6,
+   "end": 7.92,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "que",
+   "start": 7.92,
+   "end": 8.32,
+   "k": false,
+   "scene": "salir"
+  },
+  {
+   "w": "derrite.",
+   "start": 8.32,
+   "end": 8.76,
+   "k": true,
+   "scene": "salir"
+  },
+  {
+   "w": "Agarrás",
+   "start": 9.08,
+   "end": 9.38,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "el",
+   "start": 9.38,
+   "end": 9.6,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "celu,",
+   "start": 9.6,
+   "end": 10.14,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "abrís",
+   "start": 10.4,
+   "end": 10.8,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "MODO",
+   "start": 10.8,
+   "end": 11.1,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "YA",
+   "start": 11.1,
+   "end": 11.34,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "y",
+   "start": 11.34,
+   "end": 11.8,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "buscás...",
+   "start": 11.8,
+   "end": 12.38,
+   "k": false,
+   "scene": "app"
+  },
+  {
+   "w": "helado.",
+   "start": 12.38,
+   "end": 13.28,
+   "k": true,
+   "scene": "app"
+  },
+  {
+   "w": "Un",
+   "start": 13.52,
+   "end": 13.72,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "cuarto",
+   "start": 13.72,
+   "end": 13.98,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "de",
+   "start": 13.98,
+   "end": 14.16,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "dulce",
+   "start": 14.16,
+   "end": 14.44,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "de",
+   "start": 14.44,
+   "end": 14.54,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "leche,",
+   "start": 14.54,
+   "end": 14.8,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "una",
+   "start": 15.18,
+   "end": 15.34,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "gaseosa",
+   "start": 15.34,
+   "end": 15.86,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "bien",
+   "start": 15.86,
+   "end": 16.38,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "fría.",
+   "start": 16.38,
+   "end": 16.94,
+   "k": true,
+   "scene": "pedis"
+  },
+  {
+   "w": "Lo",
+   "start": 17.32,
+   "end": 17.42,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "que",
+   "start": 17.42,
+   "end": 17.58,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "pinte.",
+   "start": 17.58,
+   "end": 17.86,
+   "k": false,
+   "scene": "pedis"
+  },
+  {
+   "w": "Un",
+   "start": 18.1,
+   "end": 18.24,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "rider",
+   "start": 18.24,
+   "end": 18.52,
+   "k": true,
+   "scene": "rider"
+  },
+  {
+   "w": "te",
+   "start": 18.52,
+   "end": 18.7,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "lo",
+   "start": 18.7,
+   "end": 18.8,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "deja",
+   "start": 18.8,
+   "end": 18.94,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "en",
+   "start": 18.94,
+   "end": 19.06,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "la",
+   "start": 19.06,
+   "end": 19.2,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "puerta.",
+   "start": 19.2,
+   "end": 19.5,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "Y",
+   "start": 19.5,
+   "end": 20.06,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "vos,",
+   "start": 20.06,
+   "end": 20.72,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "ni",
+   "start": 20.72,
+   "end": 21.18,
+   "k": true,
+   "scene": "rider"
+  },
+  {
+   "w": "te",
+   "start": 21.18,
+   "end": 21.36,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "asomás",
+   "start": 21.36,
+   "end": 21.64,
+   "k": true,
+   "scene": "rider"
+  },
+  {
+   "w": "al",
+   "start": 21.64,
+   "end": 21.86,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "sol.",
+   "start": 21.86,
+   "end": 22.1,
+   "k": false,
+   "scene": "rider"
+  },
+  {
+   "w": "MODO",
+   "start": 22.5,
+   "end": 22.76,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "YA.",
+   "start": 22.76,
+   "end": 23.0,
+   "k": true,
+   "scene": "cierre"
+  },
+  {
+   "w": "El",
+   "start": 23.54,
+   "end": 23.68,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "calor,",
+   "start": 23.68,
+   "end": 24.06,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "que",
+   "start": 24.06,
+   "end": 24.54,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "se",
+   "start": 24.54,
+   "end": 24.68,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "quede",
+   "start": 24.68,
+   "end": 24.82,
+   "k": false,
+   "scene": "cierre"
+  },
+  {
+   "w": "afuera.",
+   "start": 24.82,
+   "end": 25.16,
+   "k": true,
+   "scene": "cierre"
+  }
+ ]
+}

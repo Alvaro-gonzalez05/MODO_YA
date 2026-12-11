@@ -2,7 +2,8 @@
 
 Los videos verticales de marketing de **MODO YA**, hechos con código en
 [Remotion](https://www.remotion.dev). Qué se publica, en qué orden y por qué:
-[`../estrategia.md`](../estrategia.md).
+[`../estrategia.md`](../estrategia.md). Qué ideas ya se usaron y cuáles
+quedan, para no repetir: [`../contenido-hecho.md`](../contenido-hecho.md).
 
 | Reel | Pilar | Idea |
 |---|---|---|
@@ -24,6 +25,7 @@ Los videos verticales de marketing de **MODO YA**, hechos con código en
 | `Reel17-Un-Dia-De-Mati` | Historia larga | ~45 s. La jornada de un rider: se conecta, un pedido, un mandado, papeles al día. |
 | `Reel18-El-Local-De-Rosa` | Historia larga | ~45 s. Una rotisería: el viernes de antes (WhatsApp, papelitos) y el de ahora. |
 | `Reel15-De-Tu-Pantalla` | App real | Un solo zoom hacia atrás: pantalla → mano → casa en el mapa → Malargüe. |
+| `Reel19-Calor` | Verano | 34° al mediodía, "¿salir? ni loco", busca "helado" en la app real y el rider lo deja en la puerta. |
 
 Todos terminan igual: el logo oficial cae y rebota, la frase y "Descargá la app".
 
