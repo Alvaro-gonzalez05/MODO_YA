@@ -1,4 +1,4 @@
-<#
+﻿<#
   Crea (o borra) un local de prueba para entrar a la app como local y revisar
   su panel, sin usar la cuenta de un negocio de verdad.
 
@@ -12,6 +12,9 @@
 
   La clave es al azar y va a env/test.json (fuera de git): MY_TEST_LOCAL_EMAIL
   y MY_TEST_LOCAL_PASSWORD. No se muestra por la consola.
+
+  Va guardado con BOM a propósito: sin él, PowerShell 5.1 lee el archivo en
+  la codificación vieja de Windows y "jamón" llegaba a la base como "jamÃ³n".
 
   Borra solo esta cuenta. Ojo con preparar_prueba_app.ps1 -Limpiar, que se
   lleva todo lo *@modoya.test, también las cuentas de los revisores de Play.
