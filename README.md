@@ -82,9 +82,9 @@ git tag -a v1.2.0 -m "Qué cambió (se muestra en el aviso de actualización)"
 git push origin v1.2.0
 ```
 
-Con `[obligatoria]` en el mensaje del tag, las apps instaladas no dejan seguir
-hasta actualizar (para cambios en la base que las versiones viejas no
-entienden).
+Con `[obligatoria]` en el mensaje del tag, las apps instaladas desde los APK
+o los instaladores de Windows no dejan seguir hasta actualizar (para cambios
+en la base que las versiones viejas no entienden).
 
 ### Actualizaciones automáticas
 
@@ -94,11 +94,18 @@ versión más nueva muestran un aviso con "Actualizar":
 
 - **Windows:** baja el instalador, cierra la app, instala en silencio y la
   vuelve a abrir.
-- **Android:** baja el APK y abre el instalador del sistema (Android siempre
+- **Android (APK):** baja el APK y abre el instalador del sistema (Android siempre
   pide confirmar; la primera vez pide permiso para instalar desde MODO YA).
+- **MODO YA desde Google Play:** consulta a la tienda al abrir o volver a la
+  app. Las versiones normales permiten descargar mientras se usa la app y
+  avisan cuando se puede reiniciar. Para una actualización crítica, se
+  configura `inAppUpdatePriority` en 4 o 5 al publicar a través de la API de
+  Google Play, que habilita el flujo inmediato si el dispositivo lo admite.
+  La actualización se puede probar con [el uso compartido interno de apps](https://developer.android.com/guide/playcore/in-app-updates/test).
 
 Código: `packages/my_ui/lib/src/actualizaciones/` y el canal
-`modoya/actualizaciones` en `MainActivity.kt` de cada app.
+`modoya/actualizaciones` en `MainActivity.kt` de cada app. El flujo de Play
+de la app principal vive en `ActualizacionesPlay.kt`.
 
 ### Clave de firma de Android
 

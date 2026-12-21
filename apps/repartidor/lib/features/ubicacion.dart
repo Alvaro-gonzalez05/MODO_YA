@@ -23,6 +23,11 @@ class LecturaError extends Lectura {
   final String mensaje;
 }
 
+class LecturaPermisoBloqueado extends LecturaError {
+  const LecturaPermisoBloqueado()
+      : super('Sin permiso de ubicación no te podemos ofrecer envíos cercanos.');
+}
+
 /// Hay permiso de ubicación pero solo "mientras se usa la app": con la
 /// pantalla apagada deja de mandar. **No alcanza para conectarse**: el motor le
 /// ofrecería envíos con una posición que se congela apenas guarda el celular.
@@ -67,14 +72,17 @@ class UbicacionRider extends Notifier<Lectura?> {
 
   /// Pide el permiso y, en el celular, el de segundo plano. Devuelve un error
   /// para mostrar o null si se puede seguir.
-  Future<String?> _pedirPermiso() async {
+  Future<LecturaError?> _pedirPermiso() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      return 'La ubicación del dispositivo está apagada.';
+      return const LecturaError('La ubicación del dispositivo está apagada.');
     }
     var permiso = await Geolocator.checkPermission();
     if (permiso == LocationPermission.denied) permiso = await Geolocator.requestPermission();
+    if (permiso == LocationPermission.deniedForever && (_esAndroid || _esIos)) {
+      return const LecturaPermisoBloqueado();
+    }
     if (permiso == LocationPermission.denied || permiso == LocationPermission.deniedForever) {
-      return 'Sin permiso de ubicación no te podemos ofrecer envíos cercanos.';
+      return const LecturaError('Sin permiso de ubicación no te podemos ofrecer envíos cercanos.');
     }
     // Pedirlo otra vez con "mientras se usa" ya concedido abre, en Android, la
     // pantalla del sistema para elegir "Permitir todo el tiempo", y en iOS el
@@ -137,7 +145,7 @@ class UbicacionRider extends Notifier<Lectura?> {
     }
     try {
       final error = await _pedirPermiso();
-      if (error != null) return LecturaError(error);
+      if (error != null) return error;
       final p = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
       );

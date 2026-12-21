@@ -18,6 +18,26 @@ import java.io.File
  * con el APK que bajo la app. Android siempre le pide confirmacion al usuario.
  */
 class MainActivity : FlutterActivity() {
+    private var actualizacionesPlay: ActualizacionesPlay? = null
+
+    override fun onResume() {
+        super.onResume()
+        if (BuildConfig.ES_TIENDA) {
+            val avisos = actualizacionesPlay ?: ActualizacionesPlay(this).also { actualizacionesPlay = it }
+            avisos.reanudar()
+        }
+    }
+
+    override fun onPause() {
+        actualizacionesPlay?.pausar()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        actualizacionesPlay?.cerrar()
+        super.onDestroy()
+    }
+
     /** El APK dentro de cacheDir: si vino de otra carpeta se copia, porque el
      *  FileProvider solo puede compartir lo que esta ahi. */
     private fun enCache(apk: File): File {

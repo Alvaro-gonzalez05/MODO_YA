@@ -29,6 +29,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.modoya.app"
@@ -53,6 +57,7 @@ android {
         manifestPlaceholders["permisoInstalador"] =
             if (System.getenv("MY_TIENDA") == "true") "android.permission.INTERNET"
             else "android.permission.REQUEST_INSTALL_PACKAGES"
+        buildConfigField("boolean", "ES_TIENDA", (System.getenv("MY_TIENDA") == "true").toString())
     }
 
     signingConfigs {
@@ -87,4 +92,5 @@ flutter {
 dependencies {
     // FileProvider, para pasarle el APK descargado al instalador.
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("com.google.android.play:app-update:2.1.0")
 }

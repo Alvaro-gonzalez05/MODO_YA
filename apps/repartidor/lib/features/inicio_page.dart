@@ -57,6 +57,10 @@ class _InicioRepartidorPageState extends ConsumerState<InicioRepartidorPage> {
       if (conectar) {
         if (!await ubicacion.tieneTodoElTiempo() && !await _avisoDeUbicacion()) return;
         final l = await ubicacion.enviar();
+        if (l is LecturaPermisoBloqueado) {
+          await _pedirTodoElTiempo();
+          return;
+        }
         if (l is LecturaError) {
           if (mounted) mostrarError(context, l.mensaje);
           return;
@@ -105,7 +109,7 @@ class _InicioRepartidorPageState extends ConsumerState<InicioRepartidorPage> {
           'pantalla apagada. En Ubicación elegí "Permitir todo el tiempo" y volvé a conectarte.',
       aceptar: 'Abrir ajustes',
     );
-    if (ir) await ref.read(ubicacionRiderProvider.notifier).abrirAjustes();
+    if (ir && mounted) await ref.read(ubicacionRiderProvider.notifier).abrirAjustes();
   }
 
   /// Le sacaron el permiso estando conectado: se lo desconecta para que no le

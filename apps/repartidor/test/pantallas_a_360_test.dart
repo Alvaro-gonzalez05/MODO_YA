@@ -29,6 +29,21 @@ class _UbicacionQuieta extends UbicacionRider {
   bool get activo => true;
 }
 
+class _UbicacionBloqueada extends UbicacionRider {
+  var vecesQueAbrioAjustes = 0;
+
+  @override
+  Future<bool> tieneTodoElTiempo() async => false;
+
+  @override
+  Future<Lectura> enviar() async => const LecturaPermisoBloqueado();
+
+  @override
+  Future<void> abrirAjustes() async {
+    vecesQueAbrioAjustes++;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -204,6 +219,35 @@ void main() {
     await tester.scrollUntilVisible(find.textContaining('Andá a retirarlo'), 200, scrollable: lista);
     await tester.scrollUntilVisible(find.textContaining('no te llegan ofertas nuevas'), 200, scrollable: lista);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('el permiso de ubicación bloqueado se puede recuperar desde el inicio', (tester) async {
+    pantalla(tester, celular);
+    final ubicacion = _UbicacionBloqueada();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sesionActualProvider.overrideWith((ref) async => null),
+        repartidorActualProvider.overrideWith((ref) => Stream.value(null)),
+        enviosDelRepartidorProvider.overrideWith((ref) => Stream.value(const [])),
+        ofertasProvider.overrideWith((ref) => Stream.value(const [])),
+        miCarpetaProvider.overrideWith((ref) => const AsyncValue.loading()),
+        misNotificacionesProvider.overrideWith((ref) => Stream.value(const [])),
+        ubicacionRiderProvider.overrideWith(() => ubicacion),
+      ],
+      child: MaterialApp(theme: MyTheme.claro, home: const Scaffold(body: InicioRepartidorPage())),
+    ));
+    await esperar(tester);
+
+    await tester.tap(find.text('Conectarme'));
+    await esperar(tester);
+    await tester.tap(find.text('Entendido, seguir'));
+    await esperar(tester);
+
+    expect(find.text('Permití la ubicación todo el tiempo'), findsOneWidget);
+    await tester.tap(find.text('Abrir ajustes'));
+    await esperar(tester);
+    expect(ubicacion.vecesQueAbrioAjustes, 1);
+    expect(find.text('Desconectado'), findsOneWidget);
   });
 
   testWidgets('en Servicios, uno entregado abre su detalle encima de la lista', (tester) async {
