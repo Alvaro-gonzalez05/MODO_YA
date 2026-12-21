@@ -14,6 +14,9 @@
          sirve, el merger lo lee antes de sustituir los placeholders y
          revienta con "No enum constant NodeOperationType". -->
     <uses-permission android:name="${permisoInstalador}" />
+    <!-- Desde Android 16: deja que el seguimiento del pedido se muestre como
+         "actualización en vivo", arriba en la barra de estado. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <application
         android:label="MODO YA"
         android:name="${applicationName}"
@@ -40,6 +43,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- El seguimiento del pedido en la pantalla bloqueada. Recibe la misma
+             difusión que el receptor del plugin de Firebase: Android se la
+             entrega a los dos, y este solo actúa si el mensaje es de
+             seguimiento (ver SeguimientoDelPedido.kt). -->
+        <receiver
+            android:name=".SeguimientoDelPedido"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
         <!-- El canal de las notificaciones que no dicen cuál (las de la
              administración): el de "estado", que crea MainActivity. -->
         <meta-data

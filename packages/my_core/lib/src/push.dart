@@ -111,18 +111,27 @@ class MyPush {
   }
 
   static Future<void> _guardar(String token) async {
+    final params = {
+      'p_token': token,
+      'p_plataforma': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+    };
     try {
-      await Backend.db.rpc(
-        'guardar_push_token',
-        params: {
-          'p_token': token,
-          'p_plataforma': defaultTargetPlatform == TargetPlatform.iOS
-              ? 'ios'
-              : 'android',
-        },
-      );
+      // En Android la app dibuja ella misma el seguimiento del pedido
+      // (SeguimientoDelPedido.kt): se lo avisa a la base para que le mande
+      // los pasos del pedido como datos y no como un aviso común.
+      await Backend.db.rpc('guardar_push_token', params: {
+        ...params,
+        if (defaultTargetPlatform == TargetPlatform.android) 'p_seguimiento': true,
+      });
     } catch (e) {
-      debugPrint('MyPush: no se pudo guardar el token: $e');
+      // Con la base todavía sin la migración 0083 la función no conoce el
+      // parámetro nuevo. El celular se guarda igual y recibe los avisos de
+      // siempre: perder el token sería quedarse sin ninguno.
+      try {
+        await Backend.db.rpc('guardar_push_token', params: params);
+      } catch (e) {
+        debugPrint('MyPush: no se pudo guardar el token: $e');
+      }
     }
   }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El canal de la notificación fija con el seguimiento del pedido
+         (SeguimientoDelPedido.kt). Es lo que se lee en los ajustes de
+         notificaciones del celular. -->
+    <string name="canal_seguimiento">Seguimiento del pedido</string>
+    <string name="canal_seguimiento_detalle">La notificación fija que muestra por dónde va tu pedido.</string>
+</resources>

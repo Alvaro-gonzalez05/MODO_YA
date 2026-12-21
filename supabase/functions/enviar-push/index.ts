@@ -170,6 +170,118 @@ async function mandar(
 }
 
 // ---------------------------------------------------------------------------
+// El seguimiento del pedido (0083)
+// ---------------------------------------------------------------------------
+//
+// A los celulares que saben dibujarlo (`push_tokens.seguimiento`, la app de
+// Android con SeguimientoDelPedido.kt) los avisos del pedido del cliente les
+// van como **solo datos**: el paso, la hora de llegada y textos cortos. La app
+// arma una sola notificación fija y la va actualizando. Un mensaje con texto
+// Android lo muestra solo y no la deja dibujarlo; por eso los demás celulares
+// siguen recibiendo el aviso común, que es lo único que entienden.
+
+/** Qué paso de la barra es cada aviso del cliente: confirmado, en la cocina,
+ *  en camino, entregado. Los que no están acá van como aviso común. */
+const PASO_DEL_AVISO: Record<string, { paso: number; fin?: boolean }> = {
+  pedido_aceptado: { paso: 0 },
+  pedido_en_camino: { paso: 2 },
+  pedido_entregado: { paso: 3, fin: true },
+  pedido_rechazado: { paso: 0, fin: true },
+  pedido_cancelado: { paso: 0, fin: true },
+};
+
+/** "21:08", en la hora de Malargüe. */
+function hora(d: Date): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Mendoza',
+  }).format(d);
+}
+
+type Aviso = { id: string; tipo: string; titulo: string; cuerpo: string; ruta: string | null };
+
+/** Los datos de la notificación fija de cada aviso del pedido, por id de aviso.
+ *  Un aviso que no es de seguimiento, o cuyo pedido no se encuentra, no está. */
+// deno-lint-ignore no-explicit-any
+async function datosDeSeguimiento(db: any, avisos: Aviso[]): Promise<Map<string, Record<string, string>>> {
+  const deSeguimiento = avisos.filter((a) => a.tipo in PASO_DEL_AVISO && a.ruta?.startsWith('/cliente/pedidos/'));
+  const ids = [...new Set(deSeguimiento.map((a) => a.ruta!.split('/').pop()!))];
+  const salida = new Map<string, Record<string, string>>();
+  if (!ids.length) return salida;
+
+  const { data: pedidos } = await db
+    .from('pedidos')
+    .select('id, creado_en, pagado_en, comercios(nombre), envios(minutos_estimados, codigo_entrega, repartidores(nombre))')
+    .in('id', ids);
+  // deno-lint-ignore no-explicit-any
+  const porId = new Map((pedidos ?? []).map((p: any) => [p.id, p]));
+
+  for (const a of deSeguimiento) {
+    const pedidoId = a.ruta!.split('/').pop()!;
+    // deno-lint-ignore no-explicit-any
+    const p: any = porId.get(pedidoId);
+    if (!p) continue;
+    const { paso, fin } = PASO_DEL_AVISO[a.tipo];
+    const local = p.comercios?.nombre ?? '';
+    const rider = (p.envios?.repartidores?.nombre ?? '').split(' ')[0] || 'El rider';
+    const minutos = p.envios?.minutos_estimados as number | null;
+    const desde = new Date(p.pagado_en ?? p.creado_en);
+    const llega = minutos == null ? '' : hora(new Date(desde.getTime() + minutos * 60_000));
+    const codigo = p.envios?.codigo_entrega as string | null;
+
+    // Textos cortos a propósito: con el celular bloqueado se lee de un vistazo.
+    // Lo que no es un paso del camino (rechazado, cancelado) dice lo de siempre.
+    const [titulo, texto] = a.tipo === 'pedido_aceptado'
+      ? ['Confirmado', local]
+      : a.tipo === 'pedido_en_camino'
+        ? ['En camino', `${rider} ya lo tiene${codigo ? ` · código ${codigo}` : ''}`]
+        : a.tipo === 'pedido_entregado'
+          ? ['¡Llegó!', 'Que lo disfrutes']
+          : [a.titulo, a.cuerpo];
+
+    salida.set(a.id, {
+      seguimiento: '1',
+      pedido: pedidoId,
+      paso: String(paso),
+      fin: fin ? '1' : '0',
+      titulo,
+      texto,
+      llega: a.tipo === 'pedido_entregado' ? `llegó ${hora(new Date())}` : fin ? '' : llega,
+    });
+  }
+  return salida;
+}
+
+/** Un mensaje de solo datos: la app lo dibuja. Mismo resultado que [mandar]. */
+async function mandarDatos(
+  proyecto: string,
+  token: string,
+  datos: Record<string, string>,
+  segundos: number,
+): Promise<'ok' | 'token_muerto' | 'error'> {
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${proyecto}/messages:send`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${await accessToken(JSON.parse(CUENTA))}`,
+    },
+    body: JSON.stringify({
+      message: {
+        token,
+        data: datos,
+        // Alta prioridad: un mensaje de solo datos con prioridad normal Android
+        // lo puede demorar hasta que se despierte el celular.
+        android: { priority: 'high', ttl: `${Math.max(0, Math.floor(segundos))}s` },
+      },
+    }),
+  });
+  if (r.ok) return 'ok';
+  const detalle = await r.text();
+  if (r.status === 404 || detalle.includes('UNREGISTERED')) return 'token_muerto';
+  console.error(`FCM ${r.status}: ${detalle.slice(0, 300)}`);
+  return 'error';
+}
+
+// ---------------------------------------------------------------------------
 // La vuelta
 // ---------------------------------------------------------------------------
 
@@ -187,15 +299,21 @@ async function mandarAvisos(db: any, cuenta: Cuenta) {
   if (error) throw error;
   if (!avisos?.length) return { avisos: 0 };
 
-  const { data: tokens } = await db
+  const perfiles = [...new Set(avisos.map((a: { perfil_id: string }) => a.perfil_id))];
+  let { data: tokens, error: sinColumna } = await db
     .from('push_tokens')
-    .select('perfil_id, token')
-    .in('perfil_id', [...new Set(avisos.map((a: { perfil_id: string }) => a.perfil_id))]);
-
-  const porPerfil = new Map<string, string[]>();
-  for (const t of tokens ?? []) {
-    porPerfil.set(t.perfil_id, [...(porPerfil.get(t.perfil_id) ?? []), t.token]);
+    .select('perfil_id, token, seguimiento')
+    .in('perfil_id', perfiles);
+  // Sin la migración 0083 la columna no existe: todos van con el aviso común.
+  if (sinColumna) {
+    ({ data: tokens } = await db.from('push_tokens').select('perfil_id, token').in('perfil_id', perfiles));
   }
+
+  const porPerfil = new Map<string, { token: string; seguimiento: boolean }[]>();
+  for (const t of tokens ?? []) {
+    porPerfil.set(t.perfil_id, [...(porPerfil.get(t.perfil_id) ?? []), { token: t.token, seguimiento: !!t.seguimiento }]);
+  }
+  const seguimiento = await datosDeSeguimiento(db, avisos);
 
   const muertos: string[] = [];
   const listos: string[] = [];
@@ -212,14 +330,17 @@ async function mandarAvisos(db: any, cuenta: Cuenta) {
 
     let fallo = false;
     let llego = false;
-    for (const token of suyos) {
-      const r = await mandar(cuenta.project_id, token, a.titulo, a.cuerpo, {
-        aviso_id: a.id,
-        tipo: a.tipo,
-        ruta: a.ruta ?? '',
-        // Para las versiones hasta la 1.17, que solo entienden `destino`.
-        destino: a.destino ?? 'ninguno',
-      }, { canal: a.canal, segundos });
+    for (const { token, seguimiento: dibuja } of suyos) {
+      const datos = dibuja ? seguimiento.get(a.id) : undefined;
+      const r = datos
+        ? await mandarDatos(cuenta.project_id, token, datos, segundos)
+        : await mandar(cuenta.project_id, token, a.titulo, a.cuerpo, {
+          aviso_id: a.id,
+          tipo: a.tipo,
+          ruta: a.ruta ?? '',
+          // Para las versiones hasta la 1.17, que solo entienden `destino`.
+          destino: a.destino ?? 'ninguno',
+        }, { canal: a.canal, segundos });
       if (r === 'token_muerto') muertos.push(token);
       if (r === 'error') fallo = true;
       if (r === 'ok') llego = true;
