@@ -34,6 +34,10 @@ abstract final class Formato {
   static String fechaHora(DateTime d) => _fechaHora.format(d);
 
   /// `13/09/26`
+  /// "lomo a la parrilla" → "Lomo a la parrilla". Cada local carga su menú como
+  /// le sale, y mezclar mayúsculas y minúsculas hace ver descuidada a la app.
+  static String conMayuscula(String t) => t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+
   static String fechaCorta(DateTime d) => _fechaCorta.format(d);
 
   /// `13 de septiembre`

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -136,20 +137,142 @@ abstract final class MyMapa {
     BuildContext context, {
     LatLng? inicial,
     String titulo = 'Marcá el punto exacto',
-    String ayuda = 'Mové el mapa hasta que el pin quede sobre la puerta.',
+    String ayuda = _ayuda,
+  }) async =>
+      (await elegirLugar(context, inicial: inicial, titulo: titulo, ayuda: ayuda))?.punto;
+
+  static const _ayuda = 'Mové el mapa hasta que el pin quede sobre la puerta.';
+
+  /// Como [elegirPunto], pero también devuelve la dirección escrita: la que se
+  /// buscó o la que quedó debajo del pin.
+  static Future<MyLugar?> elegirLugar(
+    BuildContext context, {
+    LatLng? inicial,
+    String? calle,
+    String titulo = 'Marcá el punto exacto',
+    String ayuda = _ayuda,
   }) =>
-      Navigator.of(context, rootNavigator: true).push<LatLng>(
+      Navigator.of(context, rootNavigator: true).push<MyLugar>(
         MaterialPageRoute(
           fullscreenDialog: true,
-          builder: (_) => _SelectorPunto(inicial: inicial ?? centroMalargue, titulo: titulo, ayuda: ayuda),
+          builder: (_) => _SelectorPunto(inicial: inicial ?? centroMalargue, calle: calle, titulo: titulo, ayuda: ayuda),
         ),
       );
 }
 
+/// Un punto del mapa con su dirección escrita, como la lee una persona.
+class MyLugar {
+  const MyLugar({required this.punto, required this.calle});
+
+  final LatLng punto;
+
+  /// "Avenida San Martín (Sur) 1240". Vacía si no se supo cuál es.
+  final String calle;
+}
+
+/// Busca direcciones de Malargüe y dice qué calle hay en un punto.
+///
+/// Usa Geoapify, el mismo proveedor del mapa y con la misma clave pública: la
+/// de las baldosas ya viaja dentro de la app, así que no hay una clave nueva
+/// que cuidar ni una configuración más que cargar. Sin Geoapify (compilado sin
+/// clave, para desarrollar) se usa Photon, el buscador público sobre
+/// OpenStreetMap, que tampoco pide clave.
+///
+/// Nunca falla: si el servicio no contesta, no hay sugerencias y la persona
+/// igual puede marcar el punto a mano.
+abstract final class MyBuscadorDeDirecciones {
+  /// El cuadrado que encierra la zona de reparto: 15 km alrededor del centro
+  /// de Malargüe (`ciudades.radio_km`, migración 0071). Fuera de él no se
+  /// sugiere nada: buscando en todo el país, "San Martín 500" daba cientos de
+  /// lugares. Las esquinas del cuadrado quedan un poco más allá de los 15 km;
+  /// ahí manda la base, que no deja guardar la dirección.
+  static const _oeste = -69.75, _sur = -35.61, _este = -69.42, _norte = -35.34;
+
+  static String? get _clave => RegExp(r'geoapify\.com.*apiKey=(\w+)').firstMatch(Entorno.mapaBaldosas)?.group(1);
+
+  static Future<List<MyLugar>> buscar(String texto) async {
+    final q = texto.trim();
+    if (q.length < 3) return const [];
+    final clave = _clave;
+    final url = clave != null
+        ? Uri.https('api.geoapify.com', '/v1/geocode/autocomplete', {
+            'text': q,
+            'filter': 'rect:$_oeste,$_sur,$_este,$_norte',
+            'bias': 'proximity:${MyMapa.centroMalargue.longitude},${MyMapa.centroMalargue.latitude}',
+            'lang': 'es',
+            'limit': '5',
+            'format': 'json',
+            'apiKey': clave,
+          })
+        : Uri.https('photon.komoot.io', '/api/', {
+            'q': '$q Malargüe',
+            'bbox': '$_oeste,$_sur,$_este,$_norte',
+            'limit': '5',
+          });
+    final lugares = await _leer(url);
+    // Una calle y una casa en esa misma calle no son dos opciones distintas
+    // para la persona: se deja la primera de cada texto.
+    final vistos = <String>{};
+    return [for (final l in lugares) if (l.calle.isNotEmpty && vistos.add(l.calle)) l];
+  }
+
+  /// La dirección que hay en [punto], o null si no se sabe.
+  static Future<String?> calleEn(LatLng punto) async {
+    final clave = _clave;
+    final url = clave != null
+        ? Uri.https('api.geoapify.com', '/v1/geocode/reverse', {
+            'lat': '${punto.latitude}',
+            'lon': '${punto.longitude}',
+            'lang': 'es',
+            'format': 'json',
+            'apiKey': clave,
+          })
+        : Uri.https('photon.komoot.io', '/reverse', {'lat': '${punto.latitude}', 'lon': '${punto.longitude}'});
+    final lugares = await _leer(url);
+    return lugares.isEmpty || lugares.first.calle.isEmpty ? null : lugares.first.calle;
+  }
+
+  static Future<List<MyLugar>> _leer(Uri url) async {
+    try {
+      final r = await http.get(url).timeout(const Duration(seconds: 6));
+      if (r.statusCode != 200) return const [];
+      // bodyBytes y no body: sin charset en la respuesta, body lee latin1 y
+      // "Martín" llegaba como "MartÃ­n".
+      final datos = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      if (datos['results'] case final List resultados) {
+        return [
+          for (final f in resultados.cast<Map<String, dynamic>>())
+            MyLugar(
+              punto: LatLng((f['lat'] as num).toDouble(), (f['lon'] as num).toDouble()),
+              calle: _texto(f['street'] ?? f['name'], f['housenumber']),
+            ),
+        ];
+      }
+      return [
+        for (final f in (datos['features'] as List? ?? const []).cast<Map<String, dynamic>>())
+          MyLugar(
+            punto: LatLng(
+              ((f['geometry'] as Map)['coordinates'] as List)[1] as double,
+              ((f['geometry'] as Map)['coordinates'] as List)[0] as double,
+            ),
+            calle: _texto((f['properties'] as Map)['street'] ?? (f['properties'] as Map)['name'],
+                (f['properties'] as Map)['housenumber']),
+          ),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String _texto(Object? calle, Object? numero) =>
+      [if (calle != null) '$calle', if (numero != null) '$numero'].join(' ');
+}
+
 class _SelectorPunto extends StatefulWidget {
-  const _SelectorPunto({required this.inicial, required this.titulo, required this.ayuda});
+  const _SelectorPunto({required this.inicial, required this.calle, required this.titulo, required this.ayuda});
 
   final LatLng inicial;
+  final String? calle;
   final String titulo;
   final String ayuda;
 
@@ -158,10 +281,87 @@ class _SelectorPunto extends StatefulWidget {
 }
 
 class _SelectorPuntoState extends State<_SelectorPunto> {
+  final _mapa = MapController();
+  late final _texto = TextEditingController(text: widget.calle);
+  final _foco = FocusNode();
   late LatLng _centro = widget.inicial;
+
+  /// Donde quedó el pin cuando la dirección salió del buscador: si después se
+  /// lo corre unos metros para acomodarlo, la dirección elegida se respeta.
+  LatLng? _deLaBusqueda;
+  var _sugerencias = const <MyLugar>[];
+  var _buscando = false;
+  Timer? _espera;
+
+  /// Cada consulta lleva su número: una respuesta vieja que llega tarde no pisa
+  /// a la última.
+  var _vuelta = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.calle != null && widget.calle!.isNotEmpty) _deLaBusqueda = widget.inicial;
+  }
+
+  @override
+  void dispose() {
+    _espera?.cancel();
+    _mapa.dispose();
+    _texto.dispose();
+    _foco.dispose();
+    super.dispose();
+  }
+
+  void _alEscribir(String t) {
+    _espera?.cancel();
+    // Una consulta por pausa y no por letra: el plan gratis tiene un tope
+    // diario y nadie lee sugerencias a mitad de palabra.
+    _espera = Timer(const Duration(milliseconds: 350), () async {
+      final vuelta = ++_vuelta;
+      setState(() => _buscando = true);
+      final lugares = await MyBuscadorDeDirecciones.buscar(t);
+      if (!mounted || vuelta != _vuelta) return;
+      setState(() {
+        _buscando = false;
+        _sugerencias = lugares;
+      });
+    });
+  }
+
+  void _elegir(MyLugar l) {
+    _vuelta++;
+    _foco.unfocus();
+    setState(() {
+      _texto.text = l.calle;
+      _sugerencias = const [];
+      _buscando = false;
+      _centro = l.punto;
+      _deLaBusqueda = l.punto;
+    });
+    _mapa.move(l.punto, 18);
+  }
+
+  void _alMover(MapCamera camara, bool conElDedo) {
+    _centro = camara.center;
+    if (!conElDedo) return;
+    if (_sugerencias.isNotEmpty) setState(() => _sugerencias = const []);
+    final busqueda = _deLaBusqueda;
+    // Ajustar el pin sobre la puerta no cambia la dirección: la numeración de
+    // los mapas de acá es aproximada y lo escrito vale más.
+    if (busqueda != null && MyMapa.metrosEntre(busqueda, _centro) < 40) return;
+    _deLaBusqueda = null;
+    _espera?.cancel();
+    _espera = Timer(const Duration(milliseconds: 700), () async {
+      final vuelta = ++_vuelta;
+      final calle = await MyBuscadorDeDirecciones.calleEn(_centro);
+      if (!mounted || vuelta != _vuelta || calle == null || _foco.hasFocus) return;
+      setState(() => _texto.text = calle);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final abajo = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.titulo),
@@ -173,6 +373,7 @@ class _SelectorPuntoState extends State<_SelectorPunto> {
       body: Stack(
         children: [
           FlutterMap(
+            mapController: _mapa,
             options: MapOptions(
               initialCenter: widget.inicial,
               initialZoom: 17,
@@ -180,7 +381,8 @@ class _SelectorPuntoState extends State<_SelectorPunto> {
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
               ),
-              onPositionChanged: (camara, _) => _centro = camara.center,
+              onPositionChanged: _alMover,
+              onTap: (_, _) => _foco.unfocus(),
             ),
             children: [MyMapa._capaBase(context), MyMapa._atribucion()],
           ),
@@ -189,7 +391,7 @@ class _SelectorPuntoState extends State<_SelectorPunto> {
           IgnorePointer(
             child: Center(
               child: Padding(
-                padding: EdgeInsets.only(bottom: 44),
+                padding: const EdgeInsets.only(bottom: 44),
                 child: Icon(Symbols.location_on, size: 48, color: MyColors.primary, fill: 1),
               ),
             ),
@@ -198,24 +400,87 @@ class _SelectorPuntoState extends State<_SelectorPunto> {
             left: MySpacing.screenEdge,
             right: MySpacing.screenEdge,
             top: MySpacing.md,
-            child: Container(
-              padding: const EdgeInsets.all(MySpacing.sm),
-              decoration: BoxDecoration(
-                color: MyColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(MyRadius.lg),
-                boxShadow: MyShadows.control,
+            child: Material(
+              color: MyColors.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(MyRadius.lg),
+              elevation: 6,
+              shadowColor: Colors.black38,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _texto,
+                    focusNode: _foco,
+                    onChanged: _alEscribir,
+                    textInputAction: TextInputAction.search,
+                    textCapitalization: TextCapitalization.words,
+                    style: MyType.bodyLg,
+                    decoration: InputDecoration(
+                      hintText: 'Escribí la calle y el número',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: MySpacing.md),
+                      prefixIcon: Icon(Symbols.search, color: MyColors.secondary),
+                      suffixIcon: _buscando
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                            )
+                          : null,
+                    ),
+                  ),
+                  for (final l in _sugerencias) ...[
+                    Divider(height: 1, color: MyColors.outlineVariant),
+                    InkWell(
+                      onTap: () => _elegir(l),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+                        child: Row(
+                          children: [
+                            Icon(Symbols.location_on, size: 20, color: MyColors.secondary),
+                            const SizedBox(width: MySpacing.sm),
+                            Expanded(child: Text(l.calle, style: MyType.labelLg)),
+                            Text('Malargüe', style: MyType.bodySm.copyWith(color: MyColors.secondary)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              child: Text(widget.ayuda, style: MyType.bodySm, textAlign: TextAlign.center),
             ),
           ),
           Positioned(
             left: MySpacing.screenEdge,
             right: MySpacing.screenEdge,
-            bottom: MySpacing.xl + MediaQuery.paddingOf(context).bottom,
-            child: FilledButton.icon(
-              onPressed: () => Navigator.of(context).pop(_centro),
-              icon: const Icon(Symbols.check, size: 22),
-              label: const Text('Usar este punto'),
+            bottom: MySpacing.xl + abajo,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+                  decoration: BoxDecoration(
+                    color: MyColors.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(MyRadius.lg),
+                    boxShadow: MyShadows.control,
+                  ),
+                  child: Text(
+                    widget.ayuda,
+                    style: MyType.bodySm,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: MySpacing.sm),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).pop(MyLugar(punto: _centro, calle: _texto.text.trim())),
+                  icon: const Icon(Symbols.check, size: 22),
+                  label: const Text('Usar este punto'),
+                ),
+              ],
             ),
           ),
         ],

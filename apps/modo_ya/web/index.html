@@ -21,38 +21,34 @@
   <title>MODO YA</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Pantalla de carga de marca mientras baja el código de la app: negra con
-       el logo y un anillo amarillo, igual que el splash de la app. Se saca sola
+  <!-- Pantalla de carga de marca mientras baja el código de la app: amarilla
+       con el logo en el centro, igual que el splash de la app. Se saca sola
        cuando Flutter dibuja el primer cuadro. -->
   <style>
-    html, body { margin: 0; height: 100%; background: #141416; }
+    html, body { margin: 0; height: 100%; background: #FFC800; }
     #cargando {
       position: fixed; inset: 0; z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
-      background: #141416; transition: opacity .35s ease;
+      display: grid; place-items: center;
+      background: #FFC800; transition: opacity .24s ease;
     }
-    #cargando.fuera { opacity: 0; pointer-events: none; }
-    #cargando img { width: min(58vw, 240px); animation: entra .7s cubic-bezier(.34,1.56,.64,1) both; }
-    #cargando .anillo {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 4px solid rgba(255,200,0,.25); border-top-color: #FFC800;
-      animation: gira .9s linear infinite;
-    }
-    @keyframes gira { to { transform: rotate(360deg); } }
-    @keyframes entra { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+    #cargando.fuera { opacity: 0; pointer-events: none; transition-delay: .2s; }
+    /* Arranca a toda velocidad y vuelve a entrar ya dentro de la app. */
+    #cargando.fuera img { transform: translateX(100vw) skewX(-12deg); transition: transform .26s ease-in; animation: none; }
+    #cargando img { width: min(48vw, 168px); animation: entra .38s ease-out both; }
+    @keyframes entra { from { transform: scale(.94); } to { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { #cargando, #cargando img, #cargando.fuera img { animation: none; transition: none; transform: none; } }
   </style>
 </head>
 <body>
   <div id="cargando">
     <img src="splash.png" alt="MODO YA">
-    <div class="anillo"></div>
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var c = document.getElementById('cargando');
       if (!c) return;
       c.classList.add('fuera');
-      setTimeout(function () { c.remove(); }, 400);
+      setTimeout(function () { c.remove(); }, 500);
     });
   </script>
   <script>

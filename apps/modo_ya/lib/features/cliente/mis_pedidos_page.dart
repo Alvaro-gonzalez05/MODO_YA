@@ -37,13 +37,11 @@ class MisPedidosPage extends ConsumerWidget {
           onReintentar: () => ref.invalidate(pedidosDelClienteProvider),
           datos: (lista) {
             if (lista.isEmpty) {
-              return MyCard(
-                child: MyEmptyState(
-                  icon: Symbols.receipt_long,
-                  title: 'Todavía no hiciste pedidos',
-                  message: 'Cuando pidas algo, lo vas a poder seguir desde acá.',
-                  action: MyBoton(label: 'Ver locales', icon: Symbols.storefront, onPressed: () => context.go('/cliente')),
-                ),
+              return MyEmptyState(
+                icon: Symbols.receipt_long,
+                title: 'Todavía no hiciste pedidos',
+                message: 'Cuando pidas algo, lo vas a poder seguir desde acá.',
+                action: MyBoton(label: 'Ver locales', icon: Symbols.storefront, onPressed: () => context.go('/cliente')),
               );
             }
             final enCurso = lista.where((p) => !p.estado.esFinal).toList();
@@ -121,35 +119,66 @@ class _Tarjeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pedido;
+    // Los pasos que se ven en el seguimiento, resumidos en una barrita.
+    final avance = switch (p.estado) {
+      EstadoPedido.aceptado => 1,
+      EstadoPedido.enPreparacion || EstadoPedido.listo => 2,
+      EstadoPedido.enCamino => 3,
+      _ => 0,
+    };
+    final fila = Row(
+      children: [
+        MyImagen(url: p.comercioLogoUrl, ancho: 56, alto: 56, icono: Symbols.storefront),
+        const SizedBox(width: MySpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(p.comercioNombre, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                '${p.codigo} · ${Formato.fechaCorta(p.creadoEn)} ${Formato.hora(p.creadoEn)}',
+                style: MyType.bodySm.copyWith(color: MyColors.secondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: MySpacing.xxs),
+              // La pastilla no achica su texto: en un celular angosto, con
+              // "En preparación" y un total largo, se salía de la tarjeta.
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _Estado(pedido: p)),
+            ],
+          ),
+        ),
+        const SizedBox(width: MySpacing.xs),
+        Text(Formato.pesos(p.total), style: MyType.labelLg),
+      ],
+    );
     return MyCard(
       padding: const EdgeInsets.all(MySpacing.md),
       onTap: () => abrirPedido(context, p),
-      child: Row(
-        children: [
-          MyImagen(url: p.comercioLogoUrl, ancho: 56, alto: 56, icono: Symbols.storefront),
-          const SizedBox(width: MySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: p.estado.esFinal
+          ? fila
+          : Column(
               children: [
-                Text(p.comercioNombre, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(
-                  '${p.codigo} · ${Formato.fechaCorta(p.creadoEn)} ${Formato.hora(p.creadoEn)}',
-                  style: MyType.bodySm.copyWith(color: MyColors.secondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                fila,
+                const SizedBox(height: MySpacing.sm),
+                Row(
+                  children: [
+                    for (var i = 1; i <= 4; i++) ...[
+                      if (i > 1) const SizedBox(width: MySpacing.xs),
+                      Expanded(
+                        child: Container(
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: i <= avance ? MyColors.primary : MyColors.outlineVariant,
+                            borderRadius: BorderRadius.circular(MyRadius.full),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: MySpacing.xxs),
-                // La pastilla no achica su texto: en un celular angosto, con
-                // "En preparación" y un total largo, se salía de la tarjeta.
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _Estado(pedido: p)),
               ],
             ),
-          ),
-          const SizedBox(width: MySpacing.xs),
-          Text(Formato.pesos(p.total), style: MyType.labelLg),
-        ],
-      ),
     );
   }
 }

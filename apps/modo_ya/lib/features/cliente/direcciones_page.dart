@@ -173,10 +173,15 @@ class DireccionesPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (lista.isEmpty)
-                  const MyEmptyState(
+                  MyEmptyState(
                     icon: Symbols.home_pin,
                     title: 'Todavía no guardaste direcciones',
                     message: 'Agregá a dónde querés que te llevemos los pedidos.',
+                    action: MyBoton(
+                      onPressed: () => _nueva(context, ref, esPrimera: true),
+                      icon: Symbols.add_location,
+                      label: 'Agregar dirección',
+                    ),
                   ),
                 for (final d in lista) ...[
                   _FilaDireccion(
@@ -217,15 +222,15 @@ class DireccionesPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: MySpacing.sm),
                 ],
-                const SizedBox(height: MySpacing.md),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: MyBoton(
-                    onPressed: () => _nueva(context, ref, esPrimera: lista.isEmpty),
-                    icon: Symbols.add_location,
-                    label: 'Agregar dirección',
+                if (lista.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: MyBoton(
+                      onPressed: () => _nueva(context, ref, esPrimera: false),
+                      icon: Symbols.add_location,
+                      label: 'Agregar dirección',
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -235,18 +240,22 @@ class DireccionesPage extends ConsumerWidget {
   }
 
   Future<void> _nueva(BuildContext context, WidgetRef ref, {required bool esPrimera}) async {
-    final punto = await MyMapa.elegirPunto(
+    // Se busca la calle y se acomoda el pin en la misma pantalla: la dirección
+    // escrita viene sola al formulario y solo falta elegir cómo guardarla.
+    final lugar = await MyMapa.elegirLugar(
       context,
       titulo: 'Dónde te llevamos el pedido',
       ayuda: 'Mové el mapa hasta que el pin quede sobre tu puerta.',
     );
-    if (punto == null || !context.mounted) return;
+    if (lugar == null || !context.mounted) return;
+    final punto = lugar.punto;
 
     await mostrarFormularioEmergente(
       context,
       titulo: 'Datos de la dirección',
       builder: (hoja) => FormularioDireccion(
         punto: punto,
+        calle: lugar.calle,
         aliasInicial: esPrimera ? 'Casa' : null,
         onGuardar: (datos) async {
           try {
@@ -279,10 +288,13 @@ typedef DatosDireccion = ({String alias, String calle, String referencia});
 /// liberarlos apenas vuelve `mostrarFormularioEmergente` rompe la animación
 /// de salida.
 class FormularioDireccion extends StatefulWidget {
-  const FormularioDireccion({super.key, required this.punto, required this.onGuardar, this.aliasInicial});
+  const FormularioDireccion({super.key, required this.punto, required this.onGuardar, this.aliasInicial, this.calle});
 
   final LatLng punto;
   final Future<void> Function(DatosDireccion datos) onGuardar;
+
+  /// La que se buscó en el mapa, para no tener que escribirla dos veces.
+  final String? calle;
 
   /// "Casa" para la primera: casi siempre lo es y es un toque menos.
   final String? aliasInicial;
@@ -293,7 +305,7 @@ class FormularioDireccion extends StatefulWidget {
 
 class _FormularioDireccionState extends State<FormularioDireccion> {
   final _form = GlobalKey<FormState>();
-  final _calle = TextEditingController();
+  late final _calle = TextEditingController(text: widget.calle);
   final _referencia = TextEditingController();
   final _otro = TextEditingController();
 

@@ -61,6 +61,7 @@ class MyAppShell extends StatelessWidget {
     this.mostrarDock = true,
     this.maxEnDock = 5,
     this.accionBarra,
+    this.dockConEtiquetas = false,
   });
 
   /// Va en la barra superior de escritorio, antes del sol/luna. En el celular
@@ -90,6 +91,9 @@ class MyAppShell extends StatelessWidget {
   /// En móvil, false esconde el dock (pantallas de detalle con su propia barra).
   final bool mostrarDock;
   final int maxEnDock;
+
+  /// Ver [MyDock.conEtiquetas].
+  final bool dockConEtiquetas;
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +156,7 @@ class MyAppShell extends StatelessWidget {
                     ),
                 ],
                 currentIndex: activoEnDock,
+                conEtiquetas: dockConEtiquetas,
                 onSelect: (i) {
                   if (desborda && i == enDock.length) {
                     _hojaMas(context, destinos.sublist(maxEnDock - 1), maxEnDock - 1);
@@ -532,7 +537,8 @@ class _BotonTema extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final oscuro = ref.watch(temaProvider) == ThemeMode.dark;
+    ref.watch(temaProvider);
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
       message: oscuro ? 'Modo claro' : 'Modo oscuro',
       child: Material(

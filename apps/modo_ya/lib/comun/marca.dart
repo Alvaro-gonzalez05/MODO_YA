@@ -50,10 +50,16 @@ class MarcaGrande extends StatelessWidget {
 /// Contenedor centrado de ancho maximo para formularios: en Windows la ventana
 /// es ancha y un formulario de 1200 px de ancho no se lee.
 class FormularioCentrado extends StatelessWidget {
-  const FormularioCentrado({super.key, required this.children, this.ancho = 460});
+  const FormularioCentrado({
+    super.key,
+    required this.children,
+    this.ancho = 460,
+    this.padding = const EdgeInsets.all(MySpacing.screenEdge),
+  });
 
   final List<Widget> children;
   final double ancho;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +67,14 @@ class FormularioCentrado extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: ancho),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(MySpacing.screenEdge),
-            children: [MyEntradaEscalonada(paso: const Duration(milliseconds: 60), children: children)],
+          child: SingleChildScrollView(
+            primary: false,
+            physics: const ClampingScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: padding,
+            // El formulario queda quieto si entra completo. El scroll sigue
+            // disponible cuando el teclado o los mensajes de error ocupan espacio.
+            child: MyEntradaEscalonada(paso: const Duration(milliseconds: 60), children: children),
           ),
         ),
       ),

@@ -1,5 +1,35 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_core/my_core.dart';
+
+/// Solo en el server local de desarrollo (`node tools/dev.mjs`, puerto 5051):
+/// los locales figuran abiertos para probar el menú y el carrito sin abrir uno
+/// de verdad. Un local abierto en la base lo verían todos los clientes de la
+/// app publicada. La base no se entera: si se confirma, `crear_pedido` lo
+/// rechaza porque el local sigue cerrado, así que no se cobra nada.
+final modoPrueba = kIsWeb && Uri.base.port == 5051;
+
+/// [c] como lo ve el cliente: abierto si [modoPrueba].
+Comercio paraProbar(Comercio c) => !modoPrueba || c.abierto
+    ? c
+    : Comercio(
+        id: c.id,
+        nombre: c.nombre,
+        rubro: c.rubro,
+        direccion: c.direccion,
+        telefono: c.telefono,
+        aprobacion: c.aprobacion,
+        rubroId: c.rubroId,
+        logoUrl: c.logoUrl,
+        portadaUrl: c.portadaUrl,
+        plus: c.plus,
+        destacado: c.destacado,
+        descuento: c.descuento,
+        abierto: true,
+        aceptaPedidos: true,
+        enHorario: true,
+        demoraEstimadaMin: c.demoraEstimadaMin,
+      );
 
 /// El carrito vive en memoria: un pedido es de un solo local.
 class Carrito {

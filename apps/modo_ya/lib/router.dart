@@ -72,6 +72,26 @@ String? _prefijoDe(RolUsuario? rol) => switch (rol) {
       _ => null,
     };
 
+CustomTransitionPage<void> _paginaAcceso(GoRouterState state, Widget pantalla, {required bool avance}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: pantalla,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, _, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final curva = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curva,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: Offset(avance ? 0.045 : -0.045, 0), end: Offset.zero).animate(curva),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final cambios = _CambiosDeSesion(ref);
   ref.onDispose(cambios.dispose);
@@ -102,8 +122,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/cargando', builder: (_, _) => const CargandoPage()),
-      GoRoute(path: '/entrar', builder: (_, _) => const LoginPage()),
-      GoRoute(path: '/registro', builder: (_, _) => const RegistroPage()),
+      GoRoute(path: '/entrar', pageBuilder: (_, state) => _paginaAcceso(state, const LoginPage(), avance: false)),
+      GoRoute(path: '/registro', pageBuilder: (_, state) => _paginaAcceso(state, const RegistroPage(), avance: true)),
       GoRoute(path: '/no-habilitada', builder: (_, _) => const CuentaNoHabilitadaPage()),
 
       // ---- Cliente --------------------------------------------------------
@@ -123,13 +143,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'pagar/:id', builder: (_, st) => PagoPage(pedidoId: st.pathParameters['id']!)),
                 GoRoute(path: 'plus', builder: (_, _) => const PlusPage()),
                 GoRoute(path: 'direcciones', builder: (_, _) => const DireccionesPage()),
-                GoRoute(
-                  path: 'mandados',
-                  builder: (_, _) => const MisMandadosPage(),
-                  routes: [
-                    GoRoute(path: 'nuevo', builder: (_, _) => const PedirMandadoPage()),
-                  ],
-                ),
               ],
             ),
           ]),
@@ -139,6 +152,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, _) => const MisPedidosPage(),
               routes: [
                 GoRoute(path: ':id', builder: (_, st) => PedidoSeguimientoPage(pedidoId: st.pathParameters['id']!)),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/cliente/mandados',
+              builder: (_, _) => const MisMandadosPage(),
+              routes: [
+                GoRoute(path: 'nuevo', builder: (_, _) => const PedirMandadoPage()),
               ],
             ),
           ]),

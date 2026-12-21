@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ dibuja el arranque antes de que corra Flutter. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/arranque_marca</item>
+        <item name="android:windowSplashScreenBackground">@color/arranque_marca</item>
+        <!-- Sin icono: el logo entra en movimiento con Flutter. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:statusBarColor">@color/arranque_marca</item>
+        <item name="android:navigationBarColor">@color/arranque_marca</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

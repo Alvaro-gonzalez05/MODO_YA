@@ -5,19 +5,22 @@ import 'package:my_ui/my_ui.dart';
 
 /// Personalización de un producto antes de agregarlo (D2).
 class ProductoSheet extends StatefulWidget {
-  const ProductoSheet({super.key, required this.producto, this.enVentana = false});
+  const ProductoSheet({super.key, required this.producto, this.enVentana = false, this.cerrado = false});
 
   final Producto producto;
   final bool enVentana;
 
+  /// Con el local cerrado se puede mirar el plato pero no agregarlo.
+  final bool cerrado;
+
   /// Hoja inferior en el celular; ventana centrada en la PC.
-  static Future<ItemCarrito?> mostrar(BuildContext context, Producto producto) {
+  static Future<ItemCarrito?> mostrar(BuildContext context, Producto producto, {bool cerrado = false}) {
     if (context.esMovil) {
       return showModalBottomSheet<ItemCarrito>(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
-        builder: (_) => ProductoSheet(producto: producto),
+        builder: (_) => ProductoSheet(producto: producto, cerrado: cerrado),
       );
     }
     return showDialog<ItemCarrito>(
@@ -28,7 +31,7 @@ class ProductoSheet extends StatefulWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(MyRadius.hero)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520, maxHeight: 760),
-          child: ProductoSheet(producto: producto, enVentana: true),
+          child: ProductoSheet(producto: producto, enVentana: true, cerrado: cerrado),
         ),
       ),
     );
@@ -105,12 +108,12 @@ class _ProductoSheetState extends State<ProductoSheet> {
               padding: const EdgeInsets.all(MySpacing.screenEdge),
               children: [
                 if (p.fotoUrl != null) ...[
-                  MyImagen(url: p.fotoUrl, alto: 200, radio: MyRadius.card),
+                  MyImagen(url: p.fotoUrl, alto: 280, radio: MyRadius.card),
                   const SizedBox(height: MySpacing.md),
                 ],
-                Text(p.nombre, style: MyType.headlineLg),
+                Text(Formato.conMayuscula(p.nombre), style: MyType.headlineLg),
                 if (p.descripcion != null)
-                  Text(p.descripcion!, style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
+                  Text(Formato.conMayuscula(p.descripcion!), style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
                 const SizedBox(height: MySpacing.xs),
                 // El mismo precio que en la tarjeta del menú: si allá se ve la
                 // promoción y acá no, parece que se perdió el descuento.
@@ -135,20 +138,22 @@ class _ProductoSheetState extends State<ProductoSheet> {
                       onTap: () => _tocar(g, item),
                     ),
                 ],
-                const SizedBox(height: MySpacing.lg),
-                Text('Aclaraciones', style: MyType.headlineSm),
-                Text('Opcional. Las lee el local antes de prepararlo.', style: MyType.bodySm.copyWith(color: MyColors.secondary)),
-                const SizedBox(height: MySpacing.xs),
-                TextField(
-                  controller: _nota,
-                  maxLines: 2,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Ej.: sin cebolla, bien cocida',
-                    prefixIcon: Icon(Symbols.edit_note, size: 20),
+                if (!widget.cerrado) ...[
+                  const SizedBox(height: MySpacing.lg),
+                  Text('Aclaraciones', style: MyType.headlineSm),
+                  Text('Opcional. Las lee el local antes de prepararlo.', style: MyType.bodySm.copyWith(color: MyColors.secondary)),
+                  const SizedBox(height: MySpacing.xs),
+                  TextField(
+                    controller: _nota,
+                    maxLines: 2,
+                    minLines: 1,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      hintText: 'Ej.: sin cebolla, bien cocida',
+                      prefixIcon: Icon(Symbols.edit_note, size: 20),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -162,36 +167,42 @@ class _ProductoSheetState extends State<ProductoSheet> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.all(MySpacing.screenEdge),
-                child: Row(
-                  children: [
-                    MyStepper(
-                      valor: _cantidad,
-                      maximo: 50,
-                      onChanged: (c) => setState(() => _cantidad = c),
-                    ),
-                    const SizedBox(width: MySpacing.sm),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: faltante != null
-                            ? null
-                            : () => Navigator.pop(
-                                  context,
-                                  ItemCarrito(
-                                    producto: p,
-                                    cantidad: _cantidad,
-                                    elegidas: _todas,
-                                    nota: _nota.text.trim().isEmpty ? null : _nota.text.trim(),
-                                  ),
-                                ),
-                        child: Text(
-                          faltante != null ? 'Elegí $faltante' : 'Agregar ${Formato.pesos(_unitario * _cantidad)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                child: widget.cerrado
+                    ? Text(
+                        'El local está cerrado. Cuando abra lo vas a poder agregar.',
+                        textAlign: TextAlign.center,
+                        style: MyType.bodyMd.copyWith(color: MyColors.secondary),
+                      )
+                    : Row(
+                        children: [
+                          MyStepper(
+                            valor: _cantidad,
+                            maximo: 50,
+                            onChanged: (c) => setState(() => _cantidad = c),
+                          ),
+                          const SizedBox(width: MySpacing.sm),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: faltante != null
+                                  ? null
+                                  : () => Navigator.pop(
+                                        context,
+                                        ItemCarrito(
+                                          producto: p,
+                                          cantidad: _cantidad,
+                                          elegidas: _todas,
+                                          nota: _nota.text.trim().isEmpty ? null : _nota.text.trim(),
+                                        ),
+                                      ),
+                              child: Text(
+                                faltante != null ? 'Elegí $faltante' : 'Agregar ${Formato.pesos(_unitario * _cantidad)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -201,7 +212,8 @@ class _ProductoSheetState extends State<ProductoSheet> {
     if (widget.enVentana) return contenido(null);
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: p.opciones.isEmpty ? 0.55 : 0.85,
+      // Con foto y sin opciones tiene que entrar todo sin estirar la hoja.
+      initialChildSize: p.opciones.isEmpty ? (p.fotoUrl == null ? 0.55 : 0.8) : 0.85,
       maxChildSize: 0.95,
       builder: (context, scroll) => contenido(scroll),
     );

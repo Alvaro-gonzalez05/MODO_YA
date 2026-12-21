@@ -191,18 +191,16 @@ class _ContenidoState extends ConsumerState<_Contenido> {
       EstadoPedido.carrito => ('', ''),
     };
 
-    return MyPagina(
-      volver: () => context.canPop() ? context.pop() : context.go('/cliente/pedidos'),
-      rotulo: pedido.comercioNombre,
-      titulo: 'Tu pedido',
-      bajada: 'Se actualiza solo',
-      anchoMaximo: 760,
-      conDock: false,
-      children: [
-        if (!e.esFinal && destino.tieneCoordenadas) ...[
-          MyMapaVista(
-            alto: context.esMovil ? 220 : 320,
-            radio: MyRadius.card,
+    void volver() => context.canPop() ? context.pop() : context.go('/cliente/pedidos');
+    final conMapa = !e.esFinal && destino.tieneCoordenadas;
+    // En el celular el mapa va de borde a borde y el resto sube en un panel; en
+    // la compu, dentro de la página.
+    final mapaArriba = conMapa && context.esMovil;
+    final mapa = !conMapa
+        ? null
+        : MyMapaVista(
+            alto: mapaArriba ? 300 + MediaQuery.paddingOf(context).top : 320,
+            radio: mapaArriba ? 0 : MyRadius.card,
             // Se puede mover y hacer zoom: el que quiere ver por qué calle
             // viene no tiene que conformarse con el encuadre automático.
             interactivo: true,
@@ -218,9 +216,9 @@ class _ContenidoState extends ConsumerState<_Contenido> {
                   animado: true,
                 ),
             ],
-          ),
-          const SizedBox(height: MySpacing.md),
-        ],
+          );
+
+    final contenido = <Widget>[
         // Wrap y no Row: a 360 px "Listo, buscando rider" y el código no
         // entraban juntos y la pastilla desbordaba (su texto no se achica).
         Wrap(
@@ -417,6 +415,65 @@ class _ContenidoState extends ConsumerState<_Contenido> {
           ),
         ],
         const SizedBox(height: MySpacing.xl),
+      ];
+
+    if (mapaArriba) {
+      return Stack(
+        children: [
+          ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              Stack(
+                children: [
+                  mapa!,
+                  // El panel se apoya sobre el final del mapa: las esquinas
+                  // redondeadas dejan ver el mapa y no un color de relleno.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: MyRadius.hero,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: MyColors.surface,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(MyRadius.hero)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: MySpacing.screenEdge),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(pedido.comercioNombre, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: MySpacing.sm),
+                    ...contenido,
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            left: MySpacing.sm,
+            top: MediaQuery.paddingOf(context).top + MySpacing.sm,
+            child: MyCircleIconButton(icon: Symbols.arrow_back, onTap: volver),
+          ),
+        ],
+      );
+    }
+
+    return MyPagina(
+      volver: volver,
+      rotulo: pedido.comercioNombre,
+      titulo: 'Tu pedido',
+      bajada: context.esMovil ? null : 'Se actualiza solo',
+      anchoMaximo: 760,
+      conDock: false,
+      children: [
+        if (mapa != null) ...[mapa, const SizedBox(height: MySpacing.md)],
+        ...contenido,
       ],
     );
   }
@@ -436,6 +493,7 @@ class _Pasos extends StatelessWidget {
       ('Entregado', Symbols.home, EstadoPedido.entregado),
     ];
     bool hecho(EstadoPedido p) => estado.index >= p.index;
+    final actual = estado.esFinal ? -1 : pasos.lastIndexWhere((p) => hecho(p.$3));
 
     Widget linea(bool encendida) => Expanded(
           child: AnimatedContainer(
@@ -462,15 +520,28 @@ class _Pasos extends StatelessWidget {
                   Row(
                     children: [
                       if (i == 0) const Spacer() else linea(hecho(pasos[i].$3)),
-                      MyPasoCirculo(
-                        activo: hecho(pasos[i].$3),
-                        icon: pasos[i].$2,
-                        size: 32,
-                        iconSize: 16,
-                        colorActivo: MyColors.primary,
-                        colorInactivo: MyColors.claroBorde,
-                        iconoActivo: MyColors.onPrimary,
-                        iconoInactivo: MyColors.claroTextoSecundario,
+                      Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          // El paso en el que está late, para que se vea vivo.
+                          if (i == actual)
+                            const Positioned(
+                              left: -10,
+                              top: -10,
+                              child: IgnorePointer(child: MyPulso(size: 20)),
+                            ),
+                          MyPasoCirculo(
+                            activo: hecho(pasos[i].$3),
+                            icon: pasos[i].$2,
+                            size: 32,
+                            iconSize: 16,
+                            colorActivo: MyColors.primary,
+                            colorInactivo: MyColors.claroBorde,
+                            iconoActivo: MyColors.onPrimary,
+                            iconoInactivo: MyColors.claroTextoSecundario,
+                          ),
+                        ],
                       ),
                       if (i == pasos.length - 1) const Spacer() else linea(hecho(pasos[i + 1].$3)),
                     ],

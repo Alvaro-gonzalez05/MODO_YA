@@ -78,6 +78,8 @@ void main() {
         carritoProvider.overrideWith(() => _CarritoCon(enElCarrito ?? carrito)),
         comercioPorIdProvider('c1').overrideWith((ref) => Stream.value(comercio)),
         menuPublicoProvider('c1').overrideWith((ref) => Stream.value(menu)),
+        // Con el rubro se dibuja la portada de un local que no subió la suya.
+        rubrosProvider.overrideWith((ref) => Stream.value(const <Rubro>[])),
         // Sin dirección guardada: el envío todavía no se sabe.
         direccionesProvider.overrideWith((ref) => Stream.value(const [])),
       ],

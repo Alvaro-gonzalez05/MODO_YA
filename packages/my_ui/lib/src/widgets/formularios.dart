@@ -109,6 +109,7 @@ class MyCampo extends StatelessWidget {
     this.mayusculas = false,
     this.miles = false,
     this.negativos = false,
+    this.compacto = false,
   });
 
   final TextEditingController controller;
@@ -140,15 +141,18 @@ class MyCampo extends StatelessWidget {
   /// Con [miles], deja escribir un "-" adelante.
   final bool negativos;
 
+  /// Reduce la separación vertical del formulario, sin achicar el área táctil.
+  final bool compacto;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: MySpacing.md),
+      padding: EdgeInsets.only(bottom: compacto ? MySpacing.xs : MySpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           MyOverline(label),
-          const SizedBox(height: MySpacing.xs),
+          SizedBox(height: compacto ? MySpacing.xxs : MySpacing.xs),
           TextFormField(
             controller: controller,
             focusNode: foco,
@@ -195,12 +199,14 @@ class MyBotonAccion extends StatefulWidget {
     required this.onPressed,
     this.icon,
     this.secundario = false,
+    this.inverso = false,
   });
 
   final String label;
   final Future<void> Function()? onPressed;
   final IconData? icon;
   final bool secundario;
+  final bool inverso;
 
   @override
   State<MyBotonAccion> createState() => _MyBotonAccionState();
@@ -230,7 +236,7 @@ class _MyBotonAccionState extends State<MyBotonAccion> {
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: widget.secundario ? MyColors.onSurface : MyColors.onPrimary,
+                color: widget.secundario ? MyColors.onSurface : (widget.inverso ? MyColors.surface : MyColors.onPrimary),
               ),
             )
           : Row(
@@ -251,7 +257,13 @@ class _MyBotonAccionState extends State<MyBotonAccion> {
       opacity: widget.onPressed == null ? 0.6 : 1,
       child: widget.secundario
           ? OutlinedButton(onPressed: habilitado ? _tocar : null, child: hijo)
-          : FilledButton(onPressed: habilitado ? _tocar : null, child: hijo),
+          : FilledButton(
+              onPressed: habilitado ? _tocar : null,
+              style: widget.inverso
+                  ? FilledButton.styleFrom(backgroundColor: MyColors.onSurface, foregroundColor: MyColors.surface)
+                  : null,
+              child: hijo,
+            ),
     );
   }
 }

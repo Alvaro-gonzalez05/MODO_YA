@@ -108,12 +108,15 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
           volver: () => context.go('/cliente'),
           titulo: 'Tu pedido',
           conDock: false,
-          children: const [
-            MyCard(
-              child: MyEmptyState(
-                icon: Symbols.shopping_bag,
-                title: 'Tu carrito está vacío',
-                message: 'Entrá a un local y agregá lo que quieras.',
+          children: [
+            MyEmptyState(
+              icon: Symbols.shopping_bag,
+              title: 'Tu carrito está vacío',
+              message: 'Entrá a un local y agregá lo que quieras.',
+              action: MyBoton(
+                label: 'Ver locales',
+                icon: Symbols.storefront,
+                onPressed: () => context.go('/cliente'),
               ),
             ),
           ],
@@ -131,37 +134,12 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
       child: Column(
         children: [
           for (final i in carrito.items) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: MySpacing.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MyImagen(url: i.producto.fotoUrl, ancho: 56, alto: 56, icono: Symbols.restaurant),
-                  const SizedBox(width: MySpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(i.producto.nombre, style: MyType.labelLg, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        if (i.elegidas.isNotEmpty)
-                          Text(i.elegidas.map((o) => o.nombre).join(', '), style: MyType.bodySm.copyWith(color: MyColors.claroTextoSecundario)),
-                        if (i.nota != null) Text('"${i.nota}"', style: MyType.bodySm.copyWith(fontStyle: FontStyle.italic)),
-                        const SizedBox(height: MySpacing.xs),
-                        MyStepper(
-                          valor: i.cantidad,
-                          compacto: true,
-                          conQuitar: true,
-                          onChanged: (c) => notifier.cambiarCantidad(i.clave, c),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: MySpacing.xs),
-                  Text(Formato.pesos(i.subtotal), style: MyType.labelLg),
-                ],
-              ),
+            _RenglonDelPedido(
+              key: ValueKey(i.clave),
+              item: i,
+              onCantidad: (c) => notifier.cambiarCantidad(i.clave, c),
             ),
-            if (i != carrito.items.last) const Divider(),
+            if (i != carrito.items.last) const Divider(height: 1),
           ],
         ],
       ),
@@ -199,8 +177,12 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
                     padding: const EdgeInsets.only(top: MySpacing.xxs, left: 28),
                     child: Text('"${direccion.referencia}"', style: MyType.bodySm.copyWith(color: MyColors.claroTextoSecundario)),
                   ),
-                const SizedBox(height: MySpacing.sm),
-                MyMapaVista(alto: 130, marcadores: [MyMarcador(punto: LatLng(direccion.lat, direccion.lng), icono: Symbols.home)]),
+                // En el celular el mapa empujaba el total abajo de todo, y la
+                // dirección ya está escrita y elegida.
+                if (!context.esMovil) ...[
+                  const SizedBox(height: MySpacing.sm),
+                  MyMapaVista(alto: 130, marcadores: [MyMarcador(punto: LatLng(direccion.lat, direccion.lng), icono: Symbols.home)]),
+                ],
               ],
             ),
           );
@@ -284,8 +266,18 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
           Row(
             children: [
               Text('Total', style: MyType.headlineMd),
-              const Spacer(),
-              MyNumeroAnimado(valor: carrito.subtotal + (cot?.costoEnvio ?? 0), formato: Formato.pesos, style: MyType.priceHero.copyWith(color: MyColors.onSurface)),
+              const SizedBox(width: MySpacing.sm),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: MyNumeroAnimado(
+                    valor: carrito.subtotal + (cot?.costoEnvio ?? 0),
+                    formato: Formato.pesos,
+                    style: MyType.priceHero.copyWith(color: MyColors.onSurface),
+                  ),
+                ),
+              ),
             ],
           ),
           if (cotAsync?.hasError ?? false)
@@ -363,7 +355,7 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
       volver: volver,
       rotulo: carrito.comercio!.nombre,
       titulo: 'Tu pedido',
-      bajada: 'Revisá y confirmá',
+      bajada: movil ? null : 'Revisá y confirmá',
       anchoMaximo: 1180,
       conDock: false,
       children: movil
@@ -420,6 +412,80 @@ class _CarritoPageState extends ConsumerState<CarritoPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Un plato del pedido. Al sacarlo —con el tacho o deslizándolo con el dedo—
+/// se pone rojo, se va hacia la izquierda y los de abajo suben.
+class _RenglonDelPedido extends StatefulWidget {
+  const _RenglonDelPedido({super.key, required this.item, required this.onCantidad});
+
+  final ItemCarrito item;
+  final ValueChanged<int> onCantidad;
+
+  @override
+  State<_RenglonDelPedido> createState() => _RenglonDelPedidoState();
+}
+
+class _RenglonDelPedidoState extends State<_RenglonDelPedido> {
+  final _borrable = GlobalKey<MyBorrableState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.item;
+    return MyBorrable(
+      key: _borrable,
+      alBorrar: () => widget.onCantidad(0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: MySpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MyImagen(url: i.producto.fotoUrl, ancho: 84, alto: 84, radio: 20, icono: Symbols.restaurant),
+            const SizedBox(width: MySpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Formato.conMayuscula(i.producto.nombre),
+                    style: MyType.labelLg,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (i.elegidas.isNotEmpty)
+                    Text(
+                      i.elegidas.map((o) => o.nombre).join(', '),
+                      style: MyType.bodySm.copyWith(color: MyColors.claroTextoSecundario),
+                    ),
+                  if (i.nota != null)
+                    Text('"${i.nota}"', style: MyType.bodySm.copyWith(fontStyle: FontStyle.italic)),
+                  const SizedBox(height: MySpacing.xs),
+                  Row(
+                    children: [
+                      MyStepper(
+                        valor: i.cantidad,
+                        compacto: true,
+                        conQuitar: true,
+                        onChanged: (c) => c > 0 ? widget.onCantidad(c) : _borrable.currentState?.borrar(),
+                      ),
+                      const SizedBox(width: MySpacing.xs),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(Formato.pesos(i.subtotal), style: MyType.headlineSm),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

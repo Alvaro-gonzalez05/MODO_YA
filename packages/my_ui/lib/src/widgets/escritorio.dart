@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../tokens.dart';
 import '../typography.dart';
 import 'animaciones.dart';
+import 'cabecera.dart';
 import 'controls.dart';
 import 'responsive.dart';
 import 'surfaces.dart';
@@ -48,6 +49,26 @@ class MyPagina extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MyConCabeceraAmarilla.de(context)) {
+      return MyPantallaAmarilla(
+        cabecera: cabecera ?? MyTituloAmarillo(titulo: titulo, bajada: bajada ?? rotulo, volver: volver),
+        anchoMaximo: anchoMaximo,
+        conDock: conDock,
+        onRefresh: onRefresh,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Los botones van en el panel y no en la cabecera: son amarillos y
+            // sobre el amarillo no se verían.
+            if (acciones.isNotEmpty) ...[
+              Wrap(spacing: MySpacing.xs, runSpacing: MySpacing.xs, children: acciones),
+              const SizedBox(height: MySpacing.md),
+            ],
+            ...children,
+          ],
+        ),
+      );
+    }
     final movil = context.esMovil;
     final conCabecera = movil && cabecera != null;
     final margen = movil

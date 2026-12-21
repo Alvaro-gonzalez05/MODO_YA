@@ -30,14 +30,32 @@ class MyDock extends StatelessWidget {
     required this.items,
     required this.currentIndex,
     required this.onSelect,
+    this.conEtiquetas = false,
   });
 
   final List<MyDockItem> items;
   final int currentIndex;
   final ValueChanged<int> onSelect;
 
+  /// Muestra el nombre de todas las secciones, no solo el de la activa, y la
+  /// pastilla amarilla se desliza de una a otra. Es para el cliente, que entra
+  /// de vez en cuando y no tiene por qué saberse los iconos.
+  final bool conEtiquetas;
+
   @override
   Widget build(BuildContext context) {
+    final fila = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        for (var i = 0; i < items.length; i++)
+          _DockSlot(
+            item: items[i],
+            active: i == currentIndex,
+            conEtiqueta: conEtiquetas,
+            onTap: () => onSelect(i),
+          ),
+      ],
+    );
     return Padding(
       padding: EdgeInsets.only(
         left: MySpacing.screenEdge,
@@ -56,17 +74,31 @@ class MyDock extends StatelessWidget {
             border: Border.all(color: MyColors.outlineVariant),
             boxShadow: MyShadows.dock,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                _DockSlot(
-                  item: items[i],
-                  active: i == currentIndex,
-                  onTap: () => onSelect(i),
+          child: !conEtiquetas
+              ? fila
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 420),
+                      curve: Curves.easeOutBack,
+                      alignment: Alignment(items.length < 2 ? 0 : -1 + 2 * currentIndex / (items.length - 1), 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / items.length,
+                        child: Container(
+                          height: 54,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: MyColors.primary,
+                            borderRadius: BorderRadius.circular(MyRadius.full),
+                            boxShadow: MyShadows.glow,
+                          ),
+                        ),
+                      ),
+                    ),
+                    fila,
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
     );
@@ -77,11 +109,13 @@ class _DockSlot extends StatelessWidget {
   const _DockSlot({
     required this.item,
     required this.active,
+    required this.conEtiqueta,
     required this.onTap,
   });
 
   final MyDockItem item;
   final bool active;
+  final bool conEtiqueta;
   final VoidCallback onTap;
 
   @override
@@ -99,11 +133,11 @@ class _DockSlot extends StatelessWidget {
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutBack,
               height: 52,
-              padding: EdgeInsets.symmetric(horizontal: active ? 12 : 8),
+              padding: EdgeInsets.symmetric(horizontal: conEtiqueta ? 2 : (active ? 12 : 8)),
               decoration: BoxDecoration(
-                color: active ? MyColors.primary : Colors.transparent,
+                color: active && !conEtiqueta ? MyColors.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(MyRadius.full),
-                boxShadow: active ? MyShadows.glow : null,
+                boxShadow: active && !conEtiqueta ? MyShadows.glow : null,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -126,7 +160,7 @@ class _DockSlot extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (active) ...[
+                  if (active || conEtiqueta) ...[
                     const SizedBox(height: 2),
                     // Con cinco botones en un celular angosto el texto no entra
                     // entero: se achica en vez de cortarse ("Res...").
@@ -134,7 +168,7 @@ class _DockSlot extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         item.label,
-                        style: MyType.labelSm.copyWith(color: MyColors.onPrimary),
+                        style: MyType.labelSm.copyWith(color: active ? MyColors.onPrimary : MyColors.secondary),
                         maxLines: 1,
                       ),
                     ),

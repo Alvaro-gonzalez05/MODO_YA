@@ -18,6 +18,18 @@ class CatalogoRepository {
   Future<List<Rubro>> rubros() => intentar(() async =>
       (await _db.from('rubros').select().eq('activo', true).order('orden', ascending: true)).map(Rubro.fromRow).toList());
 
+  /// Los locales que tienen algún producto disponible cuyo nombre contiene una
+  /// de [palabras]. El rubro no alcanza: una parrilla que también hace pizzas
+  /// no aparecía al buscar pizzas.
+  Future<Set<String>> localesQueVenden(List<String> palabras) => intentar(() async => {
+        for (final f in await _db
+            .from('productos')
+            .select('comercio_id')
+            .eq('disponible', true)
+            .or([for (final p in palabras) 'nombre.ilike.%$p%'].join(',')))
+          f['comercio_id'] as String,
+      });
+
   Future<Menu> menu(String comercioId, {bool soloDisponibles = false}) => intentar(() async {
         final secciones = (await _db
                 .from('secciones_menu')

@@ -489,33 +489,60 @@ class MyPantallaClara extends StatelessWidget {
 /// el arbol completo con [WidgetsBinding.reassembleApplication]: la mayoria
 /// de las pantallas leen los colores como `MyColors.x` (no via `Theme.of`),
 /// asi que un cambio de tema comun no las redibujaria.
-class MyTema extends Notifier<ThemeMode> {
+class MyTema extends Notifier<ThemeMode> with WidgetsBindingObserver {
   static const _clave = 'modo_tema';
-  static ThemeMode _guardado = ThemeMode.light;
+  static ThemeMode _guardado = ThemeMode.system;
   static SharedPreferences? _prefs;
 
   /// Lee la preferencia guardada. Llamar antes de `runApp`.
   static Future<void> cargar() async {
     try {
       _prefs = await SharedPreferences.getInstance();
-      _guardado = _prefs!.getString(_clave) == 'oscuro' ? ThemeMode.dark : ThemeMode.light;
+      _guardado = switch (_prefs!.getString(_clave)) {
+        'claro' => ThemeMode.light,
+        'oscuro' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      };
     } catch (_) {
-      _guardado = ThemeMode.light;
+      _guardado = ThemeMode.system;
     }
-    MyColors.paleta = _guardado == ThemeMode.dark ? MyPaleta.oscura : MyPaleta.clara;
+    _actualizarPaleta(_guardado);
   }
 
   @override
-  ThemeMode build() => _guardado;
+  ThemeMode build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() => WidgetsBinding.instance.removeObserver(this));
+    _actualizarPaleta(_guardado);
+    return _guardado;
+  }
 
-  bool get esOscuro => state == ThemeMode.dark;
+  static void _actualizarPaleta(ThemeMode modo) {
+    final oscuro = modo == ThemeMode.dark ||
+        (modo == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark);
+    MyColors.paleta = oscuro ? MyPaleta.oscura : MyPaleta.clara;
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (state != ThemeMode.system) return;
+    _actualizarPaleta(state);
+    WidgetsBinding.instance.reassembleApplication();
+  }
+
+  bool get esOscuro => MyColors.esOscuro;
 
   void cambiar(ThemeMode modo) {
     if (modo == state) return;
     _guardado = modo;
-    MyColors.paleta = modo == ThemeMode.dark ? MyPaleta.oscura : MyPaleta.clara;
+    _actualizarPaleta(modo);
     state = modo;
-    _prefs?.setString(_clave, modo == ThemeMode.dark ? 'oscuro' : 'claro');
+    _prefs?.setString(_clave, switch (modo) {
+      ThemeMode.light => 'claro',
+      ThemeMode.dark => 'oscuro',
+      ThemeMode.system => 'sistema',
+    });
     WidgetsBinding.instance.reassembleApplication();
   }
 

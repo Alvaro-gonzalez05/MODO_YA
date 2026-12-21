@@ -12,88 +12,6 @@ import '../../comun/menu_usuario.dart';
 import 'carrito.dart';
 import 'direcciones_page.dart';
 
-/// Hoja inferior de "Mi cuenta" (celular): datos del usuario, accesos a lo
-/// que antes era la pantalla completa, tema claro/oscuro y cerrar sesion.
-Future<void> mostrarCuentaCliente(BuildContext context, WidgetRef ref) {
-  final s = ref.read(sesionProvider);
-  final direcciones = ref.read(direccionesProvider).value ?? const <DireccionCliente>[];
-  final principal = ref.read(direccionActualProvider);
-  return mostrarHojaSecciones(
-    context,
-    titulo: 'Mi cuenta',
-    usuarioNombre: s.nombre,
-    usuarioDetalle: s.email,
-    usuarioExtra: s.telefono,
-    onEditarUsuario: () => editarMisDatos(context, ref, s),
-    extra: principal == null
-        ? null
-        : _DireccionActual(direccion: principal, cantidad: direcciones.length, onTap: () => mostrarElegirDireccion(context)),
-    secciones: [
-      MySeccionHoja(icon: Symbols.person, label: 'Mis datos', onTap: () => editarMisDatos(context, ref, s)),
-      MySeccionHoja(icon: Symbols.home_pin, label: 'Direcciones', contador: 0, onTap: () => context.go('/cliente/direcciones')),
-      MySeccionHoja(icon: Symbols.receipt_long, label: 'Mis pedidos', onTap: () => context.go('/cliente/pedidos')),
-      MySeccionHoja(
-        icon: Symbols.support_agent,
-        label: 'Mis reclamos',
-        contador: ref.read(reclamosSinResolverProvider),
-        onTap: () => context.go('/cliente/cuenta/reclamos'),
-      ),
-      MySeccionHoja(icon: Symbols.key, label: 'Contraseña', onTap: () => mostrarCambiarPassword(context, ref)),
-    ],
-    onSalir: () => cerrarSesion(context, ref),
-  );
-}
-
-/// Fila con la direccion de entrega elegida, dentro de la hoja.
-class _DireccionActual extends StatelessWidget {
-  const _DireccionActual({required this.direccion, required this.cantidad, required this.onTap});
-
-  final DireccionCliente direccion;
-  final int cantidad;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: MyColors.primaryFixed,
-      borderRadius: BorderRadius.circular(MyRadius.lg),
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context, rootNavigator: true).pop();
-          Future.delayed(const Duration(milliseconds: 220), onTap);
-        },
-        borderRadius: BorderRadius.circular(MyRadius.lg),
-        child: Padding(
-          padding: const EdgeInsets.all(MySpacing.sm),
-          child: Row(
-            children: [
-              MyIconoCaja(iconoDeAlias(direccion.alias), tamano: 36, circular: true),
-              const SizedBox(width: MySpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Entregar en', style: MyType.labelSm.copyWith(color: MyColors.onPrimaryFixedVariant)),
-                    Text(
-                      '${direccion.alias} · ${direccion.calle}',
-                      style: MyType.labelLg.copyWith(color: MyColors.onPrimaryFixed),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              if (cantidad > 1) MyBadge('$cantidad guardadas', tone: MyBadgeTone.neutral),
-              const SizedBox(width: MySpacing.xxs),
-              Icon(Symbols.chevron_right, size: 20, color: MyColors.onPrimaryFixed),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Cuenta del cliente: datos, direcciones y seguridad.
 class CuentaClientePage extends ConsumerWidget {
   const CuentaClientePage({super.key});
@@ -103,6 +21,8 @@ class CuentaClientePage extends ConsumerWidget {
     final s = ref.watch(sesionProvider);
     final direcciones = ref.watch(direccionesProvider).value ?? const <DireccionCliente>[];
     final elegida = ref.watch(direccionActualProvider);
+
+    if (context.esMovil) return _CuentaEnElCelular(sesion: s, direccion: elegida);
 
     final datosPerfil = Row(
       children: [
@@ -118,37 +38,15 @@ class CuentaClientePage extends ConsumerWidget {
             ],
           ),
         ),
-        if (!context.esMovil)
-          MyBoton(
-            label: 'Editar',
-            icon: Symbols.edit,
-            tipo: MyBotonTipo.secundario,
-            onPressed: () => editarMisDatos(context, ref, s),
-          ),
+        MyBoton(
+          label: 'Editar',
+          icon: Symbols.edit,
+          tipo: MyBotonTipo.secundario,
+          onPressed: () => editarMisDatos(context, ref, s),
+        ),
       ],
     );
     final perfil = MyCard(child: datosPerfil);
-    final perfilConAccion = context.esMovil
-        ? MyCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                datosPerfil,
-                const SizedBox(height: MySpacing.md),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: MyBoton(
-                    label: 'Editar mis datos',
-                    icon: Symbols.edit,
-                    tipo: MyBotonTipo.secundario,
-                    onPressed: () => editarMisDatos(context, ref, s),
-                  ),
-                ),
-              ],
-            ),
-          )
-        : perfil;
-
     final misDirecciones = MyCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,38 +100,6 @@ class CuentaClientePage extends ConsumerWidget {
                   ),
                 ),
               ),
-        ],
-      ),
-    );
-
-    final plus = ref.watch(miPlusProvider).value;
-    final tarjetaPlus = MyCard(
-      color: MyColors.dock,
-      child: Row(
-        children: [
-          Icon(Symbols.local_shipping, color: MyColors.primary, fill: 1, size: 28),
-          const SizedBox(width: MySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('MODO YA Plus', style: MyType.headlineSm.copyWith(color: MyColors.inverseOnSurface)),
-                Text(
-                  plus == null
-                      ? 'Envío gratis en los locales adheridos'
-                      : plus.activo
-                          ? 'Activo hasta el ${Formato.fechaCorta(plus.hasta!)}'
-                          : 'Envío gratis en los locales adheridos por ${Formato.pesos(plus.precio)} al mes',
-                  style: MyType.bodySm.copyWith(color: MyColors.inverseOnSurface.withValues(alpha: 0.72)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: MySpacing.sm),
-          MyBoton(
-            label: plus?.activo ?? false ? 'Ver' : 'Quiero',
-            onPressed: () => context.go('/cliente/plus'),
-          ),
         ],
       ),
     );
@@ -319,30 +185,212 @@ class CuentaClientePage extends ConsumerWidget {
       rotulo: 'Configuración',
       titulo: 'Mi cuenta',
       anchoMaximo: 1080,
-      children: context.esMovil
-          ? [perfilConAccion, espacio, tarjetaPlus, espacio, misDirecciones, espacio, reclamos, espacio, seguridad]
-          : [
-              perfil,
-              espacio,
-              tarjetaPlus,
-              espacio,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: misDirecciones),
-                  const SizedBox(width: MySpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [reclamos, espacio, seguridad],
-                    ),
-                  ),
-                ],
+      children: [
+        perfil,
+        espacio,
+        const _TarjetaPlus(),
+        espacio,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: misDirecciones),
+            const SizedBox(width: MySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [reclamos, espacio, seguridad],
               ),
-            ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
+}
+
+/// Lo de siempre, en renglones: en el celular las tarjetas con un botón
+/// adentro hacían una pantalla larguísima para seis accesos.
+class _CuentaEnElCelular extends ConsumerWidget {
+  const _CuentaEnElCelular({required this.sesion, required this.direccion});
+
+  final Sesion sesion;
+  final DireccionCliente? direccion;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = sesion;
+    final d = direccion;
+    final sinResolver = ref.watch(reclamosSinResolverProvider);
+    final gris = MyType.bodySm.copyWith(color: MyColors.secondary);
+
+    return MyPagina(
+      titulo: 'Mi cuenta',
+      children: [
+        Row(
+          children: [
+            MyAvatar(nombre: s.nombre, size: 64),
+            const SizedBox(width: MySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.nombre, style: MyType.headlineMd, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  // Con puntos y no en dos renglones: un mail largo se partía
+                  // en mitad de la palabra.
+                  if (s.email != null) Text(s.email!, style: gris, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  if (s.telefono != null) Text(s.telefono!, style: gris),
+                ],
+              ),
+            ),
+            const SizedBox(width: MySpacing.xs),
+            MyCircleIconButton(
+              icon: Symbols.edit,
+              background: MyColors.surfaceContainer,
+              shadows: const [],
+              onTap: () => editarMisDatos(context, ref, s),
+            ),
+          ],
+        ),
+        const SizedBox(height: MySpacing.lg),
+        MyCard(
+          color: MyColors.primaryFixed,
+          shadows: const [],
+          padding: const EdgeInsets.all(MySpacing.md),
+          onTap: () => d == null ? context.go('/cliente/direcciones') : mostrarElegirDireccion(context),
+          child: Row(
+            children: [
+              Icon(
+                d == null ? Symbols.add_location : iconoDeAlias(d.alias),
+                color: MyColors.onPrimaryFixed,
+                fill: 1,
+              ),
+              const SizedBox(width: MySpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Entregar en', style: MyType.bodySm.copyWith(color: MyColors.onPrimaryFixedVariant)),
+                    Text(
+                      d == null ? 'Agregá tu dirección' : '${d.alias} · ${d.calle}',
+                      style: MyType.labelLg.copyWith(color: MyColors.onPrimaryFixed),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Symbols.chevron_right, color: MyColors.onPrimaryFixed),
+            ],
+          ),
+        ),
+        const SizedBox(height: MySpacing.sm),
+        const _TarjetaPlus(),
+        const SizedBox(height: MySpacing.sm),
+        _Renglon(Symbols.receipt_long, 'Mis pedidos', () => context.go('/cliente/pedidos')),
+        _Renglon(Symbols.sports_motorsports, 'Mis mandados', () => context.go('/cliente/mandados')),
+        _Renglon(Symbols.home_pin, 'Mis direcciones', () => context.go('/cliente/direcciones')),
+        _Renglon(
+          Symbols.support_agent,
+          'Mis reclamos',
+          () => context.go('/cliente/cuenta/reclamos'),
+          aviso: sinResolver == 0 ? null : '$sinResolver sin resolver',
+        ),
+        _Renglon(Symbols.key, 'Cambiar contraseña', () => mostrarCambiarPassword(context, ref)),
+        const SizedBox(height: MySpacing.md),
+        const MySelectorTema(),
+        const SizedBox(height: MySpacing.xl),
+        OutlinedButton.icon(
+          onPressed: () => cerrarSesion(context, ref),
+          icon: const Icon(Symbols.logout, size: 20),
+          label: const Text('Cerrar sesión'),
+        ),
+        const SizedBox(height: MySpacing.xs),
+        // Más chico y aparte a propósito: tiene que estar a mano (lo exigen las
+        // tiendas) pero no al lado de "Cerrar sesión" con el mismo peso, donde
+        // se toca sin querer.
+        Center(
+          child: TextButton.icon(
+            onPressed: () => eliminarMiCuenta(context, ref),
+            icon: Icon(Symbols.person_remove, size: 18, color: MyColors.error),
+            label: Text('Eliminar mi cuenta', style: MyType.labelMd.copyWith(color: MyColors.error)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Renglon extends StatelessWidget {
+  const _Renglon(this.icono, this.texto, this.onTap, {this.aviso});
+
+  final IconData icono;
+  final String texto;
+  final VoidCallback onTap;
+  final String? aviso;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: MyColors.outlineVariant))),
+        child: Row(
+          children: [
+            Icon(icono, size: 24, color: MyColors.onSurface),
+            const SizedBox(width: MySpacing.md),
+            Expanded(child: Text(texto, style: MyType.labelLg)),
+            if (aviso != null) ...[
+              MyBadge(aviso!, tone: MyBadgeTone.ember, dot: true),
+              const SizedBox(width: MySpacing.xs),
+            ],
+            Icon(Symbols.chevron_right, color: MyColors.outline),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TarjetaPlus extends ConsumerWidget {
+  const _TarjetaPlus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plus = ref.watch(miPlusProvider).value;
+    return MyCard(
+      color: MyColors.dock,
+      padding: const EdgeInsets.all(MySpacing.md),
+      child: Row(
+        children: [
+          Icon(Symbols.local_shipping, color: MyColors.primary, fill: 1, size: 28),
+          const SizedBox(width: MySpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('MODO YA Plus', style: MyType.headlineSm.copyWith(color: MyColors.inverseOnSurface)),
+                Text(
+                  plus == null
+                      ? 'Envío gratis en los locales adheridos'
+                      : plus.activo
+                          ? 'Activo hasta el ${Formato.fechaCorta(plus.hasta!)}'
+                          : 'Envío gratis en los locales adheridos por ${Formato.pesos(plus.precio)} al mes',
+                  style: MyType.bodySm.copyWith(color: MyColors.inverseOnSurface.withValues(alpha: 0.72)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: MySpacing.sm),
+          MyBoton(
+            label: plus?.activo ?? false ? 'Ver' : 'Quiero',
+            onPressed: () => context.go('/cliente/plus'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Formulario emergente para cambiar nombre y telefono.

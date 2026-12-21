@@ -149,7 +149,7 @@ class _HojaSecciones extends StatelessWidget {
             const SizedBox(height: MySpacing.md),
             Row(
               children: [
-                Expanded(child: _SelectorTema()),
+                const Expanded(child: MySelectorTema()),
                 if (onSalir != null) ...[
                   const SizedBox(width: MySpacing.xs),
                   _BotonSalir(onTap: () => _cerrarY(context, onSalir!)),
@@ -299,11 +299,13 @@ class _Acceso extends StatelessWidget {
   }
 }
 
-/// "Tema" con las dos opciones (sol / luna). Cambia toda la app al instante.
-class _SelectorTema extends ConsumerWidget {
+/// "Tema" permite seguir el sistema o elegir una apariencia manualmente.
+class MySelectorTema extends ConsumerWidget {
+  const MySelectorTema({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final oscuro = ref.watch(temaProvider) == ThemeMode.dark;
+    final modo = ref.watch(temaProvider);
     return Container(
       height: 48,
       padding: const EdgeInsets.fromLTRB(MySpacing.md, 4, 4, 4),
@@ -315,16 +317,23 @@ class _SelectorTema extends ConsumerWidget {
         children: [
           Expanded(child: Text('Tema', style: MyType.labelLg)),
           _OpcionTema(
+            icon: Symbols.brightness_auto,
+            label: 'Sistema',
+            activo: modo == ThemeMode.system,
+            onTap: () => ref.read(temaProvider.notifier).cambiar(ThemeMode.system),
+          ),
+          const SizedBox(width: 2),
+          _OpcionTema(
             icon: Symbols.light_mode,
             label: 'Claro',
-            activo: !oscuro,
+            activo: modo == ThemeMode.light,
             onTap: () => ref.read(temaProvider.notifier).cambiar(ThemeMode.light),
           ),
           const SizedBox(width: 2),
           _OpcionTema(
             icon: Symbols.dark_mode,
             label: 'Oscuro',
-            activo: oscuro,
+            activo: modo == ThemeMode.dark,
             onTap: () => ref.read(temaProvider.notifier).cambiar(ThemeMode.dark),
           ),
         ],

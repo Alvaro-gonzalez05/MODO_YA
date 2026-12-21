@@ -7,6 +7,7 @@ import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import 'comun/escritorio/escritorio.dart';
+import 'comun/presentacion_arranque.dart';
 import 'router.dart';
 
 Future<void> main() async {
@@ -134,7 +135,7 @@ class AppModoYa extends ConsumerWidget {
         app: 'modo_ya',
         versionActual: Entorno.version,
         urlManifiesto: Entorno.urlActualizaciones,
-        child: child ?? const SizedBox.shrink(),
+        child: PresentacionArranque(child: child ?? const SizedBox.shrink()),
       ),
       locale: const Locale('es', 'AR'),
       supportedLocales: const [Locale('es', 'AR')],

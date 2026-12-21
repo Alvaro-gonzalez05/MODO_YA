@@ -8,7 +8,6 @@ import 'package:my_ui/my_ui.dart';
 import '../../comun/notificaciones.dart';
 import 'carrito.dart';
 import 'comidas.dart';
-import 'cuenta_cliente_page.dart';
 import 'direcciones_page.dart';
 import 'iconos_rubro.dart';
 
@@ -37,7 +36,10 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
     final locales = ref.watch(vidrieraProvider(null));
     final carrito = ref.watch(carritoProvider);
     final q = _texto.trim().toLowerCase();
-    final nombre = sesion.nombre.trim().split(' ').first;
+    final primero = sesion.nombre.trim().split(' ').first;
+    // Muchos se registran en minúscula: "Hola, alvaro" quedaba descuidado.
+    final nombre = Formato.conMayuscula(primero);
+    final venden = _comida == null ? const <String>{} : ref.watch(localesQueVendenProvider(_comida!)).value ?? const {};
     final hayDirecciones = ref.watch(direccionesProvider).value?.isNotEmpty ?? false;
 
     // Con direcciones guardadas se elige en el lugar; sin ninguna, hay que ir
@@ -76,33 +78,10 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
       onChanged: (t) => setState(() => _texto = t),
     );
 
-    // Barra superior del celular, como la de la app del rider: la marca a la
-    // izquierda, la direccion de entrega como pastilla al lado y el avatar
-    // que abre "Mi cuenta" a la derecha.
-    final cabecera = Row(
-      children: [
-        const MyLogoMark(size: 30),
-        const SizedBox(width: MySpacing.xs),
-        Text('MODO YA', style: MyType.headlineSm.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3)),
-        const SizedBox(width: MySpacing.sm),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: MyPastillaZona(
-              zona: direccion?.calle ?? 'Agregá tu dirección',
-              maxAncho: 150,
-              onTap: cambiarDireccion,
-            ),
-          ),
-        ),
-        const SizedBox(width: MySpacing.xs),
-        const MiCampanita(),
-        const SizedBox(width: MySpacing.xs),
-        GestureDetector(
-          onTap: () => mostrarCuentaCliente(context, ref),
-          child: MyAvatar(nombre: sesion.nombre, size: 36),
-        ),
-      ],
+    final cabecera = _CabeceraInicio(
+      nombre: nombre,
+      direccion: direccion?.calle ?? 'Agregá tu dirección',
+      onDireccion: cambiarDireccion,
     );
 
     return MyPagina(
@@ -126,14 +105,16 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
             ],
           ),
         const SizedBox(height: MySpacing.md),
-        MyCambio(
-          child: carrito.vacio
-              ? const _Carteles(key: ValueKey('carteles'))
-              : _BannerCarrito(key: const ValueKey('carrito'), carrito: carrito),
-        ),
+        // Los carteles quedan siempre: son la publicidad de la administración.
+        // Antes el carrito les sacaba el lugar en cuanto tenía algo.
+        const _Carteles(),
+        if (!carrito.vacio) ...[
+          const SizedBox(height: MySpacing.sm),
+          MyApareceEn(child: _BannerCarrito(carrito: carrito)),
+        ],
         const SizedBox(height: MySpacing.md),
         MyCard(
-          onTap: () => context.go('/cliente/mandados'),
+          onTap: () => context.go('/cliente/mandados/nuevo'),
           padding: const EdgeInsets.all(MySpacing.sm),
           child: Row(
             children: [
@@ -193,7 +174,7 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
           // escondida a la derecha.
           if (!context.esMovil) return Wrap(runSpacing: MySpacing.sm, children: botones);
           return SizedBox(
-            height: 104,
+            height: 116,
             child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: botones),
           );
         }),
@@ -248,9 +229,10 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
         MyAsync(
           valor: locales,
           onReintentar: () => ref.invalidate(vidrieraProvider(null)),
+          cargando: const _LocalesCargando(),
           datos: (lista) {
             var visibles = lista;
-            if (_comida != null) visibles = visibles.where((c) => _comida!.coincideCon(c, rubros)).toList();
+            if (_comida != null) visibles = visibles.where((c) => _comida!.coincideCon(c, rubros) || venden.contains(c.id)).toList();
             if (q.isNotEmpty) {
               visibles = visibles.where((c) => c.nombre.toLowerCase().contains(q) || c.rubro.toLowerCase().contains(q)).toList();
             }
@@ -282,11 +264,11 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
               maxColumnas: 4,
               espacio: MySpacing.md,
               children: [
-                for (final (i, c) in visibles.indexed)
+                for (final (i, c) in visibles.map(paraProbar).indexed)
                   MyApareceEn(
                     key: ValueKey(c.id),
                     retraso: Duration(milliseconds: 40 * (i.clamp(0, 8))),
-                    child: _TarjetaLocal(comercio: c, direccionId: direccion?.id),
+                    child: _TarjetaLocal(comercio: c, direccionId: direccion?.id, comida: comidaDe(c, rubros)),
                   ),
               ],
             );
@@ -301,7 +283,7 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
 /// actualizan en vivo. Si hay mas de uno, se pasan deslizando; se muestran
 /// mientras el carrito esta vacio.
 class _Carteles extends ConsumerStatefulWidget {
-  const _Carteles({super.key});
+  const _Carteles();
 
   @override
   ConsumerState<_Carteles> createState() => _CartelesState();
@@ -405,7 +387,7 @@ class _BannerMarca extends StatelessWidget {
 }
 
 class _BannerCarrito extends StatelessWidget {
-  const _BannerCarrito({super.key, required this.carrito});
+  const _BannerCarrito({required this.carrito});
 
   final Carrito carrito;
 
@@ -458,9 +440,10 @@ class _BannerCarrito extends StatelessWidget {
   }
 }
 
-/// Botoncito de comida: la foto recortada en alta resolución dentro de un
-/// círculo amarillo pálido; al elegirlo el círculo pasa a amarillo de marca
-/// con brillo y la foto crece apenas.
+/// Ficha de comida: la foto apoyada en el borde de abajo y el nombre entero.
+///
+/// Apoyada a propósito: las fotos de la lámina vienen cortadas rectas abajo, y
+/// flotando dentro de un círculo ese corte se veía.
 class _BotonComida extends StatelessWidget {
   const _BotonComida({required this.nombre, required this.activo, required this.onTap, this.imagen, this.icono});
 
@@ -479,38 +462,50 @@ class _BotonComida extends StatelessWidget {
         child: MyPressable(
           onTap: onTap,
           child: SizedBox(
-            width: 74,
+            width: 92,
             child: Column(
               children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 240),
-                  curve: Curves.easeOutBack,
-                  width: 66,
-                  height: 66,
-                  padding: EdgeInsets.all(activo ? 5 : 8),
+                  height: 80,
+                  clipBehavior: Clip.antiAlias,
+                  alignment: imagen == null ? Alignment.center : Alignment.bottomCenter,
                   decoration: BoxDecoration(
                     color: activo ? MyColors.primary : MyColors.primaryFixed,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: activo ? MyColors.onPrimary : Colors.transparent, width: activo ? 2 : 0),
-                    boxShadow: activo ? MyShadows.glow : MyShadows.subtle,
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: imagen == null
-                      ? Icon(icono, size: 28, color: activo ? MyColors.onPrimary : MyColors.onPrimaryFixed, fill: 1)
-                      : Image.asset(
-                          imagen!,
-                          package: 'my_ui',
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
+                      ? Icon(icono, size: 30, color: activo ? MyColors.onPrimary : MyColors.onPrimaryFixed, fill: 1)
+                      : AnimatedScale(
+                          scale: activo ? 1.13 : 1,
+                          alignment: Alignment.bottomCenter,
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutBack,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 76, maxHeight: 66),
+                            child: Image.asset(
+                              imagen!,
+                              package: 'my_ui',
+                              fit: BoxFit.contain,
+                              alignment: Alignment.bottomCenter,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
                         ),
                 ),
                 const SizedBox(height: MySpacing.xs),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: MyType.labelMd.copyWith(
-                    color: activo ? MyColors.onSurface : MyColors.onSurfaceVariant,
-                    fontWeight: activo ? FontWeight.w700 : FontWeight.w600,
+                // Se achica antes que cortarse: "Supermercado" no entra a 13 px
+                // en todos los celulares, y "Supermer…" no dice nada.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    style: MyType.labelMd.copyWith(
+                      color: activo ? MyColors.onSurface : MyColors.onSurfaceVariant,
+                      fontWeight: activo ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                    child: Text(nombre, maxLines: 1),
                   ),
-                  child: Text(nombre, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
                 ),
               ],
             ),
@@ -522,10 +517,13 @@ class _BotonComida extends StatelessWidget {
 }
 
 class _TarjetaLocal extends ConsumerWidget {
-  const _TarjetaLocal({required this.comercio, required this.direccionId});
+  const _TarjetaLocal({required this.comercio, required this.direccionId, required this.comida});
 
   final Comercio comercio;
   final String? direccionId;
+
+  /// Para dibujarlo si no subió portada.
+  final Comida? comida;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -543,14 +541,19 @@ class _TarjetaLocal extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Portada a todo el ancho. Sin el SizedBox, dentro del Stack la
-            // foto tomaba su ancho natural y quedaba corrida a la izquierda.
-            SizedBox(
-              height: 160,
+            // La portada en la proporción en la que se carga (7:4), para no
+            // comerle el teléfono o la dirección que muchos le escriben. Sin
+            // portada, una franja baja con el dibujo del rubro: un bloque gris
+            // del mismo alto pesaba más que un local con foto.
+            _MarcoPortada(
+              conFoto: comercio.portadaUrl != null,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  MyImagen(url: comercio.portadaUrl, alto: 160, radio: MyRadius.card, icono: iconoDeRubro(null)),
+                  if (comercio.portadaUrl != null)
+                    MyImagen(url: comercio.portadaUrl, radio: MyRadius.card, icono: iconoDeRubro(null))
+                  else
+                    _PortadaDibujada(comida: comida),
                   // Con borde derecho: sin él el Wrap no tenía ancho y, con
                   // tres chapitas en un celular, se salían de la foto y se
                   // pisaban con "Destacado".
@@ -588,8 +591,9 @@ class _TarjetaLocal extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Logo cuadrado con borde, como en las apps de delivery.
-                  Container(
+                  // Logo cuadrado con borde, como en las apps de delivery. Sin
+                  // logo no se pone nada: el casillero vacío no aportaba.
+                  if (comercio.logoUrl != null) Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       color: MyColors.surfaceContainerLowest,
@@ -604,7 +608,7 @@ class _TarjetaLocal extends ConsumerWidget {
                       icono: Symbols.storefront,
                     ),
                   ),
-                  const SizedBox(width: MySpacing.sm),
+                  if (comercio.logoUrl != null) const SizedBox(width: MySpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,6 +661,152 @@ class _TarjetaLocal extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MarcoPortada extends StatelessWidget {
+  const _MarcoPortada({required this.conFoto, required this.child});
+
+  final bool conFoto;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      conFoto ? AspectRatio(aspectRatio: 7 / 4, child: child) : SizedBox(height: 92, child: child);
+}
+
+/// La "portada" de un local que todavía no subió la suya.
+class _PortadaDibujada extends StatelessWidget {
+  const _PortadaDibujada({required this.comida});
+
+  final Comida? comida;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: MyColors.primaryFixed,
+        borderRadius: BorderRadius.circular(MyRadius.card),
+      ),
+      padding: const EdgeInsets.only(right: MySpacing.xl),
+      alignment: Alignment.bottomRight,
+      child: comida == null
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: MySpacing.lg),
+              child: Icon(Symbols.storefront, size: 40, color: MyColors.onPrimaryFixed),
+            )
+          : Image.asset(
+              comida!.asset,
+              package: 'my_ui',
+              height: 80,
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomRight,
+              filterQuality: FilterQuality.high,
+            ),
+    );
+  }
+}
+
+/// La silueta de dos locales mientras llegan.
+class _LocalesCargando extends StatelessWidget {
+  const _LocalesCargando();
+
+  @override
+  Widget build(BuildContext context) => MyGrilla(
+        anchoMinimo: 290,
+        maxColumnas: 4,
+        espacio: MySpacing.md,
+        children: const [
+          MyHueso(alto: 260, radio: MyRadius.card),
+          MyHueso(alto: 260, radio: MyRadius.card),
+        ],
+      );
+}
+
+/// Cabecera amarilla del inicio: a dónde se lleva, las novedades y el saludo
+/// con una comida que va cambiando.
+class _CabeceraInicio extends StatelessWidget {
+  const _CabeceraInicio({required this.nombre, required this.direccion, required this.onDireccion});
+
+  final String nombre;
+  final String direccion;
+  final VoidCallback onDireccion;
+
+  static final _platos = [
+    for (final p in ['hamburguesa', 'pizza', 'lomo', 'empanadas', 'helado'])
+      AssetImage('assets/platos/$p.webp', package: 'my_ui'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final negro = MyColors.onPrimary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: onDireccion,
+                borderRadius: BorderRadius.circular(MyRadius.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Entregar en', style: MyType.bodySm.copyWith(color: negro.withValues(alpha: 0.8))),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            direccion,
+                            style: MyType.headlineSm.copyWith(color: negro),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Icon(Symbols.keyboard_arrow_down, color: negro),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: MySpacing.sm),
+            const MiCampanita(size: 44),
+          ],
+        ),
+        const SizedBox(height: MySpacing.sm),
+        SizedBox(
+          height: 104,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Un nombre largo se achica antes que cortarse.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        nombre.isEmpty ? '¡Hola!' : 'Hola, $nombre',
+                        style: MyType.displayLg.copyWith(color: negro, fontSize: 32),
+                        maxLines: 1,
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('¿Qué pedimos hoy?', style: MyType.bodyLg.copyWith(color: negro)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: MySpacing.xs),
+              SizedBox(width: 132, height: 104, child: MyFotosQueRotan(imagenes: _platos)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
