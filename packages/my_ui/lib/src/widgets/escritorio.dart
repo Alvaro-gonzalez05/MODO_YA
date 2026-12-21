@@ -702,20 +702,20 @@ class MyFiltros<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final (valor, label, cantidad) in opciones) ...[
-            MyChip(
-              cantidad < 0 ? label : '$label ($cantidad)',
-              selected: valor == seleccionado,
-              onTap: () => onChanged(valor),
-            ),
-            const SizedBox(width: MySpacing.xs),
-          ],
-        ],
-      ),
+    // En renglones y no en una fila que se desliza: en el celular la última
+    // opción quedaba cortada ("Por atender · En camino · C…") y no se notaba
+    // que había más.
+    return Wrap(
+      spacing: MySpacing.xs,
+      runSpacing: MySpacing.xs,
+      children: [
+        for (final (valor, label, cantidad) in opciones)
+          MyChip(
+            cantidad < 0 ? label : '$label ($cantidad)',
+            selected: valor == seleccionado,
+            onTap: () => onChanged(valor),
+          ),
+      ],
     );
   }
 }

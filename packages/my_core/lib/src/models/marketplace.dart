@@ -70,7 +70,7 @@ class Horario {
   bool get cruzaMedianoche => cierra.compareTo(abre) < 0;
 
   static const nombresDias = [
-    'Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado',
+    'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado',
   ];
 
   factory Horario.fromRow(Map<String, dynamic> f) => Horario(

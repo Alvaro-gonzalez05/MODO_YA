@@ -392,6 +392,45 @@ class _EstadoLocal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Sin horarios cargados la base no lo deja abrir nunca (0082): hay que
+    // decirlo así, y no "fuera de tu horario", que hacía esperar un turno que
+    // no existe.
+    final sinHorarios = ref.watch(horariosProvider(comercio.id)).value?.isEmpty ?? false;
+    if (!comercio.abierto && sinHorarios) {
+      return MyCard(
+        color: MyColors.primaryFixed,
+        shadows: const [],
+        padding: const EdgeInsets.all(MySpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Symbols.schedule, color: MyColors.onPrimaryFixed),
+                const SizedBox(width: MySpacing.xs),
+                Expanded(
+                  child: Text(
+                    'Cargá tus horarios para poder abrir',
+                    style: MyType.labelLg.copyWith(color: MyColors.onPrimaryFixed),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: MySpacing.xxs),
+            Text(
+              'Sin horarios los clientes te ven cerrado y no te pueden pedir.',
+              style: MyType.bodySm.copyWith(color: MyColors.onPrimaryFixedVariant),
+            ),
+            const SizedBox(height: MySpacing.sm),
+            MyBoton(
+              label: 'Cargar horarios',
+              icon: Symbols.schedule,
+              onPressed: () => context.go('/local/cuenta/horarios'),
+            ),
+          ],
+        ),
+      );
+    }
     return MyCard(
       padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
       child: Row(

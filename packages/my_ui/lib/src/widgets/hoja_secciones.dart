@@ -281,10 +281,12 @@ class _Acceso extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: MySpacing.xs),
+              // Dos renglones: en tres columnas "Cambiar contraseña" no entra en
+              // uno y se leía "Cambiar con…".
               Text(
                 seccion.label,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: MyType.labelMd.copyWith(
                   color: activo ? MyColors.onPrimaryFixed : MyColors.onSurface,

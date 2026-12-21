@@ -535,7 +535,8 @@ class _ResumenHorarios extends ConsumerWidget {
           const SizedBox(height: MySpacing.sm),
           if (horarios.isEmpty)
             Text(
-              'Sin horarios cargados: los clientes te ven abierto mientras el interruptor del inicio esté prendido.',
+              // Desde 0082 sin horarios no se puede abrir: antes decía lo contrario.
+              'Sin horarios cargados no podés abrir el local: los clientes te ven cerrado.',
               style: MyType.bodySm.copyWith(color: MyColors.secondary),
             )
           else
