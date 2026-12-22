@@ -178,7 +178,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // ---- Local ----------------------------------------------------------
       // Las pantallas de detalle van anidadas en su pestaña: en la PC siguen
-      // con la barra lateral, y en el celular el dock se oculta.
+      // con la barra lateral, y en el celular el dock se oculta. El orden de
+      // las ramas es el de los destinos de `ComercioShell`.
       StatefulShellRoute.indexedStack(
         builder: (_, state, shell) => ComercioShell(
           navigationShell: shell,
@@ -192,12 +193,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/local/pedidos', builder: (_, _) => const PedidosLocalPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/local/dinero', builder: (_, _) => const DineroLocalPage()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/local/campanias', builder: (_, _) => const CampaniasPage()),
-          ]),
-          StatefulShellBranch(routes: [
             GoRoute(
               path: '/local/menu',
               builder: (_, _) => const MenuPage(),
@@ -206,6 +201,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'promociones', builder: (_, _) => const PromocionesPage()),
               ],
             ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/local/dinero', builder: (_, _) => const DineroLocalPage()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/local/campanias', builder: (_, _) => const CampaniasPage()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(

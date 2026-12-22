@@ -6,329 +6,214 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
-import 'widgets/envio.dart';
-import 'widgets/envio_tile.dart';
-import 'widgets/kpi_cargando.dart';
 import 'widgets/pedido.dart';
 
-/// Un indicador que depende de una lectura en vivo: mientras no llegó la
-/// primera, se dibuja cargando y no con un cero.
-Widget _kpi(
-  AsyncValue<Object?> fuente, {
-  required String rotulo,
-  required IconData icono,
-  required VoidCallback reintentar,
-  required MyKpi Function() listo,
-}) {
-  if (fuente.hasValue) return listo();
-  if (fuente.hasError) {
-    return MyKpi(
-      rotulo: rotulo,
-      valor: '—',
-      icono: icono,
-      detalle: 'No se pudo cargar. Tocá para reintentar',
-      onTap: reintentar,
-    );
-  }
-  return KpiCargando(rotulo: rotulo, icono: icono);
-}
-
-/// Lo que lleva cobrado la semana. Tocarlo abre la hoja de la liquidación al
-/// costado, sin salir del inicio.
+/// Inicio del local: el interruptor de abierto y dos listas, **Nuevos** (para
+/// aceptar) y **En curso** (lo que está en la cocina).
 ///
-/// Va en el inicio porque es la pregunta que el local se hace sin entrar a
-/// buscarla, y porque antes el saldo le llegaba sin que pudiera verlo venir.
-class _KpiDeLaSemana extends ConsumerWidget {
-  const _KpiDeLaSemana();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (desde, hasta) = RangoDePeriodo.estaSemana.periodo;
-    final periodo = (desde: desde, hasta: hasta);
-    final resumen = ref.watch(miLiquidacionDeComercioProvider(periodo));
-
-    return _kpi(
-      resumen,
-      rotulo: 'Vas a cobrar',
-      icono: Symbols.payments,
-      reintentar: () => ref.invalidate(pendientesComerciosProvider(periodo)),
-      listo: () {
-        final r = resumen.value;
-        return MyKpi(
-          rotulo: 'Vas a cobrar',
-          // Sin movimientos todavía no hay fila (ver 0065): se muestra un guion
-          // en vez de un "$0" que haría pensar que el cálculo dio cero.
-          valor: r == null ? '—' : Formato.pesos(r.total),
-          icono: Symbols.payments,
-          detalle: r == null ? 'Esta semana, sin movimientos' : 'Esta semana · tocá para ver el detalle',
-          onTap: r == null
-              ? () => context.go('/local/dinero')
-              : () => mostrarHojaLateral(
-                    context,
-                    titulo: 'Esta semana',
-                    builder: (hoja) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        MyHojaDeComercio(resumen: r, desde: desde, hasta: hasta, paraElMismo: true),
-                        const SizedBox(height: MySpacing.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: MyBoton(
-                            label: 'Ver liquidaciones cerradas',
-                            icon: Symbols.history,
-                            tipo: MyBotonTipo.secundario,
-                            onPressed: () {
-                              Navigator.of(hoja).pop();
-                              context.go('/local/dinero');
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-        );
-      },
-    );
-  }
-}
-
-/// Inicio del local (A4): estado, pedidos por atender, pedir un rider y los
-/// envíos de hoy.
-///
-/// Todo lo que se toca acá se abre en el lugar (pedido, envío, liquidación):
-/// el inicio es lo que el local deja abierto mientras trabaja, y mandarlo a
-/// otra pestaña le hacía perder de vista lo demás.
+/// Lo que ya salió de la cocina no está acá: al tocar "Listo" el pedido se va
+/// y se sigue en Pedidos. Lo que va a cobrar tampoco: es de Dinero, porque
+/// Carolina elige cada cuánto le paga a cada local. El inicio es lo que el
+/// local deja abierto mientras cocina, y cada cosa de más lo distraía.
 class InicioComercioPage extends ConsumerWidget {
   const InicioComercioPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final comercio = ref.watch(comercioActualProvider).value;
-    final enviosAsync = ref.watch(enviosDelComercioProvider);
     final pedidosAsync = ref.watch(pedidosDelComercioProvider);
-    final envios = enviosAsync.value ?? const <Envio>[];
-    final pedidos = pedidosAsync.value ?? const <Pedido>[];
-
+    final envios = ref.watch(enviosDelComercioProvider).value ?? const <Envio>[];
     final hoy = DateTime.now();
-    bool esDeHoy(DateTime d) => d.year == hoy.year && d.month == hoy.month && d.day == hoy.day;
-    bool esNuevo(Pedido p) => p.estado == EstadoPedido.pagado;
-    bool enCocina(Pedido p) => p.estado == EstadoPedido.aceptado || p.estado == EstadoPedido.enPreparacion;
-    bool enLaCalle(Envio e) => e.estado.esActivo;
-    bool entregadoHoy(Envio e) => e.estado == EstadoEnvio.entregado && esDeHoy(e.creadoEn);
-
-    final nuevos = pedidos.where(esNuevo).toList()..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
-    final cocina = pedidos.where(enCocina).length;
-    final listos = pedidos.where((p) => p.estado == EstadoPedido.listo).length;
-    final calle = envios.where(enLaCalle).length;
-    final entregados = envios.where(entregadoHoy).length;
-    final enviosHoy = envios.where((e) => e.estado.esActivo || esDeHoy(e.creadoEn)).toList();
-
-    void reintentarPedidos() => ref.invalidate(pedidosDelComercioProvider);
-    void reintentarEnvios() => ref.invalidate(enviosDelComercioProvider);
-
-    final kpis = MyGrilla(
-      anchoMinimo: context.esMovil ? 150 : 200,
-      children: [
-        _kpi(
-          pedidosAsync,
-          rotulo: 'Pedidos nuevos',
-          icono: Symbols.notifications_active,
-          reintentar: reintentarPedidos,
-          listo: () => MyKpi(
-            rotulo: 'Pedidos nuevos',
-            valor: '${nuevos.length}',
-            icono: Symbols.notifications_active,
-            detalle: nuevos.isNotEmpty ? 'Tocá para aceptarlos' : 'Nada por aceptar',
-            destacado: nuevos.isNotEmpty,
-            onTap: nuevos.isEmpty
-                ? null
-                : () => mostrarPedidos(context, titulo: 'Pedidos nuevos', filtro: esNuevo, ahora: pedidos),
-          ),
-        ),
-        _kpi(
-          pedidosAsync,
-          rotulo: 'En cocina',
-          icono: Symbols.skillet,
-          reintentar: reintentarPedidos,
-          listo: () => MyKpi(
-            rotulo: 'En cocina',
-            valor: '$cocina',
-            icono: Symbols.skillet,
-            detalle: listos > 0 ? '$listos ${listos == 1 ? 'listo esperando' : 'listos esperando'} rider' : 'Aceptados y en preparación',
-            onTap: cocina + listos == 0
-                ? null
-                : () => mostrarPedidos(
-                      context,
-                      titulo: 'En cocina y listos',
-                      filtro: (p) => enCocina(p) || p.estado == EstadoPedido.listo,
-                      ahora: pedidos,
-                    ),
-          ),
-        ),
-        _kpi(
-          enviosAsync,
-          rotulo: 'Envíos en la calle',
-          icono: Symbols.sports_motorsports,
-          reintentar: reintentarEnvios,
-          listo: () => MyKpi(
-            rotulo: 'Envíos en la calle',
-            valor: '$calle',
-            icono: Symbols.sports_motorsports,
-            detalle: 'Cadetería y pedidos de la app',
-            onTap: calle == 0 ? null : () => mostrarEnvios(context, titulo: 'En la calle', filtro: enLaCalle, ahora: envios),
-          ),
-        ),
-        _kpi(
-          enviosAsync,
-          rotulo: 'Entregados hoy',
-          icono: Symbols.task_alt,
-          reintentar: reintentarEnvios,
-          listo: () => MyKpi(
-            rotulo: 'Entregados hoy',
-            valor: '$entregados',
-            icono: Symbols.task_alt,
-            detalle: 'Confirmados con código',
-            onTap: entregados == 0
-                ? null
-                : () => mostrarEnvios(context, titulo: 'Entregados hoy', filtro: entregadoHoy, ahora: envios),
-          ),
-        ),
-        const _KpiDeLaSemana(),
-      ],
-    );
 
     final estado = comercio == null ? const SizedBox() : _EstadoLocal(comercio: comercio);
     final cadeteria = _Cadeteria(comercio: comercio);
-    final listaEnvios = _EnviosDeHoy(envios: enviosHoy, cargando: !enviosAsync.hasValue && !enviosAsync.hasError);
-    // Los pedidos que esperan respuesta van a la vista y con su botón: son lo
-    // único del inicio que tiene un reloj corriendo.
-    final porAceptar = nuevos.isEmpty ? null : _PorAceptar(pedidos: nuevos);
 
-    const espacio = SizedBox(height: MySpacing.md);
+    final listas = MyAsync(
+      valor: pedidosAsync,
+      onReintentar: () => ref.invalidate(pedidosDelComercioProvider),
+      datos: (pedidos) {
+        // Arriba lo más urgente: el nuevo al que menos tiempo le queda y el que
+        // está más cerca de salir.
+        final nuevos = pedidos.where((p) => p.estado == EstadoPedido.pagado).toList()
+          ..sort((a, b) => a.respondeAntesDe!.compareTo(b.respondeAntesDe!));
+        final enCurso = pedidos.where((p) => p.estado.enCocina).toList()
+          ..sort((a, b) => (a.listoEstimadoEn ?? a.creadoEn).compareTo(b.listoEstimadoEn ?? b.creadoEn));
+        Envio? envioDe(Pedido p) => envios.where((e) => e.id == p.envioId).firstOrNull;
+
+        final columnaNuevos = _Lista(
+          titulo: 'Nuevos',
+          cantidad: nuevos.length,
+          urgente: true,
+          vacio: (Symbols.notifications, 'Sin pedidos nuevos. Cuando entre uno, suena y aparece acá.'),
+          children: [for (final p in nuevos) TarjetaNuevo(key: ValueKey(p.id), pedido: p)],
+        );
+        final columnaEnCurso = _Lista(
+          titulo: 'En curso',
+          cantidad: enCurso.length,
+          vacio: (Symbols.skillet, 'Nada en la cocina.'),
+          children: [for (final p in enCurso) TarjetaEnCurso(key: ValueKey(p.id), pedido: p, envio: envioDe(p))],
+        );
+
+        if (context.esMovil) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [columnaNuevos, const SizedBox(height: MySpacing.xl), columnaEnCurso],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: columnaNuevos),
+            const SizedBox(width: MySpacing.lg),
+            Expanded(child: columnaEnCurso),
+          ],
+        );
+      },
+    );
+
     return MyPagina(
       rotulo: DateFormat("EEEE d 'de' MMMM", 'es_AR').format(hoy),
-      titulo: comercio?.nombre ?? 'Mi local',
-      bajada: 'Todo lo de hoy en un lugar',
+      titulo: comercio == null ? 'Mi local' : 'Hola, ${comercio.nombre}',
       onRefresh: () async {
         ref.invalidate(comercioActualProvider);
-        ref.invalidate(tarifarioProvider);
+        ref.invalidate(pedidosDelComercioProvider);
       },
       children: [
-        if (context.esMovil) ...[
-          estado,
-          espacio,
-          if (porAceptar != null) ...[porAceptar, const SizedBox(height: MySpacing.xl)],
-          kpis,
-          espacio,
-          cadeteria,
-          const SizedBox(height: MySpacing.xl),
-          listaEnvios,
-        ] else ...[
-          kpis,
-          const SizedBox(height: MySpacing.lg),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (porAceptar != null) ...[porAceptar, const SizedBox(height: MySpacing.xl)],
-                    listaEnvios,
-                  ],
-                ),
-              ),
-              const SizedBox(width: MySpacing.lg),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [estado, espacio, cadeteria],
-                ),
-              ),
-            ],
-          ),
-        ],
+        estado,
+        const SizedBox(height: MySpacing.lg),
+        listas,
+        const SizedBox(height: MySpacing.xl),
+        cadeteria,
       ],
     );
   }
 }
 
-class _PorAceptar extends StatelessWidget {
-  const _PorAceptar({required this.pedidos});
+/// Una de las dos listas del inicio, con su contador. El de Nuevos se pone
+/// rojo cuando hay alguno: es lo único con un reloj corriendo.
+class _Lista extends StatelessWidget {
+  const _Lista({
+    required this.titulo,
+    required this.cantidad,
+    required this.vacio,
+    required this.children,
+    this.urgente = false,
+  });
 
-  final List<Pedido> pedidos;
+  final String titulo;
+  final int cantidad;
+  final (IconData, String) vacio;
+  final List<Widget> children;
+  final bool urgente;
 
   @override
   Widget build(BuildContext context) {
+    final rojo = urgente && cantidad > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MySectionHeader(
-          title: pedidos.length == 1 ? 'Un pedido para aceptar' : '${pedidos.length} pedidos para aceptar',
-          subtitle: 'Tocalo para ver todo lo que pidió',
-          actionLabel: 'Ir a Pedidos',
-          onAction: () => context.go('/local/pedidos'),
+        Row(
+          children: [
+            Text(titulo, style: MyType.headlineMd),
+            const SizedBox(width: MySpacing.xs),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+              decoration: BoxDecoration(
+                color: rojo ? MyColors.error : MyColors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(MyRadius.full),
+              ),
+              child: Text('$cantidad', style: MyType.labelLg.copyWith(color: rojo ? MyColors.onError : MyColors.onSurface)),
+            ),
+          ],
         ),
-        const SizedBox(height: MySpacing.md),
-        for (final p in pedidos) ...[
-          TarjetaPedido(pedido: p, mostrarEstado: false),
-          const SizedBox(height: MySpacing.sm),
-        ],
+        const SizedBox(height: MySpacing.sm),
+        if (children.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(MySpacing.md),
+            decoration: BoxDecoration(
+              border: Border.all(color: MyColors.outlineVariant, width: 2),
+              borderRadius: BorderRadius.circular(MyRadius.card),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: MyColors.primaryFixed, shape: BoxShape.circle),
+                  child: Icon(vacio.$1, size: 22, color: MyColors.onPrimaryFixed),
+                ),
+                const SizedBox(width: MySpacing.sm),
+                Expanded(child: Text(vacio.$2, style: MyType.bodyMd.copyWith(color: MyColors.secondary))),
+              ],
+            ),
+          )
+        else
+          // Al aceptar o tocar Listo la lista cambia de alto sin saltar.
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            alignment: Alignment.topCenter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final c in children) ...[c, const SizedBox(height: MySpacing.sm)],
+              ],
+            ),
+          ),
       ],
     );
   }
 }
 
-class _Cadeteria extends ConsumerWidget {
+/// Pedir un rider para lo que entra por teléfono o WhatsApp. Va al pie: se
+/// usa, pero no mientras hay pedidos de la app esperando.
+class _Cadeteria extends StatelessWidget {
   const _Cadeteria({required this.comercio});
 
   final Comercio? comercio;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tarifario = ref.watch(tarifarioProvider).value;
+  Widget build(BuildContext context) {
     final puede = comercio?.puedePedirEnvios ?? false;
+    const oscuro = Color(0xFF17150C);
 
-    return MyHeroCard(
+    return Container(
+      padding: const EdgeInsets.all(MySpacing.md),
+      decoration: BoxDecoration(color: oscuro, borderRadius: BorderRadius.circular(MyRadius.card)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const MyBadge('CADETERÍA', tone: MyBadgeTone.dark, icon: Symbols.bolt),
-          const SizedBox(height: MySpacing.md),
-          Text('Pedir un rider', style: MyType.headlineLg.copyWith(color: Colors.white)),
-          Text(
-            'Para pedidos que te llegan por teléfono o WhatsApp.',
-            style: MyType.bodyMd.copyWith(color: Colors.white70),
-          ),
-          const SizedBox(height: MySpacing.md),
-          if (tarifario != null)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: MySpacing.xs,
-              children: [
-                Text(Formato.pesos(tarifario.precioBase), style: MyType.displayLg.copyWith(color: Colors.white)),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('hasta ${Formato.km(tarifario.kmIncluidos)}', style: MyType.bodyMd.copyWith(color: Colors.white70)),
-                ),
-              ],
-            ),
-          const SizedBox(height: MySpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: puede ? () => context.go('/local/envios/nuevo') : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: MyColors.primary,
-                foregroundColor: MyColors.onPrimary,
-                disabledBackgroundColor: Colors.white24,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(MySpacing.sm),
+                decoration: BoxDecoration(color: MyColors.primary, shape: BoxShape.circle),
+                child: Icon(Symbols.sports_motorsports, color: MyColors.onPrimary, fill: 1),
               ),
-              icon: const Text('Pedir ahora'),
-              label: const Icon(Symbols.arrow_forward, size: 20),
-            ),
+              const SizedBox(width: MySpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Pedir un rider', style: MyType.headlineSm.copyWith(color: Colors.white)),
+                    Text(
+                      'Para pedidos por teléfono o WhatsApp',
+                      style: MyType.bodySm.copyWith(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: MySpacing.xs),
+              FilledButton(
+                onPressed: puede ? () => context.go('/local/envios/nuevo') : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: MyColors.primary,
+                  foregroundColor: MyColors.onPrimary,
+                  disabledBackgroundColor: Colors.white24,
+                  minimumSize: const Size(0, 44),
+                ),
+                child: const Text('Pedir'),
+              ),
+            ],
           ),
           if (comercio != null && !comercio!.direccion.tieneCoordenadas)
             Padding(
@@ -340,45 +225,6 @@ class _Cadeteria extends ConsumerWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _EnviosDeHoy extends StatelessWidget {
-  const _EnviosDeHoy({required this.envios, required this.cargando});
-
-  final List<Envio> envios;
-  final bool cargando;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MySectionHeader(
-          title: 'Envíos de hoy',
-          subtitle: 'Se actualizan solos',
-          actionLabel: 'Ver todos',
-          onAction: () => context.go('/local/envios'),
-        ),
-        const SizedBox(height: MySpacing.md),
-        if (cargando)
-          // "Sin envíos hoy" mientras carga era tan engañoso como el cero.
-          const MyCard(child: Padding(padding: EdgeInsets.all(MySpacing.lg), child: MyCargando()))
-        else if (envios.isEmpty)
-          const MyCard(
-            child: MyEmptyState(
-              icon: Symbols.sports_motorsports,
-              title: 'Sin envíos hoy',
-              message: 'Los envíos de la cadetería y los de pedidos de la app aparecen acá.',
-            ),
-          )
-        else
-          for (final e in envios) ...[
-            EnvioTile(envio: e, onTap: () => mostrarDetalleEnvio(context, e.id)),
-            const SizedBox(height: MySpacing.sm),
-          ],
-      ],
     );
   }
 }

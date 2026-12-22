@@ -46,22 +46,25 @@ void main() {
       );
 
   Future<void> mostrar(WidgetTester tester, Pedido p) async {
-    // En una pantalla de compu, para ver el tablero por columnas.
+    // En una pantalla de compu, para ver la lista como tabla.
     tester.view.physicalSize = const Size(1600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(ProviderScope(
-      overrides: [pedidosDelComercioProvider.overrideWith((ref) => Stream.value([p]))],
+      overrides: [
+        pedidosDelComercioProvider.overrideWith((ref) => Stream.value([p])),
+        enviosDelComercioProvider.overrideWith((ref) => Stream.value(const [])),
+      ],
       child: app(const PedidosLocalPage()),
     ));
     await tester.pumpAndSettle();
   }
 
-  /// Las cuentas del pedido están en el detalle: la tarjeta del tablero es corta.
+  /// Las cuentas del pedido están en el detalle: el renglón de la lista es corto.
   Future<void> abrirDetalle(WidgetTester tester, Pedido p) async {
     await mostrar(tester, p);
-    await tester.tap(find.text(p.codigo));
+    await tester.tap(find.textContaining(p.codigo));
     await tester.pumpAndSettle();
   }
 
@@ -110,8 +113,8 @@ void main() {
       expect(p.respondeAntesDe, isNull);
     });
 
-    testWidgets('la tarjeta del pedido nuevo dice hasta qué hora', (tester) async {
-      await mostrar(tester, pedido(costoEnvio: 4200, pagadoEn: DateTime(2026, 10, 21, 20, 40)));
+    testWidgets('el detalle del pedido nuevo dice hasta qué hora', (tester) async {
+      await abrirDetalle(tester, pedido(costoEnvio: 4200, pagadoEn: DateTime(2026, 10, 21, 20, 40)));
 
       expect(find.textContaining('Respondé antes de las 20:55'), findsOneWidget);
       expect(find.textContaining('se cobra la penalidad'), findsOneWidget);

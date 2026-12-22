@@ -1,10 +1,10 @@
-// El tablero de pedidos del local en todos los anchos, y el detalle que se
-// abre al tocar un pedido.
+// La lista de pedidos del local en todos los anchos, y el detalle que se abre
+// al tocar uno.
 //
-// Existe porque el tablero eran cuatro columnas fijas: en una tableta (o una
-// compu angosta, con la barra lateral) cada columna quedaba en ~140 px y las
-// tarjetas desbordaban. Y porque tocar un pedido desde el inicio mandaba a otra
-// pestaña en vez de mostrarlo.
+// Desde el rediseño es una lista del día con filtros, no un tablero: lo que hay
+// que atender está en el inicio. Existe porque antes los nombres y las
+// direcciones largas desbordaban en los anchos de tableta, y porque tocar un
+// pedido mandaba a otra pestaña en vez de mostrarlo.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,7 +38,7 @@ void main() {
 
   final ahora = DateTime.now();
 
-  Pedido pedido(String id, EstadoPedido estado, {String? nota}) => Pedido(
+  Pedido pedido(String id, EstadoPedido estado, {String? nota, DateTime? creado}) => Pedido(
         id: id,
         codigo: 'MY-$id',
         estado: estado,
@@ -51,9 +51,10 @@ void main() {
         subtotal: 1250000,
         costoEnvio: 4200,
         total: 1254200,
-        creadoEn: ahora.subtract(const Duration(minutes: 7)),
+        creadoEn: creado ?? ahora.subtract(const Duration(minutes: 7)),
         pagadoEn: ahora.subtract(const Duration(minutes: 6)),
         metodoPago: MetodoPago.mercadoPago,
+        envioId: 'e$id',
         nota: nota,
         items: const [
           PedidoItem(
@@ -75,6 +76,9 @@ void main() {
     pedido('0004', EstadoPedido.listo),
     pedido('0005', EstadoPedido.enCamino),
     pedido('0006', EstadoPedido.entregado),
+    pedido('0007', EstadoPedido.rechazado),
+    // De ayer y cerrado: ya no es del día.
+    pedido('0008', EstadoPedido.entregado, creado: ahora.subtract(const Duration(days: 1))),
   ];
 
   Future<void> mostrar(
@@ -83,13 +87,14 @@ void main() {
     List<Pedido>? lista,
     PedidosRepository? repo,
   }) async {
-    tester.view.physicalSize = Size(ancho, 900);
+    tester.view.physicalSize = Size(ancho, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(ProviderScope(
       overrides: [
         pedidosDelComercioProvider.overrideWith((ref) => Stream.value(lista ?? todos)),
+        enviosDelComercioProvider.overrideWith((ref) => Stream.value(const [])),
         if (repo != null) pedidosRepositoryProvider.overrideWithValue(repo),
       ],
       child: MaterialApp(theme: MyTheme.claro, home: const Scaffold(body: PedidosLocalPage())),
@@ -97,54 +102,52 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('El tablero no desborda', () {
-    // Un desborde de Flutter es una excepción: si alguna tarjeta no entra, el
+  group('La lista no desborda', () {
+    // Un desborde de Flutter es una excepción: si algún renglón no entra, el
     // test se cae solo.
     for (final ancho in [360.0, 768.0, 964.0, 1280.0]) {
       testWidgets('a $ancho px', (tester) async {
         await mostrar(tester, ancho: ancho);
 
         expect(tester.takeException(), isNull);
-        expect(find.text('MY-0001'), findsOneWidget);
+        expect(find.textContaining('MY-0001'), findsOneWidget);
       });
     }
 
-    testWidgets('en el celular las columnas pasan a grupos', (tester) async {
+    testWidgets('están todos los de hoy, y los de ayer cerrados no', (tester) async {
       await mostrar(tester, ancho: 360);
 
-      // Los tres grupos de "Por atender", uno debajo del otro.
-      expect(find.text('Nuevos'), findsOneWidget);
-      expect(find.text('En cocina'), findsOneWidget);
-      expect(find.text('Listos'), findsOneWidget);
-      // Lo que está en camino va en su pestaña, no en la lista de por atender.
-      expect(find.text('MY-0005'), findsNothing);
-
-      // Los filtros se deslizan de costado: en 360 px el segundo puede quedar
-      // asomando.
-      await tester.ensureVisible(find.text('En camino (1)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('En camino (1)'));
-      await tester.pumpAndSettle();
-      expect(find.text('MY-0005'), findsOneWidget);
-      expect(find.text('MY-0001'), findsNothing);
+      for (var i = 1; i <= 7; i++) {
+        expect(find.textContaining('MY-000$i'), findsOneWidget);
+      }
+      expect(find.textContaining('MY-0008'), findsNothing);
     });
 
-    testWidgets('en la compu es un tablero de cuatro columnas', (tester) async {
+    testWidgets('en la compu es una tabla', (tester) async {
       await mostrar(tester, ancho: 1280);
 
-      for (final columna in ['Nuevos', 'En cocina', 'Listos', 'En camino']) {
+      for (final columna in ['PEDIDO', 'HORA', 'PRODUCTOS', 'TOTAL', 'ESTADO']) {
         expect(find.text(columna), findsOneWidget);
       }
-      expect(find.text('MY-0005'), findsOneWidget);
-      // Los cerrados no ensucian el tablero: tienen su filtro.
-      expect(find.text('MY-0006'), findsNothing);
     });
+  });
 
-    testWidgets('el pedido nuevo sigue diciendo hasta qué hora hay para responder', (tester) async {
-      await mostrar(tester, ancho: 360);
+  testWidgets('los filtros separan la cocina de la calle', (tester) async {
+    await mostrar(tester, ancho: 360);
 
-      expect(find.textContaining('Respondé antes de las'), findsOneWidget);
-    });
+    // Aceptado y en preparación son lo mismo para la cocina.
+    await tester.tap(find.text('En cocina (2)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('MY-0002'), findsOneWidget);
+    expect(find.textContaining('MY-0003'), findsOneWidget);
+    expect(find.textContaining('MY-0004'), findsNothing);
+
+    // Listo y en camino: ya salió de la cocina.
+    await tester.tap(find.text('En la calle (2)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('MY-0004'), findsOneWidget);
+    expect(find.textContaining('MY-0005'), findsOneWidget);
+    expect(find.textContaining('MY-0003'), findsNothing);
   });
 
   group('Tocar un pedido abre el detalle', () {
@@ -152,7 +155,7 @@ void main() {
       final repo = _PedidosFalso();
       await mostrar(tester, ancho: 360, lista: [todos.first], repo: repo);
 
-      await tester.tap(find.text('MY-0001'));
+      await tester.tap(find.textContaining('MY-0001'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -162,11 +165,9 @@ void main() {
       expect(find.text('Agregados: Extra queso, Jamón cocido'), findsOneWidget);
       expect(find.text('2604 555-1290'), findsOneWidget);
       expect(find.text('Pagado con tarjeta en la app'), findsOneWidget);
-      // El aviso del vencimiento está en la tarjeta y en el detalle.
-      expect(find.textContaining('Respondé antes de las'), findsNWidgets(2));
+      expect(find.textContaining('Respondé antes de las'), findsOneWidget);
 
-      // El botón del detalle es el último (la hoja va encima de la lista).
-      await tester.tap(find.text('Aceptar pedido').last);
+      await tester.tap(find.text('Aceptar pedido'));
       await tester.pumpAndSettle();
       expect(repo.aceptado, '0001');
     });
@@ -175,7 +176,7 @@ void main() {
       final repo = _PedidosFalso();
       await mostrar(tester, ancho: 1280, lista: [todos.first], repo: repo);
 
-      await tester.tap(find.text('MY-0001'));
+      await tester.tap(find.textContaining('MY-0001'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rechazar').last);
       await tester.pumpAndSettle();
@@ -189,13 +190,14 @@ void main() {
       expect(repo.rechazado, ('0001', 'Nos quedamos sin muzzarella'));
     });
 
-    testWidgets('un pedido en cocina muestra el paso siguiente', (tester) async {
+    testWidgets('un pedido en cocina tiene un solo paso: Listo', (tester) async {
       await mostrar(tester, ancho: 360, lista: [todos[1]]);
 
-      await tester.tap(find.text('MY-0002'));
+      await tester.tap(find.textContaining('MY-0002'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Empezar a preparar'), findsNWidgets(2));
+      expect(find.text('Listo'), findsOneWidget);
+      expect(find.text('Empezar a preparar'), findsNothing);
       expect(find.text('Aceptar pedido'), findsNothing);
     });
   });

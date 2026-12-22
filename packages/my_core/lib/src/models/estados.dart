@@ -61,6 +61,13 @@ enum EstadoPedido {
 
   bool get esFinal => this == entregado || this == rechazado || this == cancelado;
 
+  /// En la cocina. `aceptado` dura un instante desde 0084 (aceptar ya lo pasa
+  /// a preparación), pero un pedido aceptado con la base vieja puede quedar así.
+  bool get enCocina => this == aceptado || this == enPreparacion;
+
+  /// Ya salió de la cocina: esperando que lo retiren o camino al cliente.
+  bool get enLaCalle => this == listo || this == enCamino;
+
   /// Lo que el local tiene que atender ahora.
   bool get esParaElLocal =>
       this == pagado || this == aceptado || this == enPreparacion || this == listo;

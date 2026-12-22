@@ -62,18 +62,21 @@ class ComercioShell extends ConsumerWidget {
       child: MyAppShell(
       seccion: 'Local',
       subtitulo: comercio?.nombre ?? 'Malargüe · Mendoza',
+      // El mismo orden que las ramas de `router.dart`: si se mueve uno acá,
+      // se mueve allá.
       destinos: [
-        const MyDestino(icon: Symbols.home, label: 'Inicio'),
-        MyDestino(icon: Symbols.receipt_long, label: 'Pedidos', contador: nuevos),
-        // Tercera y no última: saber cuánto va a cobrar es lo que el local
-        // mira todas las semanas, y en el celular el dock solo muestra las
-        // primeras cuatro.
+        // El contador va en Inicio: ahí están los nuevos para aceptar.
+        MyDestino(icon: Symbols.home, label: 'Inicio', contador: nuevos),
+        const MyDestino(icon: Symbols.receipt_long, label: 'Pedidos'),
+        // En el celular el dock muestra las primeras cuatro: el menú se toca
+        // todos los días (sin stock, precios) y la plata una vez por semana.
+        const MyDestino(icon: Symbols.menu_book, label: 'Menú'),
         const MyDestino(icon: Symbols.payments, label: 'Dinero'),
         const MyDestino(icon: Symbols.campaign, label: 'Campañas'),
-        const MyDestino(icon: Symbols.menu_book, label: 'Menú'),
         const MyDestino(icon: Symbols.sports_motorsports, label: 'Envíos'),
         const MyDestino(icon: Symbols.storefront, label: 'Mi local'),
       ],
+      dockConEtiquetas: true,
       indice: navigationShell.currentIndex,
       onSelect: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
       usuarioNombre: comercio?.nombre ?? sesion.nombre,

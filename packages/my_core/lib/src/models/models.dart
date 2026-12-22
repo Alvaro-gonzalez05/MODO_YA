@@ -338,6 +338,7 @@ class Envio {
     this.codigoEntrega,
     this.retiradoEn,
     this.entregadoEn,
+    this.listoEn,
     this.motivoCancelacion,
     this.cobrarAlEntregar = 0,
     this.cobroMetodo,
@@ -360,6 +361,9 @@ class Envio {
   final String? codigoEntrega;
   final DateTime? retiradoEn;
   final DateTime? entregadoEn;
+
+  /// Cuándo el local marcó listo el pedido (0084). Null en cadetería y mandados.
+  final DateTime? listoEn;
   final String? motivoCancelacion;
 
   /// Lo que el rider le cobra al cliente en la puerta (efectivo o posnet).
@@ -368,6 +372,10 @@ class Envio {
   final MetodoPago? cobroMetodo;
 
   bool get hayQueCobrar => cobrarAlEntregar > 0;
+
+  /// Un pedido de la app que la cocina todavía no terminó: el rider sale antes
+  /// (0084) y la base no lo deja retirarlo hasta que el local toque "Listo".
+  bool get esperaALaCocina => pedidoId != null && listoEn == null;
 
   /// Lo pidió un cliente sin local de por medio (0052): no hay local donde
   /// avisar que llegó, y qué retirar va en `origen.referencia`.
@@ -421,6 +429,7 @@ class Envio {
         codigoEntrega: Fila.textoOpcional(f, 'codigo_entrega'),
         retiradoEn: Fila.fechaOpcional(f, 'retirado_en'),
         entregadoEn: Fila.fechaOpcional(f, 'entregado_en'),
+        listoEn: Fila.fechaOpcional(f, 'listo_en'),
         motivoCancelacion: Fila.textoOpcional(f, 'motivo_cancelacion'),
         cobrarAlEntregar: Fila.entero(f, 'cobrar_al_entregar'),
         cobroMetodo: f['cobro_metodo'] == null ? null : MetodoPago.fromWire(f['cobro_metodo'] as String?),

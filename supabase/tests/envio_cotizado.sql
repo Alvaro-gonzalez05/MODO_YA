@@ -123,8 +123,9 @@ begin
                  else 'MAL  ' || estado end
        from public.envios where id = ped.envio_id));
 
+  -- Desde 0084 aceptar lo deja directo en preparación.
   insert into _r values ('07 y el pedido tampoco se cayo',
-    (select case when estado = 'aceptado' then 'OK' else 'MAL  ' || estado end
+    (select case when estado = 'en_preparacion' then 'OK' else 'MAL  ' || estado end
        from public.pedidos where id = ped.id));
 
   -- Y cuando esta listo sale a buscar como siempre.

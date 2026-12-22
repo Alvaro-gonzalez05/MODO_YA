@@ -6,301 +6,218 @@ import 'package:my_ui/my_ui.dart';
 
 import 'widgets/pedido.dart';
 
-/// Pedidos de la app que le llegan al local, en vivo.
+/// Los pedidos del día, en una lista. Lo que hay que atender está en el
+/// inicio (Nuevos y En curso); acá se busca uno, se ve si ya salió o si se
+/// entregó. Tocar uno abre el detalle ([mostrarDetallePedido]).
 ///
-/// Flujo: Nuevo → Aceptar → En preparación → Listo (sale a buscar rider) → el
-/// rider lo retira y el resto lo sigue el cliente.
-///
-/// Con lugar es un tablero por columnas, como una comanda. Sin lugar (celular,
-/// tableta, ventana angosta) las columnas pasan a grupos uno debajo del otro:
-/// cuatro columnas de 140 px no dejaban leer ni el código del pedido.
-///
-/// Tocar una tarjeta abre el pedido entero en una hoja ([mostrarDetallePedido]).
+/// Con lugar es una tabla (hora, productos, total, estado). Sin lugar, cada
+/// pedido es un renglón con su estado a la derecha.
 class PedidosLocalPage extends ConsumerStatefulWidget {
   const PedidosLocalPage({super.key});
 
-  /// Ancho de contenido desde el que entra el tablero. Por debajo, cada
-  /// columna queda en menos de ~210 px y la tarjeta ya no se lee.
-  static const anchoTablero = 900.0;
+  /// Ancho de contenido desde el que entra la tabla.
+  static const anchoTabla = 760.0;
 
   @override
   ConsumerState<PedidosLocalPage> createState() => _PedidosLocalPageState();
 }
 
-enum _Vista {
-  activos('Por atender'),
-  enCamino('En camino'),
-  cerrados('Cerrados');
+enum _Filtro {
+  todos('Todos'),
+  nuevos('Nuevos'),
+  cocina('En cocina'),
+  calle('En la calle'),
+  entregados('Entregados'),
+  rechazados('Rechazados');
 
-  const _Vista(this.label);
+  const _Filtro(this.label);
   final String label;
 
   bool incluye(Pedido p) => switch (this) {
-        activos => p.estado.esParaElLocal,
-        enCamino => p.estado == EstadoPedido.enCamino,
-        cerrados => p.estado.esFinal,
+        todos => true,
+        nuevos => p.estado == EstadoPedido.pagado,
+        cocina => p.estado.enCocina,
+        calle => p.estado.enLaCalle,
+        entregados => p.estado == EstadoPedido.entregado,
+        rechazados => p.estado == EstadoPedido.rechazado || p.estado == EstadoPedido.cancelado,
       };
 }
 
-/// Las columnas del tablero, que en la lista son los grupos de "Por atender".
-const _grupos = [
-  ('Nuevos', Symbols.notifications_active, {EstadoPedido.pagado}),
-  ('En cocina', Symbols.skillet, {EstadoPedido.aceptado, EstadoPedido.enPreparacion}),
-  ('Listos', Symbols.package_2, {EstadoPedido.listo}),
-  ('En camino', Symbols.sports_motorsports, {EstadoPedido.enCamino}),
-];
-
 class _PedidosLocalPageState extends ConsumerState<PedidosLocalPage> {
-  var _vista = _Vista.activos;
-  var _verCerrados = false;
+  var _filtro = _Filtro.todos;
 
   @override
   Widget build(BuildContext context) {
     final pedidos = ref.watch(pedidosDelComercioProvider);
+    final envios = ref.watch(enviosDelComercioProvider).value ?? const <Envio>[];
 
     return MyPagina(
       rotulo: 'En vivo',
       titulo: 'Pedidos',
-      bajada: 'Los que te hacen desde la app. Suenan apenas llegan.',
-      anchoMaximo: 1600,
+      bajada: 'Todos los de hoy. Tocá uno para ver el detalle.',
+      anchoMaximo: 1200,
       children: [
         MyAsync(
           valor: pedidos,
           onReintentar: () => ref.invalidate(pedidosDelComercioProvider),
           datos: (lista) {
-            // Dentro de cada grupo, el más viejo arriba: es el que el cliente
-            // lleva más tiempo esperando.
-            final ordenada = [...lista]..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
-            // Por el ancho que queda y no por el de la ventana: con la barra
-            // lateral, una compu de 1100 px deja menos lugar que una tableta.
-            return LayoutBuilder(
-              builder: (context, c) => c.maxWidth >= PedidosLocalPage.anchoTablero
-                  ? _tablero(ordenada)
-                  : _lista(ordenada),
+            final hoy = DateTime.now();
+            bool esDeHoy(DateTime d) => d.year == hoy.year && d.month == hoy.month && d.day == hoy.day;
+            // Los de hoy, y los de antes que todavía no se cerraron (uno que
+            // entró a las 23:50 sigue en la calle pasada la medianoche).
+            final delDia = lista
+                .where((p) => p.estado != EstadoPedido.carrito && p.estado != EstadoPedido.pendientePago)
+                .where((p) => esDeHoy(p.creadoEn) || !p.estado.esFinal)
+                .toList()
+              ..sort((a, b) => b.creadoEn.compareTo(a.creadoEn));
+            final visibles = delDia.where(_filtro.incluye).toList();
+            String? riderDe(Pedido p) => envios.where((e) => e.id == p.envioId).firstOrNull?.repartidorNombre;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MyFiltros<_Filtro>(
+                  seleccionado: _filtro,
+                  onChanged: (f) => setState(() => _filtro = f),
+                  opciones: [for (final f in _Filtro.values) (f, f.label, delDia.where(f.incluye).length)],
+                ),
+                const SizedBox(height: MySpacing.md),
+                if (visibles.isEmpty)
+                  MyCard(
+                    child: MyEmptyState(
+                      icon: Symbols.receipt_long,
+                      title: _filtro == _Filtro.todos ? 'Todavía no hay pedidos hoy' : 'Nada por acá',
+                      message: 'Cuando un cliente te haga un pedido, suena y aparece en el inicio.',
+                    ),
+                  )
+                else
+                  // Por el ancho que queda y no por el de la ventana: con la
+                  // barra lateral, una compu chica deja menos lugar que una tableta.
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final tabla = c.maxWidth >= PedidosLocalPage.anchoTabla;
+                      return MyCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            if (tabla) const _Encabezado(),
+                            for (var i = 0; i < visibles.length; i++) ...[
+                              if (i > 0 || tabla) Divider(height: 1, color: MyColors.outlineVariant),
+                              _Fila(pedido: visibles[i], rider: riderDe(visibles[i]), tabla: tabla),
+                            ],
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+              ],
             );
           },
         ),
       ],
     );
   }
-
-  Widget _tablero(List<Pedido> lista) {
-    final cerrados = lista.where((p) => p.estado.esFinal).toList().reversed.toList();
-    final enCurso = lista.where((p) => !p.estado.esFinal).length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MyFiltros<bool>(
-          seleccionado: _verCerrados,
-          onChanged: (v) => setState(() => _verCerrados = v),
-          opciones: [(false, 'En curso', enCurso), (true, 'Cerrados', cerrados.length)],
-        ),
-        const SizedBox(height: MySpacing.md),
-        if (_verCerrados)
-          cerrados.isEmpty
-              ? const _SinCerrados()
-              : _EnColumnas(children: [for (final p in cerrados) TarjetaPedido(pedido: p)])
-        else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < _grupos.length; i++) ...[
-                if (i > 0) const SizedBox(width: MySpacing.md),
-                Expanded(
-                  child: _Columna(
-                    titulo: _grupos[i].$1,
-                    icono: _grupos[i].$2,
-                    pedidos: lista.where((p) => _grupos[i].$3.contains(p.estado)).toList(),
-                    destacada: i == 0,
-                    // "En cocina" junta dos estados: ahí sí hace falta decir
-                    // cuál es cada uno.
-                    mostrarEstado: _grupos[i].$3.length > 1,
-                  ),
-                ),
-              ],
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _lista(List<Pedido> lista) {
-    final visibles = lista.where(_vista.incluye).toList();
-    if (_vista != _Vista.activos) visibles.sort((a, b) => b.creadoEn.compareTo(a.creadoEn));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MyFiltros<_Vista>(
-          seleccionado: _vista,
-          onChanged: (v) => setState(() => _vista = v),
-          opciones: [for (final v in _Vista.values) (v, v.label, lista.where(v.incluye).length)],
-        ),
-        const SizedBox(height: MySpacing.md),
-        if (visibles.isEmpty)
-          switch (_vista) {
-            _Vista.activos => const MyCard(
-                child: MyEmptyState(
-                  icon: Symbols.receipt_long,
-                  title: 'No hay pedidos por atender',
-                  message: 'Cuando un cliente te haga un pedido, suena acá y en el inicio.',
-                ),
-              ),
-            _Vista.enCamino => const MyCard(
-                child: MyEmptyState(
-                  icon: Symbols.sports_motorsports,
-                  title: 'Ninguno en camino',
-                  message: 'Cuando un rider retire un pedido, lo seguís desde acá.',
-                ),
-              ),
-            _Vista.cerrados => const _SinCerrados(),
-          }
-        else if (_vista == _Vista.activos)
-          ..._porGrupo(visibles)
-        else
-          _EnColumnas(children: [for (final p in visibles) TarjetaPedido(pedido: p)]),
-      ],
-    );
-  }
-
-  /// Los mismos grupos que las columnas del tablero, uno debajo del otro y
-  /// solo los que tienen algo.
-  List<Widget> _porGrupo(List<Pedido> visibles) => [
-        for (final (titulo, icono, estados) in _grupos.take(3))
-          if (visibles.where((p) => estados.contains(p.estado)).toList() case final grupo when grupo.isNotEmpty) ...[
-            _TituloGrupo(titulo: titulo, icono: icono, cantidad: grupo.length),
-            const SizedBox(height: MySpacing.sm),
-            _EnColumnas(
-              children: [for (final p in grupo) TarjetaPedido(pedido: p, mostrarEstado: estados.length > 1)],
-            ),
-            const SizedBox(height: MySpacing.lg),
-          ],
-      ];
 }
 
-class _SinCerrados extends StatelessWidget {
-  const _SinCerrados();
+/// Cómo se ve el estado en la lista. "En la calle" junta listo y en camino:
+/// para la cocina ya salió, esté esperando al rider o yendo al cliente.
+(IconData, String, MyBadgeTone) _estado(Pedido p) => switch (p.estado) {
+      EstadoPedido.pagado => (Symbols.notifications_active, 'Nuevo', MyBadgeTone.danger),
+      EstadoPedido.aceptado || EstadoPedido.enPreparacion => (Symbols.skillet, 'En cocina', MyBadgeTone.ember),
+      EstadoPedido.listo || EstadoPedido.enCamino => (Symbols.near_me, 'En la calle', MyBadgeTone.info),
+      EstadoPedido.entregado => (Symbols.check, 'Entregado', MyBadgeTone.success),
+      EstadoPedido.rechazado => (Symbols.close, 'Rechazado', MyBadgeTone.neutral),
+      EstadoPedido.cancelado => (Symbols.close, 'Cancelado', MyBadgeTone.neutral),
+      _ => (Symbols.receipt_long, p.estado.label, MyBadgeTone.neutral),
+    };
 
-  @override
-  Widget build(BuildContext context) => const MyCard(
-        child: MyEmptyState(
-          icon: Symbols.history,
-          title: 'Sin pedidos cerrados',
-          message: 'Los entregados, rechazados y cancelados aparecen acá.',
-        ),
-      );
-}
+const _anchoHora = 64.0;
+const _anchoTotal = 110.0;
+const _anchoEstado = 190.0;
 
-class _TituloGrupo extends StatelessWidget {
-  const _TituloGrupo({required this.titulo, required this.icono, required this.cantidad});
-
-  final String titulo;
-  final IconData icono;
-  final int cantidad;
+class _Encabezado extends StatelessWidget {
+  const _Encabezado();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icono, size: 20, color: MyColors.onSurface, fill: 1),
-        const SizedBox(width: MySpacing.xs),
-        Expanded(child: Text(titulo, style: MyType.headlineSm)),
-        MyBadge('$cantidad', tone: MyBadgeTone.dark),
-      ],
-    );
-  }
-}
-
-/// Reparte tarjetas en tantas columnas como entren, cada una con su alto.
-///
-/// No usa `MyGrilla`: esa iguala el alto de la fila, y una tarjeta de dos
-/// renglones quedaba estirada al lado de una de seis, con el botón flotando
-/// en el medio.
-class _EnColumnas extends StatelessWidget {
-  const _EnColumnas({required this.children});
-
-  final List<Widget> children;
-
-  static const _anchoMinimo = 320.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final n = ((c.maxWidth + MySpacing.md) / (_anchoMinimo + MySpacing.md)).floor().clamp(1, 4);
-        Widget columna(int j) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = j; i < children.length; i += n) ...[
-                  if (i >= n) const SizedBox(height: MySpacing.sm),
-                  children[i],
-                ],
-              ],
-            );
-        if (n == 1) return columna(0);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var j = 0; j < n; j++) ...[
-              if (j > 0) const SizedBox(width: MySpacing.md),
-              Expanded(child: columna(j)),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Columna extends StatelessWidget {
-  const _Columna({
-    required this.titulo,
-    required this.icono,
-    required this.pedidos,
-    this.destacada = false,
-    this.mostrarEstado = false,
-  });
-
-  final String titulo;
-  final IconData icono;
-  final List<Pedido> pedidos;
-  final bool destacada;
-  final bool mostrarEstado;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(MySpacing.sm),
-      decoration: BoxDecoration(
-        color: destacada && pedidos.isNotEmpty ? MyColors.primaryFixed.withValues(alpha: 0.5) : MyColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(MyRadius.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final estilo = MyType.labelSm.copyWith(color: MyColors.secondary);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(MySpacing.md + 40 + MySpacing.sm, MySpacing.sm, MySpacing.md, MySpacing.sm),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(MySpacing.xs, MySpacing.xs, MySpacing.xs, MySpacing.sm),
-            child: Row(
-              children: [
-                Icon(icono, size: 20, color: MyColors.onSurface, fill: 1),
-                const SizedBox(width: MySpacing.xs),
-                Expanded(child: Text(titulo, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                MyBadge('${pedidos.length}', tone: pedidos.isEmpty ? MyBadgeTone.neutral : MyBadgeTone.dark),
-              ],
-            ),
-          ),
-          if (pedidos.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: MySpacing.xl),
-              child: Text('Vacío', textAlign: TextAlign.center, style: MyType.bodySm.copyWith(color: MyColors.secondary)),
-            )
-          else
-            for (final p in pedidos) ...[
-              TarjetaPedido(pedido: p, mostrarEstado: mostrarEstado),
-              const SizedBox(height: MySpacing.sm),
-            ],
+          Expanded(flex: 3, child: Text('PEDIDO', style: estilo)),
+          SizedBox(width: _anchoHora, child: Text('HORA', style: estilo)),
+          Expanded(flex: 4, child: Text('PRODUCTOS', style: estilo)),
+          SizedBox(width: _anchoTotal, child: Text('TOTAL', style: estilo, textAlign: TextAlign.right)),
+          const SizedBox(width: MySpacing.md),
+          SizedBox(width: _anchoEstado, child: Text('ESTADO', style: estilo)),
         ],
+      ),
+    );
+  }
+}
+
+class _Fila extends StatelessWidget {
+  const _Fila({required this.pedido, required this.rider, required this.tabla});
+
+  final Pedido pedido;
+  final String? rider;
+  final bool tabla;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pedido;
+    final (icono, label, tono) = _estado(p);
+    final secundario = MyType.bodySm.copyWith(color: MyColors.secondary);
+    final quien = '${p.codigo} · ${p.clienteNombre ?? 'Cliente'}';
+    final conRider = p.estado.enLaCalle && rider != null ? '$label · $rider' : label;
+    final productos = [for (final i in p.items) '${i.cantidad}× ${i.nombreProducto}'].join(' · ');
+    final pastilla = Align(
+      alignment: Alignment.centerLeft,
+      child: FittedBox(fit: BoxFit.scaleDown, child: MyBadge(conRider, tone: tono, icon: icono)),
+    );
+
+    return InkWell(
+      onTap: () => mostrarDetallePedido(context, p),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: MyColors.surfaceContainerHigh, shape: BoxShape.circle),
+              child: Icon(icono, size: 20, color: MyColors.onSurface),
+            ),
+            const SizedBox(width: MySpacing.sm),
+            if (tabla) ...[
+              Expanded(flex: 3, child: Text(quien, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              SizedBox(width: _anchoHora, child: Text(Formato.hora(p.creadoEn), style: secundario)),
+              Expanded(
+                flex: 4,
+                child: Text(productos, style: secundario, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              SizedBox(
+                width: _anchoTotal,
+                child: Text(Formato.pesos(p.subtotal), style: MyType.labelLg, textAlign: TextAlign.right),
+              ),
+              const SizedBox(width: MySpacing.md),
+              SizedBox(width: _anchoEstado, child: pastilla),
+            ] else ...[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(quien, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text('${Formato.hora(p.creadoEn)} · ${Formato.pesos(p.subtotal)}', style: secundario),
+                  ],
+                ),
+              ),
+              const SizedBox(width: MySpacing.xs),
+              ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: pastilla),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -164,6 +164,8 @@ class _Contenido extends ConsumerWidget {
                         EstadoEnvio.asignado => 'Retira el pedido en ${o.calle}.',
                         EstadoEnvio.enLocal when envio.esMandado =>
                           'Retirá: ${o.referencia ?? 'lo que te indique el cliente'}.',
+                        EstadoEnvio.enLocal when envio.esperaALaCocina =>
+                          'Lo están terminando. Te avisamos apenas el local lo marque listo.',
                         EstadoEnvio.enLocal => 'Avisale al local que llegaste y retirá el pedido.',
                         EstadoEnvio.retirado => 'Tenés el pedido. Salí para el domicilio.',
                         EstadoEnvio.enCamino => 'Al llegar, pedile el código de 4 números al cliente.',
@@ -313,6 +315,14 @@ class _Contenido extends ConsumerWidget {
                     label: 'Confirmar entrega',
                     icon: Symbols.verified,
                     onPressed: () => _confirmarEntrega(context, ref),
+                  )
+                // Llegó antes de que la cocina termine: la base no lo deja
+                // retirar (0084), así que el botón espera en vez de dar error.
+                else if (envio.estado == EstadoEnvio.enLocal && envio.esperaALaCocina)
+                  const MyBotonAccion(
+                    label: 'Esperando que lo marquen listo',
+                    icon: Symbols.skillet,
+                    onPressed: null,
                   )
                 else if (accion != null)
                   MyBotonAccion(

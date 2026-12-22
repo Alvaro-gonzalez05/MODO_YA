@@ -98,8 +98,9 @@ begin
   perform set_config('request.jwt.claims', null, true);
 
   insert into _r values ('03 el pedido sigue en pie',
-    (select case when p.estado = 'aceptado' and pg2.reembolso_pedido_en is null
-                 then 'OK  aceptado y sin devolucion' else 'MAL  ' || p.estado end
+    -- Desde 0084 aceptar lo deja directo en preparación.
+    (select case when p.estado = 'en_preparacion' and pg2.reembolso_pedido_en is null
+                 then 'OK  en preparacion y sin devolucion' else 'MAL  ' || p.estado end
        from public.pedidos p join public.pagos pg2 on pg2.id = p.pago_id where p.id = ped2.id));
 
   -- ---- El local sí puede (es su pedido) --------------------------------------

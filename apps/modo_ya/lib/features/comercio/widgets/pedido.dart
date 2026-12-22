@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -10,7 +12,7 @@ import 'envio.dart';
 /// Abre el pedido encima de lo que se está mirando: panel al costado en la
 /// compu, hoja desde abajo en el celular.
 ///
-/// Se usa desde el tablero, el inicio y el aviso de pedido nuevo. Antes cada
+/// Se usa desde la lista de Pedidos, el inicio y el aviso de pedido nuevo. Antes cada
 /// uno mandaba a la pestaña Pedidos y el local tenía que volver a buscarlo.
 Future<void> mostrarDetallePedido(BuildContext context, Pedido pedido) => mostrarHojaLateral(
       context,
@@ -18,167 +20,330 @@ Future<void> mostrarDetallePedido(BuildContext context, Pedido pedido) => mostra
       builder: (_) => DetallePedido(inicial: pedido),
     );
 
-/// Lista de pedidos en una hoja (los nuevos, los que están en cocina). Si hay
-/// uno solo, va directo a su detalle: una lista de un renglón es un toque de
-/// más.
-Future<void> mostrarPedidos(
-  BuildContext context, {
-  required String titulo,
-  required bool Function(Pedido) filtro,
-  required List<Pedido> ahora,
-}) {
-  final visibles = ahora.where(filtro).toList();
-  if (visibles.length == 1) return mostrarDetallePedido(context, visibles.first);
-  return mostrarHojaLateral(
-    context,
-    titulo: titulo,
-    builder: (_) => _ListaDePedidos(titulo: titulo, filtro: filtro),
-  );
-}
+/// Redibuja lo de adentro cada [cada]: las cuentas regresivas del inicio.
+///
+/// Solo el pedazo que cambia con la hora, no la pantalla entera.
+class ConReloj extends StatefulWidget {
+  const ConReloj({super.key, required this.cada, required this.builder});
 
-class _ListaDePedidos extends ConsumerWidget {
-  const _ListaDePedidos({required this.titulo, required this.filtro});
-
-  final String titulo;
-  final bool Function(Pedido) filtro;
+  final Duration cada;
+  final Widget Function(BuildContext context, DateTime ahora) builder;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // En vivo: si acepta uno desde acá, sale de "nuevos" sin cerrar la hoja.
-    final lista = (ref.watch(pedidosDelComercioProvider).value ?? const <Pedido>[]).where(filtro).toList()
-      ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
+  State<ConReloj> createState() => _ConRelojState();
+}
 
+class _ConRelojState extends State<ConReloj> {
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    _reloj = Timer.periodic(widget.cada, (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _reloj?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, DateTime.now());
+}
+
+/// Los renglones de un pedido como los lee la cocina: cantidad resaltada,
+/// opciones y la aclaración del cliente.
+class _Renglones extends StatelessWidget {
+  const _Renglones({required this.pedido});
+
+  final Pedido pedido;
+
+  @override
+  Widget build(BuildContext context) {
+    final secundario = MyType.bodySm.copyWith(color: MyColors.secondary);
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(titulo, style: MyType.headlineMd),
-        const SizedBox(height: MySpacing.md),
-        if (lista.isEmpty)
-          const MyEmptyState(
-            icon: Symbols.task_alt,
-            title: 'Ya no queda ninguno',
-            message: 'Los fuiste atendiendo. Los que siguen en curso están en Pedidos.',
-          )
-        else
-          for (final p in lista) ...[
-            TarjetaPedido(pedido: p),
-            const SizedBox(height: MySpacing.sm),
-          ],
+        for (final item in pedido.items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MySpacing.xxs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(right: MySpacing.xs),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: MyColors.primaryFixed,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text('${item.cantidad}×', style: MyType.labelMd.copyWith(color: MyColors.onPrimaryFixed)),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.nombreProducto, style: MyType.labelLg),
+                      if (item.opciones.isNotEmpty) Text(item.opciones.join(' · '), style: secundario),
+                      // La aclaración del cliente ("sin cebolla") es lo que
+                      // más se pierde en la cocina: va siempre a la vista.
+                      if (item.nota != null)
+                        Text('"${item.nota}"', style: MyType.bodySm.copyWith(fontStyle: FontStyle.italic)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (pedido.nota != null) ...[
+          const SizedBox(height: MySpacing.xs),
+          _Nota(texto: pedido.nota!),
+        ],
       ],
     );
   }
 }
 
-/// Tarjeta corta de un pedido: lo que hace falta para decidir sin abrirlo
-/// (quién, qué, cuánto y hasta cuándo) y el botón del paso siguiente. Tocarla
-/// abre el detalle.
-///
-/// Es angosta a propósito: en el tablero de la compu cada columna tiene unos
-/// 200 px y en el celular la tarjeta va a lo ancho de 360.
-class TarjetaPedido extends StatelessWidget {
-  const TarjetaPedido({super.key, required this.pedido, this.mostrarEstado = true});
+/// Un pedido que acaba de entrar: reloj de lo que queda para aceptarlo, todo
+/// lo que pidió y los dos botones. Tocarla abre el detalle.
+class TarjetaNuevo extends StatelessWidget {
+  const TarjetaNuevo({super.key, required this.pedido});
 
   final Pedido pedido;
-
-  /// En las columnas del tablero el estado ya lo dice la columna.
-  final bool mostrarEstado;
-
-  /// Los renglones del pedido que entran en la tarjeta. El resto, en el detalle.
-  static const _maxItems = 4;
 
   @override
   Widget build(BuildContext context) {
     final p = pedido;
-    final secundario = MyType.bodySm.copyWith(color: MyColors.secondary);
-
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      onTap: () => mostrarDetallePedido(context, p),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Wrap y no Row: en una columna angosta el estado baja de renglón en
-          // vez de desbordar.
-          Wrap(
-            spacing: MySpacing.xs,
-            runSpacing: MySpacing.xxs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+    return Material(
+      color: MyColors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyRadius.card),
+        side: BorderSide(color: MyColors.primary, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => mostrarDetallePedido(context, p),
+        child: Padding(
+          padding: const EdgeInsets.all(MySpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Achicable(MyBadge(p.codigo, tone: MyBadgeTone.dark)),
-              if (mostrarEstado)
-                _Achicable(MyBadge(p.estado.label, tone: tonoPedido(p.estado), dot: p.estado == EstadoPedido.pagado)),
-            ],
-          ),
-          const SizedBox(height: MySpacing.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  p.clienteNombre ?? 'Cliente',
-                  style: MyType.headlineSm,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: MySpacing.xs),
-              Text(Formato.pesos(p.subtotal), style: MyType.labelLg.copyWith(color: MyColors.tertiary)),
-            ],
-          ),
-          Text(
-            '${Formato.haceCuanto(p.creadoEn)} · ${p.entrega.calle}',
-            style: secundario,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (p.respondeAntesDe case final limite?) ...[
-            const SizedBox(height: MySpacing.xs),
-            AvisoVencimiento(limite: limite),
-          ],
-          const Divider(height: MySpacing.lg),
-          for (final item in p.items.take(_maxItems))
-            Padding(
-              padding: const EdgeInsets.only(bottom: MySpacing.xxs),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  SizedBox(
-                    width: 28,
-                    child: Text('${item.cantidad}×', style: MyType.labelLg.copyWith(color: MyColors.tertiary)),
-                  ),
+                  if (p.respondeAntesDe case final limite?) ...[
+                    RelojParaAceptar(limite: limite),
+                    const SizedBox(width: MySpacing.sm),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.nombreProducto, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        if (item.opciones.isNotEmpty)
-                          Text(item.opciones.join(' · '), style: secundario, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        // La aclaración del cliente ("sin cebolla") es lo que
-                        // más se pierde en la cocina: va siempre a la vista.
-                        if (item.nota != null)
-                          Text(
-                            '"${item.nota}"',
-                            style: MyType.bodySm.copyWith(fontStyle: FontStyle.italic),
+                        const MyBadge('Pedido nuevo', tone: MyBadgeTone.danger, icon: Symbols.notifications_active),
+                        const SizedBox(height: MySpacing.xxs),
+                        Text('${p.codigo} · ${p.clienteNombre ?? 'Cliente'}', style: MyType.headlineSm),
+                        Text('Pagado con tarjeta · ${p.entrega.calle}',
+                            style: MyType.bodySm.copyWith(color: MyColors.secondary),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
                 ],
               ),
+              const Divider(height: MySpacing.lg),
+              _Renglones(pedido: p),
+              const Divider(height: MySpacing.lg),
+              Row(
+                children: [
+                  Expanded(child: Text('Total de productos', style: MyType.bodySm.copyWith(color: MyColors.secondary))),
+                  Text(Formato.pesos(p.subtotal), style: MyType.headlineMd),
+                ],
+              ),
+              const SizedBox(height: MySpacing.sm),
+              AccionesPedido(pedido: p),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Anillo con lo que queda para aceptar: se vacía y se pone rojo al final.
+/// Si se vence, la base lo rechaza sola y cobra la penalidad (0076).
+class RelojParaAceptar extends StatelessWidget {
+  const RelojParaAceptar({super.key, required this.limite});
+
+  final DateTime limite;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConReloj(
+      cada: const Duration(seconds: 1),
+      builder: (context, ahora) {
+        final queda = limite.difference(ahora);
+        final seg = queda.isNegative ? 0 : queda.inSeconds;
+        final apura = seg <= 120;
+        final color = apura ? MyColors.error : MyColors.primary;
+        return Semantics(
+          label: 'Quedan ${seg ~/ 60} minutos para aceptarlo',
+          excludeSemantics: true,
+          child: SizedBox.square(
+            dimension: 64,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: seg / (Pedido.minutosParaResponder * 60),
+                    strokeWidth: 6,
+                    strokeCap: StrokeCap.round,
+                    color: color,
+                    backgroundColor: MyColors.surfaceContainerHigh,
+                  ),
+                ),
+                Text(
+                  '${seg ~/ 60}:${(seg % 60).toString().padLeft(2, '0')}',
+                  style: MyType.labelLg.copyWith(color: apura ? MyColors.error : MyColors.onSurface),
+                ),
+              ],
             ),
-          if (p.items.length > _maxItems)
-            Text('y ${p.items.length - _maxItems} más · tocá para ver todo', style: secundario),
-          if (p.nota != null) ...[
-            const SizedBox(height: MySpacing.xs),
-            _Nota(texto: p.nota!, lineas: 2),
-          ],
-          if (!p.estado.esFinal) ...[
-            const SizedBox(height: MySpacing.sm),
-            AccionesPedido(pedido: p),
-          ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Un pedido en la cocina: cuánto le falta según la demora del local, qué
+/// pasa con el rider (sale solo unos minutos antes, 0084) y el botón "Listo".
+class TarjetaEnCurso extends StatelessWidget {
+  const TarjetaEnCurso({super.key, required this.pedido, this.envio});
+
+  final Pedido pedido;
+
+  /// El envío del pedido, si ya llegó: dice si el rider está buscándose, en
+  /// camino o esperando.
+  final Envio? envio;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pedido;
+    return MyCard(
+      padding: const EdgeInsets.all(MySpacing.md),
+      onTap: () => mostrarDetallePedido(context, p),
+      child: ConReloj(
+        // Muestra minutos: con redibujar cada tanto alcanza.
+        cada: const Duration(seconds: 15),
+        builder: (context, ahora) {
+          final estimado = p.listoEstimadoEn;
+          final desde = p.aceptadoEn ?? p.creadoEn;
+          final falta = estimado == null ? null : (estimado.difference(ahora).inSeconds / 60).ceil();
+          final tarde = falta != null && falta <= 0;
+          final total = estimado?.difference(desde).inSeconds ?? 0;
+          final progreso = total <= 0 ? 0.0 : (ahora.difference(desde).inSeconds / total).clamp(0.0, 1.0);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${p.codigo} · ${p.clienteNombre ?? 'Cliente'}',
+                      style: MyType.headlineSm,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: MySpacing.xs),
+                  const MyBadge('En cocina', tone: MyBadgeTone.neutral, icon: Symbols.skillet),
+                ],
+              ),
+              const SizedBox(height: MySpacing.xxs),
+              Text(
+                [for (final i in p.items) '${i.cantidad}× ${i.nombreProducto}'].join(' · '),
+                style: MyType.bodySm.copyWith(color: MyColors.secondary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (falta != null) ...[
+                const SizedBox(height: MySpacing.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(MyRadius.full),
+                  child: LinearProgressIndicator(
+                    value: progreso,
+                    minHeight: 8,
+                    color: tarde ? MyColors.error : MyColors.primary,
+                    backgroundColor: MyColors.surfaceContainerHigh,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tarde ? 'Ya pasó el tiempo estimado' : 'Listo en ~$falta min',
+                  style: MyType.labelMd.copyWith(color: tarde ? MyColors.error : MyColors.onSurface),
+                ),
+              ],
+              const SizedBox(height: MySpacing.sm),
+              _EstadoDelRider(pedido: p, envio: envio, ahora: ahora),
+              const SizedBox(height: MySpacing.sm),
+              AccionesPedido(pedido: p),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _EstadoDelRider extends StatelessWidget {
+  const _EstadoDelRider({required this.pedido, required this.envio, required this.ahora});
+
+  final Pedido pedido;
+  final Envio? envio;
+  final DateTime ahora;
+
+  @override
+  Widget build(BuildContext context) {
+    final nombre = envio?.repartidorNombre ?? 'El rider';
+    final sale = pedido.listoEstimadoEn?.subtract(const Duration(minutes: Pedido.minutosAntesDeBuscarRider));
+    final buscando = (Symbols.radar, 'Buscando rider…', MyColors.primaryFixed, MyColors.onPrimaryFixed);
+
+    final (icono, texto, fondo, tinta) = switch (envio?.estado) {
+      null || EstadoEnvio.cotizado when sale != null && sale.isAfter(ahora) => (
+          Symbols.schedule,
+          'El rider sale a buscarlo a las ${Formato.hora(sale)}',
+          MyColors.surfaceContainerLow,
+          MyColors.onSurface,
+        ),
+      // Sin hora estimada (un pedido de antes de 0084) se busca al tocar Listo.
+      null || EstadoEnvio.cotizado when sale == null => (
+          Symbols.schedule,
+          'Salimos a buscar rider cuando lo marques listo',
+          MyColors.surfaceContainerLow,
+          MyColors.onSurface,
+        ),
+      EstadoEnvio.asignado => (Symbols.sports_motorsports, '$nombre va a tu local', MyColors.primaryFixed, MyColors.onPrimaryFixed),
+      EstadoEnvio.enLocal => (
+          Symbols.storefront,
+          '$nombre ya está en tu local esperando',
+          MyColors.successContainer,
+          MyColors.onSuccessContainer,
+        ),
+      _ => buscando,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: MySpacing.sm, vertical: 10),
+      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(MyRadius.lg)),
+      child: Row(
+        children: [
+          Icon(icono, size: 22, color: tinta),
+          const SizedBox(width: MySpacing.xs),
+          Expanded(child: Text(texto, style: MyType.bodySm.copyWith(color: tinta))),
         ],
       ),
     );
@@ -224,10 +389,9 @@ class AvisoVencimiento extends StatelessWidget {
 }
 
 class _Nota extends StatelessWidget {
-  const _Nota({required this.texto, this.lineas});
+  const _Nota({required this.texto});
 
   final String texto;
-  final int? lineas;
 
   @override
   Widget build(BuildContext context) {
@@ -237,12 +401,7 @@ class _Nota extends StatelessWidget {
         color: MyColors.secondaryContainer,
         borderRadius: BorderRadius.circular(MyRadius.md),
       ),
-      child: Text(
-        'Nota: $texto',
-        style: MyType.bodySm,
-        maxLines: lineas,
-        overflow: lineas == null ? null : TextOverflow.ellipsis,
-      ),
+      child: Text('Nota: $texto', style: MyType.bodySm),
     );
   }
 }
@@ -302,15 +461,16 @@ class AccionesPedido extends ConsumerWidget {
             ),
           ],
         ),
-      EstadoPedido.aceptado => MyBotonAccion(
-          label: 'Empezar a preparar',
-          icon: Symbols.skillet,
-          onPressed: () => _hacer(context, () => repo.avanzar(p.id, EstadoPedido.enPreparacion)),
-        ),
-      EstadoPedido.enPreparacion => MyBotonAccion(
-          label: 'Listo: llamar rider',
-          icon: Symbols.sports_motorsports,
-          onPressed: () => _hacer(context, () => repo.avanzar(p.id, EstadoPedido.listo)),
+      // Un solo paso en la cocina desde 0084: aceptar ya lo pone a preparar.
+      EstadoPedido.aceptado || EstadoPedido.enPreparacion => MyBotonAccion(
+          label: 'Listo',
+          icon: Symbols.check,
+          onPressed: () => _hacer(context, () async {
+            // Uno aceptado con la base vieja quedó en `aceptado`, y de ahí a
+            // listo no se puede saltar.
+            if (p.estado == EstadoPedido.aceptado) await repo.avanzar(p.id, EstadoPedido.enPreparacion);
+            await repo.avanzar(p.id, EstadoPedido.listo);
+          }),
         ),
       EstadoPedido.listo || EstadoPedido.enCamino when p.envioId != null => MyBotonAccion(
           label: p.estado == EstadoPedido.listo ? 'Ver el rider' : 'Seguir el envío',
@@ -327,7 +487,7 @@ class AccionesPedido extends ConsumerWidget {
 /// paso siguiente.
 ///
 /// Se dibuja con el pedido en vivo: si lo acepta desde acá, la hoja pasa a
-/// "Aceptado" y muestra "Empezar a preparar" sin cerrarse.
+/// "En preparación" y muestra "Listo" sin cerrarse.
 class DetallePedido extends ConsumerWidget {
   const DetallePedido({super.key, required this.inicial});
 

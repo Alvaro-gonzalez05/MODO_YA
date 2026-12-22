@@ -364,6 +364,7 @@ class Pedido {
     this.pagadoEn,
     this.aceptadoEn,
     this.listoEn,
+    this.listoEstimadoEn,
     this.entregadoEn,
     this.canceladoEn,
     this.items = const [],
@@ -373,6 +374,10 @@ class Pedido {
   /// ese tiempo la base lo rechaza sola, con devolución y penalidad (0076:
   /// `vencer_pedidos_sin_aceptar`). Si cambia allá, cambia acá.
   static const minutosParaResponder = 15;
+
+  /// Cuántos minutos antes de [listoEstimadoEn] la base sale a buscar rider
+  /// (0084: `salir_a_buscar_rider_a_tiempo`). Si cambia allá, cambia acá.
+  static const minutosAntesDeBuscarRider = 10;
 
   final String id;
   final String codigo;
@@ -421,6 +426,10 @@ class Pedido {
   /// trabó un pedido cuando un cliente pregunta.
   final DateTime? aceptadoEn;
   final DateTime? listoEn;
+
+  /// A qué hora la cocina calcula tenerlo listo: aceptado más la demora que
+  /// el local cargó (0084). Unos minutos antes la base sale a buscar rider.
+  final DateTime? listoEstimadoEn;
   final DateTime? entregadoEn;
   final DateTime? canceladoEn;
   final List<PedidoItem> items;
@@ -473,6 +482,7 @@ class Pedido {
         pagadoEn: Fila.fechaOpcional(f, 'pagado_en'),
         aceptadoEn: Fila.fechaOpcional(f, 'aceptado_en'),
         listoEn: Fila.fechaOpcional(f, 'listo_en'),
+        listoEstimadoEn: Fila.fechaOpcional(f, 'listo_estimado_en'),
         entregadoEn: Fila.fechaOpcional(f, 'entregado_en'),
         canceladoEn: Fila.fechaOpcional(f, 'cancelado_en'),
         items: items,
@@ -503,6 +513,7 @@ class Pedido {
         pagadoEn: pagadoEn,
         aceptadoEn: aceptadoEn,
         listoEn: listoEn,
+        listoEstimadoEn: listoEstimadoEn,
         entregadoEn: entregadoEn,
         canceladoEn: canceladoEn,
         items: nuevos,
