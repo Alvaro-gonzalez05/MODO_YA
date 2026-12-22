@@ -9,19 +9,35 @@ import 'controls.dart';
 import 'responsive.dart';
 
 /// Pone la cabecera amarilla del login en todas las `MyPagina` que tenga
-/// debajo, solo en el celular.
+/// debajo.
 ///
-/// Va una sola vez en el contenedor de la sección (hoy, el del cliente) en vez
-/// de ser un parámetro de cada pantalla: así ninguna queda despareja, y el
-/// local, la administración y el rider siguen con la suya.
+/// Va una sola vez en el contenedor de la sección (el del cliente y el del
+/// local) en vez de ser un parámetro de cada pantalla: así ninguna queda
+/// despareja, y la administración y el rider siguen con la suya.
 class MyConCabeceraAmarilla extends InheritedWidget {
-  const MyConCabeceraAmarilla({super.key, required super.child});
+  const MyConCabeceraAmarilla({super.key, required super.child, this.enCompu = false, this.conRotulo = false});
 
-  static bool de(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<MyConCabeceraAmarilla>() != null && context.esMovil;
+  /// El cliente la usa solo en el celular. El local también en la compu: es
+  /// donde más trabaja.
+  final bool enCompu;
+
+  /// El rótulo chico arriba del título ("CATÁLOGO", la fecha), como en el
+  /// diseño del panel del local. El cliente no lo usa.
+  final bool conRotulo;
+
+  static MyConCabeceraAmarilla? _de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MyConCabeceraAmarilla>();
+
+  static bool de(BuildContext context) {
+    final w = _de(context);
+    return w != null && (w.enCompu || context.esMovil);
+  }
+
+  static bool conRotuloEn(BuildContext context) => _de(context)?.conRotulo ?? false;
 
   @override
-  bool updateShouldNotify(MyConCabeceraAmarilla oldWidget) => false;
+  bool updateShouldNotify(MyConCabeceraAmarilla oldWidget) =>
+      oldWidget.enCompu != enCompu || oldWidget.conRotulo != conRotulo;
 }
 
 /// Pantalla con la cabecera amarilla y el contenido en un panel que sube con
@@ -47,6 +63,13 @@ class MyPantallaAmarilla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
+    final borde = context.esMovil ? MySpacing.screenEdge : MySpacing.xxl;
+    // La cabecera y el panel con el mismo ancho: en una compu grande el título
+    // quedaba contra el borde y el contenido centrado.
+    Widget medido(Widget hijo) => Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: anchoMaximo), child: hijo),
+        );
 
     Widget lista = CustomScrollView(
       controller: controller,
@@ -61,12 +84,12 @@ class MyPantallaAmarilla extends StatelessWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    MySpacing.screenEdge,
-                    arriba + MySpacing.md,
-                    MySpacing.screenEdge,
-                    MySpacing.lg,
+                    borde,
+                    arriba + (context.esMovil ? MySpacing.md : MySpacing.xl),
+                    borde,
+                    context.esMovil ? MySpacing.lg : MySpacing.xxl,
                   ),
-                  child: cabecera,
+                  child: medido(cabecera),
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -78,18 +101,12 @@ class MyPantallaAmarilla extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      MySpacing.screenEdge,
+                      borde,
                       MySpacing.lg,
-                      MySpacing.screenEdge,
-                      conDock ? MySpacing.dockClearance + MySpacing.md : MySpacing.xl,
+                      borde,
+                      conDock && context.esMovil ? MySpacing.dockClearance + MySpacing.md : MySpacing.xxl,
                     ),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: anchoMaximo),
-                        child: MyApareceEn(child: child),
-                      ),
-                    ),
+                    child: medido(MyApareceEn(child: child)),
                   ),
                 ),
               ],
@@ -152,11 +169,14 @@ class MyPantallaAmarilla extends StatelessWidget {
 
 /// Flecha, título y bajada, en negro sobre el amarillo.
 class MyTituloAmarillo extends StatelessWidget {
-  const MyTituloAmarillo({super.key, required this.titulo, this.bajada, this.volver});
+  const MyTituloAmarillo({super.key, required this.titulo, this.bajada, this.volver, this.rotulo});
 
   final String titulo;
   final String? bajada;
   final VoidCallback? volver;
+
+  /// Rótulo chico en mayúsculas arriba del título.
+  final String? rotulo;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +196,14 @@ class MyTituloAmarillo extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (rotulo != null && rotulo!.isNotEmpty)
+                Text(
+                  rotulo!.toUpperCase(),
+                  style: MyType.labelSm.copyWith(
+                    color: MyColors.onPrimary.withValues(alpha: 0.8),
+                    letterSpacing: 0.6,
+                  ),
+                ),
               Text(
                 titulo,
                 style: MyType.headlineLg.copyWith(color: MyColors.onPrimary),

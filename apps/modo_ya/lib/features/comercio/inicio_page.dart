@@ -78,9 +78,9 @@ class InicioComercioPage extends ConsumerWidget {
         ref.invalidate(comercioActualProvider);
         ref.invalidate(pedidosDelComercioProvider);
       },
+      // Abrir el local es lo primero que se toca: va en la cabecera.
+      enCabecera: estado,
       children: [
-        estado,
-        const SizedBox(height: MySpacing.lg),
         listas,
         const SizedBox(height: MySpacing.xl),
         cadeteria,
@@ -243,8 +243,10 @@ class _EstadoLocal extends ConsumerWidget {
     // no existe.
     final sinHorarios = ref.watch(horariosProvider(comercio.id)).value?.isEmpty ?? false;
     if (!comercio.abierto && sinHorarios) {
+      // Oscura y no amarilla: va sobre la cabecera amarilla y tiene que resaltar.
+      const tinta = Colors.white;
       return MyCard(
-        color: MyColors.primaryFixed,
+        color: const Color(0xFF141416),
         shadows: const [],
         padding: const EdgeInsets.all(MySpacing.md),
         child: Column(
@@ -252,20 +254,17 @@ class _EstadoLocal extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Symbols.schedule, color: MyColors.onPrimaryFixed),
+                const Icon(Symbols.schedule, color: tinta),
                 const SizedBox(width: MySpacing.xs),
                 Expanded(
-                  child: Text(
-                    'Cargá tus horarios para poder abrir',
-                    style: MyType.labelLg.copyWith(color: MyColors.onPrimaryFixed),
-                  ),
+                  child: Text('Cargá tus horarios para poder abrir', style: MyType.headlineSm.copyWith(color: tinta)),
                 ),
               ],
             ),
             const SizedBox(height: MySpacing.xxs),
             Text(
               'Sin horarios los clientes te ven cerrado y no te pueden pedir.',
-              style: MyType.bodySm.copyWith(color: MyColors.onPrimaryFixedVariant),
+              style: MyType.bodySm.copyWith(color: const Color(0xFFCFCBBD)),
             ),
             const SizedBox(height: MySpacing.sm),
             MyBoton(
@@ -278,7 +277,8 @@ class _EstadoLocal extends ConsumerWidget {
       );
     }
     return MyCard(
-      padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+      shadows: const [],
+      padding: const EdgeInsets.all(MySpacing.md),
       child: Row(
         children: [
           Container(
@@ -296,7 +296,7 @@ class _EstadoLocal extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(comercio.abierto ? 'Abierto' : 'Cerrado', style: MyType.labelLg),
+                Text(comercio.abierto ? 'Abierto' : 'Cerrado', style: MyType.headlineSm),
                 Text(
                   comercio.abierto
                       ? 'Recibís pedidos. Se cierra solo cuando termina tu horario'

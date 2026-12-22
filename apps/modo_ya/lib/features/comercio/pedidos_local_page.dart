@@ -172,6 +172,14 @@ class _Fila extends StatelessWidget {
     final quien = '${p.codigo} · ${p.clienteNombre ?? 'Cliente'}';
     final conRider = p.estado.enLaCalle && rider != null ? '$label · $rider' : label;
     final productos = [for (final i in p.items) '${i.cantidad}× ${i.nombreProducto}'].join(' · ');
+    // El color dice el estado de un vistazo: rojo lo que espera respuesta,
+    // amarillo lo que está en marcha, verde lo entregado.
+    final (fondoIcono, tintaIcono) = switch (tono) {
+      MyBadgeTone.danger => (MyColors.errorContainer, MyColors.onErrorContainer),
+      MyBadgeTone.ember || MyBadgeTone.info => (MyColors.primaryFixed, MyColors.onPrimaryFixed),
+      MyBadgeTone.success => (MyColors.successContainer, MyColors.onSuccessContainer),
+      _ => (MyColors.surfaceContainerHigh, MyColors.secondary),
+    };
     final pastilla = Align(
       alignment: Alignment.centerLeft,
       child: FittedBox(fit: BoxFit.scaleDown, child: MyBadge(conRider, tone: tono, icon: icono)),
@@ -186,8 +194,8 @@ class _Fila extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: MyColors.surfaceContainerHigh, shape: BoxShape.circle),
-              child: Icon(icono, size: 20, color: MyColors.onSurface),
+              decoration: BoxDecoration(color: fondoIcono, borderRadius: BorderRadius.circular(MyRadius.md)),
+              child: Icon(icono, size: 20, color: tintaIcono),
             ),
             const SizedBox(width: MySpacing.sm),
             if (tabla) ...[

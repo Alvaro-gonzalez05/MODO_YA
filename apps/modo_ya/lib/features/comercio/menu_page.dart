@@ -414,10 +414,10 @@ class _FotoOAgregarState extends ConsumerState<_FotoOAgregar> {
       width: widget.ancho,
       height: widget.alto,
       child: Material(
-        color: MyColors.primaryFixed,
+        color: MyColors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(widget.radio),
-          side: BorderSide(color: MyColors.primary, width: 1.5),
+          side: BorderSide(color: MyColors.outlineVariant, width: 2),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -428,12 +428,12 @@ class _FotoOAgregarState extends ConsumerState<_FotoOAgregar> {
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Symbols.add_a_photo, size: chico ? 22 : 28, color: MyColors.onPrimaryFixed),
+                      Icon(Symbols.add_a_photo, size: chico ? 22 : 28, color: MyColors.secondary),
                       const SizedBox(height: 2),
                       Text(
                         chico ? 'Agregá\nfoto' : 'Agregá foto',
                         textAlign: TextAlign.center,
-                        style: (chico ? MyType.labelSm : MyType.labelLg).copyWith(color: MyColors.onPrimaryFixed, height: 1.1),
+                        style: (chico ? MyType.labelSm : MyType.labelLg).copyWith(color: MyColors.secondary, height: 1.1),
                       ),
                     ],
                   ),

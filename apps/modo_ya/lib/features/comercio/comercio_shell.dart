@@ -96,7 +96,13 @@ class ComercioShell extends ConsumerWidget {
       version: versionVisible,
       mostrarDock: enRaiz,
       accionBarra: const MiCampanita(),
-      body: AbrirLocalAlEntrar(child: navigationShell),
+      // La cabecera amarilla del cliente, también en la compu: es el diseño del
+      // panel del local que eligió Carolina.
+      body: MyConCabeceraAmarilla(
+        enCompu: true,
+        conRotulo: true,
+        child: AbrirLocalAlEntrar(child: navigationShell),
+      ),
       ),
     );
   }

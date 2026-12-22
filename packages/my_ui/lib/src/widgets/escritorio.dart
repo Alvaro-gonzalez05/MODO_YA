@@ -26,6 +26,7 @@ class MyPagina extends StatelessWidget {
     this.volver,
     this.conDock = true,
     this.cabecera,
+    this.enCabecera,
   });
 
   final String titulo;
@@ -47,11 +48,40 @@ class MyPagina extends StatelessWidget {
   /// lateral y superior.
   final Widget? cabecera;
 
+  /// Lo más tocado de la pantalla, que con la cabecera amarilla va dentro de
+  /// ella: debajo del título en el celular y a su derecha en la compu (el
+  /// interruptor de abrir del local). Sin cabecera amarilla, va primero en
+  /// el contenido.
+  final Widget? enCabecera;
+
   @override
   Widget build(BuildContext context) {
     if (MyConCabeceraAmarilla.de(context)) {
+      final conRotulo = MyConCabeceraAmarilla.conRotuloEn(context);
+      final tituloAmarillo = MyTituloAmarillo(
+        titulo: titulo,
+        rotulo: conRotulo ? rotulo : null,
+        bajada: conRotulo ? bajada : bajada ?? rotulo,
+        volver: volver,
+      );
+      final extra = enCabecera;
       return MyPantallaAmarilla(
-        cabecera: cabecera ?? MyTituloAmarillo(titulo: titulo, bajada: bajada ?? rotulo, volver: volver),
+        cabecera: cabecera ??
+            (extra == null
+                ? tituloAmarillo
+                : context.esMovil
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [tituloAmarillo, const SizedBox(height: MySpacing.md), extra],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(child: tituloAmarillo),
+                          const SizedBox(width: MySpacing.xl),
+                          SizedBox(width: 360, child: extra),
+                        ],
+                      )),
         anchoMaximo: anchoMaximo,
         conDock: conDock,
         onRefresh: onRefresh,
@@ -104,6 +134,7 @@ class MyPagina extends StatelessWidget {
                     volver: volver,
                   ),
                   SizedBox(height: movil ? MySpacing.lg : MySpacing.xl),
+                  if (enCabecera != null) ...[enCabecera!, const SizedBox(height: MySpacing.lg)],
                   ...children,
                 ],
               ),
