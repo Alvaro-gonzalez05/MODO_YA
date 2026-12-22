@@ -90,8 +90,32 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(SegmentedButton<QuienPaga>), findsOneWidget);
-    // Sin destino marcado el botón está y dice qué falta.
-    expect(tester.getRect(find.text('Marcá el destino para cotizar')).bottom, greaterThan(900));
+    // Sin destino elegido el botón está, fijo abajo, y dice qué falta.
+    expect(tester.getRect(find.widgetWithText(MyBotonAccion, 'Elegí el destino')).bottom, greaterThan(900));
+    expect(find.text('¿A dónde va? Calle y número'), findsOneWidget);
+  });
+
+  testWidgets('pedir un rider en la compu: el mapa grande al costado y el botón en la columna', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sesionProvider.overrideWithValue(sesion),
+        comercioActualProvider.overrideWith((ref) => Stream.value(null)),
+      ],
+      child: MaterialApp(theme: MyTheme.claro, home: const Scaffold(body: CrearEnvioPage())),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // Sin la ubicación del local no hay de dónde medir: se avisa en el lugar del mapa.
+    expect(find.textContaining('Primero marcá la ubicación de tu local'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.textContaining('Primero marcá la ubicación')).dx,
+      greaterThan(tester.getTopRight(find.text('¿A dónde va? Calle y número')).dx),
+    );
+    expect(find.widgetWithText(MyBotonAccion, 'Elegí el destino'), findsOneWidget);
   });
 
   testWidgets('promoción: el porcentaje va con menos y más, y editar no la reactiva', (tester) async {

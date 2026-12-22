@@ -3,12 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import 'widgets/formulario.dart';
+import 'widgets/foto_producto.dart';
 
 /// Alta y edición de un producto, con foto y opciones para elegir.
 ///
@@ -52,27 +52,12 @@ class _ProductoFormPageState extends ConsumerState<ProductoFormPage> {
   }
 
   Future<void> _elegirFoto() async {
-    try {
-      final archivo = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1200,
-        maxHeight: 1200,
-        imageQuality: 82,
-      );
-      if (archivo == null) return;
-      final bytes = await archivo.readAsBytes();
-      if (bytes.lengthInBytes > 5 * 1024 * 1024) {
-        if (mounted) mostrarError(context, 'La foto pesa más de 5 MB. Elegí una más liviana.');
-        return;
-      }
-      final ext = archivo.name.split('.').last.toLowerCase();
-      setState(() {
-        _foto = bytes;
-        _fotoExt = ext == 'png' ? 'png' : 'jpg';
-      });
-    } catch (e) {
-      if (mounted) mostrarError(context, 'No se pudo abrir la foto: $e');
-    }
+    final foto = await elegirFotoDeProducto(context);
+    if (foto == null || !mounted) return;
+    setState(() {
+      _foto = foto.bytes;
+      _fotoExt = foto.extension;
+    });
   }
 
   Future<void> _guardar() async {

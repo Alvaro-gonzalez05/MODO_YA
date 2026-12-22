@@ -132,20 +132,7 @@ class CatalogoRepository {
           productoId = id;
         }
 
-        if (foto != null) {
-          final ruta = '$comercioId/productos/$productoId.$fotoExtension';
-          await _db.storage.from('catalogo').uploadBinary(
-                ruta,
-                foto,
-                fileOptions: FileOptions(
-                  upsert: true,
-                  contentType: fotoExtension == 'png' ? 'image/png' : 'image/jpeg',
-                ),
-              );
-          final url = '${_db.storage.from('catalogo').getPublicUrl(ruta)}'
-              '?v=${DateTime.now().millisecondsSinceEpoch}';
-          await _db.from('productos').update({'foto_url': url}).eq('id', productoId);
-        }
+        if (foto != null) await _subirFoto(comercioId, productoId, foto, fotoExtension);
 
         await _db.from('opciones_producto').delete().eq('producto_id', productoId);
         for (var i = 0; i < opciones.length; i++) {
@@ -178,6 +165,33 @@ class CatalogoRepository {
 
         return productoId;
       });
+
+  /// Solo la foto, sin tocar el resto del producto: el botón "Agregá foto"
+  /// del menú no pasa por el formulario.
+  Future<void> subirFoto({
+    required String comercioId,
+    required String productoId,
+    required Uint8List foto,
+    String extension = 'jpg',
+  }) =>
+      intentar(() => _subirFoto(comercioId, productoId, foto, extension));
+
+  Future<void> _subirFoto(String comercioId, String productoId, Uint8List foto, String extension) async {
+    final ruta = '$comercioId/productos/$productoId.$extension';
+    await _db.storage.from('catalogo').uploadBinary(
+          ruta,
+          foto,
+          fileOptions: FileOptions(
+            upsert: true,
+            contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
+          ),
+        );
+    // El `?v=` cambia con cada foto: con la misma URL el navegador mostraba la
+    // vieja de la caché.
+    final url = '${_db.storage.from('catalogo').getPublicUrl(ruta)}'
+        '?v=${DateTime.now().millisecondsSinceEpoch}';
+    await _db.from('productos').update({'foto_url': url}).eq('id', productoId);
+  }
 
   Future<void> setDisponible(String productoId, bool disponible) =>
       intentar(() => _db.from('productos').update({'disponible': disponible}).eq('id', productoId));

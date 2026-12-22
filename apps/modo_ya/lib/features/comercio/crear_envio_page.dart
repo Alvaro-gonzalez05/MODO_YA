@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,10 +9,15 @@ import 'package:my_ui/my_ui.dart';
 
 import 'widgets/formulario.dart';
 
-/// Crear envío (A5) y cotización (A6).
+/// Pedir un rider para un pedido que entró por teléfono o WhatsApp.
+///
+/// Un solo buscador: se escribe la calle, se elige de las sugerencias de
+/// Malargüe, el mapa va hasta ahí y el precio aparece solo. Antes había que
+/// escribir la dirección y además marcarla en un mapa aparte; ahora el mapa a
+/// pantalla completa queda para cuando el buscador no la encuentra.
 ///
 /// El precio lo calcula el servidor con la distancia real entre el local y el
-/// punto marcado; la app nunca manda importes.
+/// punto elegido; la app nunca manda importes.
 class CrearEnvioPage extends ConsumerStatefulWidget {
   const CrearEnvioPage({super.key});
 
@@ -21,7 +28,7 @@ class CrearEnvioPage extends ConsumerStatefulWidget {
 class _CrearEnvioPageState extends ConsumerState<CrearEnvioPage> {
   final _form = GlobalKey<FormState>();
   final _calle = TextEditingController();
-  final _referencia = TextEditingController();
+  final _foco = FocusNode();
   final _nombre = TextEditingController();
   final _telefono = TextEditingController();
   final _indicaciones = TextEditingController();
@@ -31,32 +38,69 @@ class _CrearEnvioPageState extends ConsumerState<CrearEnvioPage> {
   Cotizacion? _cotizacion;
   var _cotizando = false;
 
+  var _sugerencias = const <MyLugar>[];
+  var _buscando = false;
+  Timer? _espera;
+
+  /// Cada consulta lleva su número: una respuesta vieja que llega tarde no pisa
+  /// a la última.
+  var _vuelta = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // El borde del buscador se marca mientras se escribe.
+    _foco.addListener(() => setState(() {}));
+  }
+
   @override
   void dispose() {
-    for (final c in [_calle, _referencia, _nombre, _telefono, _indicaciones]) {
+    _espera?.cancel();
+    _foco.dispose();
+    for (final c in [_calle, _nombre, _telefono, _indicaciones]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _marcarDestino() async {
-    final comercio = ref.read(comercioActualProvider).value;
-    final origen = comercio?.direccion;
-    final p = await MyMapa.elegirPunto(
-      context,
-      inicial: _destino ?? (origen != null && origen.tieneCoordenadas ? LatLng(origen.lat!, origen.lng!) : null),
-      titulo: 'Dónde se entrega',
-      ayuda: 'Mové el mapa hasta que el pin quede sobre la casa del cliente.',
-    );
-    if (p == null) return;
+  void _alEscribir(String t) {
+    // Cambiar la dirección invalida el precio: era de otro lugar.
+    if (_destino != null) {
+      setState(() {
+        _destino = null;
+        _cotizacion = null;
+      });
+    }
+    _espera?.cancel();
+    // Una consulta por pausa y no por letra: el plan gratis tiene un tope
+    // diario y nadie lee sugerencias a mitad de palabra.
+    _espera = Timer(const Duration(milliseconds: 350), () async {
+      final vuelta = ++_vuelta;
+      setState(() => _buscando = true);
+      final lugares = await MyBuscadorDeDirecciones.buscar(t);
+      if (!mounted || vuelta != _vuelta) return;
+      setState(() {
+        _buscando = false;
+        _sugerencias = lugares;
+      });
+    });
+  }
+
+  Future<void> _elegir(MyLugar l) async {
+    _vuelta++;
+    _espera?.cancel();
+    _foco.unfocus();
     setState(() {
-      _destino = p;
+      if (l.calle.isNotEmpty) _calle.text = l.calle;
+      _sugerencias = const [];
+      _buscando = false;
+      _destino = l.punto;
       _cotizacion = null;
       _cotizando = true;
     });
     try {
-      final c = await ref.read(enviosRepositoryProvider).cotizar(lat: p.latitude, lng: p.longitude);
-      if (mounted) setState(() => _cotizacion = c);
+      final c = await ref.read(enviosRepositoryProvider).cotizar(lat: l.punto.latitude, lng: l.punto.longitude);
+      if (mounted && _destino == l.punto) setState(() => _cotizacion = c);
     } catch (e) {
       if (mounted) mostrarError(context, e);
     } finally {
@@ -64,16 +108,29 @@ class _CrearEnvioPageState extends ConsumerState<CrearEnvioPage> {
     }
   }
 
+  /// Para cuando el buscador no la encuentra, o para acomodar el pin en la
+  /// puerta justa.
+  Future<void> _enElMapa() async {
+    final origen = ref.read(comercioActualProvider).value?.direccion;
+    final l = await MyMapa.elegirLugar(
+      context,
+      inicial: _destino ?? (origen != null && origen.tieneCoordenadas ? LatLng(origen.lat!, origen.lng!) : null),
+      calle: _calle.text.trim(),
+      titulo: 'Dónde se entrega',
+      ayuda: 'Mové el mapa hasta que el pin quede sobre la casa del cliente.',
+    );
+    if (l != null) await _elegir(l);
+  }
+
   Future<void> _confirmar() async {
     if (!_form.currentState!.validate()) return;
     if (_destino == null || _cotizacion == null) {
-      mostrarError(context, 'Marcá en el mapa dónde se entrega.');
+      mostrarError(context, 'Elegí a dónde va.');
       return;
     }
     try {
       final id = await ref.read(enviosRepositoryProvider).crearYBuscar(
             calle: _calle.text,
-            referencia: _referencia.text,
             lat: _destino!.latitude,
             lng: _destino!.longitude,
             clienteNombre: _nombre.text,
@@ -84,8 +141,8 @@ class _CrearEnvioPageState extends ConsumerState<CrearEnvioPage> {
       if (!mounted) return;
       await mostrarExito(
         context,
-        titulo: '¡Envío creado!',
-        mensaje: 'Ya estamos buscando un rider.',
+        titulo: '¡Rider pedido!',
+        mensaje: 'Ya estamos buscando uno. Te avisamos cuando lo tome.',
         icono: Symbols.sports_motorsports,
       );
       if (mounted) context.go('/local/envios/$id');
@@ -98,237 +155,209 @@ class _CrearEnvioPageState extends ConsumerState<CrearEnvioPage> {
   Widget build(BuildContext context) {
     final comercio = ref.watch(comercioActualProvider).value;
     final origen = comercio?.direccion;
+    final local = origen != null && origen.tieneCoordenadas ? LatLng(origen.lat!, origen.lng!) : null;
     final c = _cotizacion;
+    final movil = context.esMovil;
 
-    final recorrido = MyRouteTimeline(
-      background: MyColors.surfaceContainerLowest,
-      stops: [
-        MyRouteStop(
-          overline: 'Retiro',
-          title: comercio?.nombre ?? 'Tu local',
-          subtitle: origen?.calle,
-          icon: Symbols.storefront,
-        ),
-        MyRouteStop(
-          overline: 'Entrega',
-          title: _calle.text.trim().isEmpty ? 'A completar' : _calle.text.trim(),
-          subtitle: _destino == null ? 'Falta marcar en el mapa' : null,
-          icon: Symbols.home,
-          iconBackground: MyColors.dock,
-        ),
-      ],
-    );
-
-    final destino = MyCard(
+    final buscador = Material(
+      color: MyColors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyRadius.lg),
+        side: BorderSide(color: _foco.hasFocus ? MyColors.onSurface : MyColors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Destino', style: MyType.headlineSm),
-          const SizedBox(height: MySpacing.md),
-          MyCampo(
+          TextFormField(
             controller: _calle,
-            label: 'Dirección',
-            hint: 'Av. San Martín 450',
-            icon: Symbols.location_on,
-            onChanged: (_) => setState(() {}),
+            focusNode: _foco,
+            onChanged: _alEscribir,
+            textInputAction: TextInputAction.search,
+            textCapitalization: TextCapitalization.words,
+            style: MyType.bodyLg,
+            validator: (t) => (t ?? '').trim().isEmpty ? 'Escribí a dónde va' : null,
+            decoration: InputDecoration(
+              hintText: '¿A dónde va? Calle y número',
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: MySpacing.md),
+              prefixIcon: Icon(Symbols.search, color: MyColors.secondary),
+              suffixIcon: _buscando
+                  ? const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : null,
+            ),
           ),
-          MyCampo(
-            controller: _referencia,
-            label: 'Referencia (opcional)',
-            hint: 'Portón verde, al lado del kiosco',
-            icon: Symbols.pin_drop,
-            obligatorio: false,
-          ),
-          if (_destino != null && origen != null && origen.tieneCoordenadas) ...[
-            MyMapaVista(
-              alto: context.esMovil ? 170 : 220,
-              marcadores: [
-                MyMarcador(punto: LatLng(origen.lat!, origen.lng!), icono: Symbols.storefront),
-                MyMarcador(punto: _destino!, icono: Symbols.home, color: MyColors.dock),
+          for (final l in _sugerencias) ...[
+            Divider(height: 1, color: MyColors.outlineVariant),
+            InkWell(
+              onTap: () => _elegir(l),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+                child: Row(
+                  children: [
+                    Icon(Symbols.location_on, size: 20, color: MyColors.secondary),
+                    const SizedBox(width: MySpacing.sm),
+                    Expanded(child: Text(l.calle, style: MyType.labelLg)),
+                    Text('Malargüe', style: MyType.bodySm.copyWith(color: MyColors.secondary)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    final enElMapa = Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: _enElMapa,
+        icon: Icon(_destino == null ? Symbols.add_location : Symbols.edit_location, size: 20),
+        label: Text(_destino == null ? '¿No aparece? Marcalo en el mapa' : 'Acomodar el punto en el mapa'),
+      ),
+    );
+
+    final mapa = local == null
+        ? MyCard(
+            color: MyColors.surfaceContainerLow,
+            shadows: const [],
+            child: Text(
+              'Primero marcá la ubicación de tu local en "Mi local": el precio sale de la distancia desde ahí.',
+              style: MyType.bodyMd.copyWith(color: MyColors.secondary),
+            ),
+          )
+        : MyMapaVista(
+            alto: movil ? 220 : 440,
+            radio: MyRadius.card,
+            marcadores: [
+              MyMarcador(punto: local, icono: Symbols.storefront),
+              if (_destino != null) MyMarcador(punto: _destino!, icono: Symbols.home, color: MyColors.dock),
+            ],
+          );
+
+    final precio = MyCard(
+      padding: const EdgeInsets.symmetric(horizontal: MySpacing.md, vertical: MySpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Te cuesta', style: MyType.bodySm.copyWith(color: MyColors.secondary)),
+                _cotizando
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                      )
+                    : Text(c == null ? '—' : Formato.pesos(c.total), style: MyType.priceHero),
               ],
             ),
-            const SizedBox(height: MySpacing.sm),
-          ],
-          Align(
-            alignment: Alignment.centerLeft,
-            child: MyBoton(
-              onPressed: _marcarDestino,
-              icon: _destino == null ? Symbols.add_location : Symbols.edit_location,
-              label: _destino == null ? 'Marcar en el mapa' : 'Cambiar punto',
-              tipo: _destino == null ? MyBotonTipo.oscuro : MyBotonTipo.secundario,
-            ),
+          ),
+          MyBadge(
+            c == null ? 'Elegí el destino' : '${Formato.km(c.distanciaKm)} · ${c.minutosEstimados} min',
+            tone: c == null ? MyBadgeTone.neutral : MyBadgeTone.dark,
+            icon: c == null ? null : Symbols.route,
           ),
         ],
       ),
     );
 
-    final recibe = MyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Quién recibe', style: MyType.headlineSm),
-          const SizedBox(height: MySpacing.md),
-          MyCampo(controller: _nombre, label: 'Nombre', hint: 'Ej: Laura Gómez', icon: Symbols.person),
-          MyCampo(
+    final recibe = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: MyCampo(controller: _nombre, label: 'Quién recibe', hint: 'Laura Gómez', icon: Symbols.person)),
+        const SizedBox(width: MySpacing.sm),
+        Expanded(
+          child: MyCampo(
             controller: _telefono,
             label: 'Teléfono',
-            hint: 'Ej: 260 4555-1290',
+            hint: '260 4555-1290',
             icon: Symbols.call,
             keyboard: TextInputType.phone,
             // El rider lo llama si no encuentra la casa: un número cortado no
             // sirve de nada.
             validar: (t) => t.replaceAll(RegExp(r'\D'), '').length < 6 ? 'Revisá el número' : null,
           ),
-          MyCampo(
-            controller: _indicaciones,
-            label: 'Indicaciones (opcional)',
-            hint: 'Ej: Tocar timbre, no golpear',
-            icon: Symbols.sticky_note_2,
-            obligatorio: false,
-            lineas: 2,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
 
-    final pago = MyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Quién paga el envío', style: MyType.headlineSm),
-          const SizedBox(height: MySpacing.md),
-          SegmentedButton<QuienPaga>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: QuienPaga.cliente, label: Text('El cliente')),
-              ButtonSegment(value: QuienPaga.comercio, label: Text('Lo pago yo')),
-            ],
-            selected: {_paga},
-            onSelectionChanged: (s) => setState(() => _paga = s.first),
-          ),
-        ],
-      ),
+    final indicaciones = MyCampo(
+      controller: _indicaciones,
+      label: 'Indicaciones (opcional)',
+      hint: 'Portón verde, tocar timbre',
+      icon: Symbols.sticky_note_2,
+      obligatorio: false,
     );
 
-    final Widget cotizacion;
-    if (_cotizando) {
-      cotizacion = const MyCard(
-        child: Padding(padding: EdgeInsets.all(MySpacing.lg), child: MyCargando()),
-      );
-    } else if (c == null) {
-      cotizacion = MyCard(
-        color: MyColors.surfaceContainerLow,
-        shadows: const [],
-        child: Row(
-          children: [
-            Icon(Symbols.info, color: MyColors.secondary),
-            const SizedBox(width: MySpacing.sm),
-            Expanded(
-              child: Text(
-                'Marcá el destino en el mapa y te mostramos el precio con la distancia real.',
-                style: MyType.bodyMd.copyWith(color: MyColors.secondary),
-              ),
-            ),
+    // El selector abajo del rótulo y a lo ancho: los segmentos miden lo que el
+    // más largo, y al lado del texto no entraban en 360 px.
+    final pago = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Quién paga el envío', style: MyType.labelLg),
+        const SizedBox(height: MySpacing.xs),
+        SegmentedButton<QuienPaga>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: QuienPaga.cliente, label: Text('El cliente')),
+            ButtonSegment(value: QuienPaga.comercio, label: Text('Lo pago yo')),
           ],
+          selected: {_paga},
+          onSelectionChanged: (s) => setState(() => _paga = s.first),
         ),
-      );
-    } else {
-      cotizacion = MyCard(
-        child: Column(
-          children: [
-            MyStatRow(tiles: [
-              MyStatTile(icon: Symbols.route, value: Formato.km(c.distanciaKm), label: 'Distancia'),
-              MyStatTile(icon: Symbols.schedule, value: '${c.minutosEstimados} min', label: 'Estimado'),
-            ]),
-            const SizedBox(height: MySpacing.md),
-            _Linea('Rider', Formato.pesos(c.gananciaRepartidor)),
-            _Linea('Comisión MODO YA', Formato.pesos(c.comision)),
-            const Divider(height: MySpacing.lg),
-            Row(
-              children: [
-                Text('Total', style: MyType.headlineSm),
-                const Spacer(),
-                Text(Formato.pesos(c.total), style: MyType.priceHero.copyWith(color: MyColors.tertiary)),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
+      ],
+    );
 
     final boton = MyBotonAccion(
-      label: c == null ? 'Marcá el destino para cotizar' : 'Confirmar y buscar rider',
+      label: c == null ? 'Elegí el destino' : 'Pedir rider · ${Formato.pesos(c.total)}',
       icon: Symbols.sports_motorsports,
       onPressed: c == null ? null : _confirmar,
     );
 
     const espacio = SizedBox(height: MySpacing.md);
+    final campos = [buscador, enElMapa, if (movil) ...[mapa, espacio], precio, espacio, recibe, indicaciones, pago];
+
     return Form(
       key: _form,
       child: ConBarraDeGuardado(
         boton: boton,
-        // En el celular la cotización queda arriba, lejos del botón: el total
-        // se repite al lado para confirmar sabiendo cuánto sale.
-        resumen: c == null
-            ? null
-            : Row(
-                children: [
-                  Expanded(child: Text('Total del envío', style: MyType.labelLg)),
-                  Text(Formato.pesos(c.total), style: MyType.headlineSm.copyWith(color: MyColors.tertiary)),
-                ],
-              ),
         pagina: MyPagina(
-        volver: () => context.canPop() ? context.pop() : context.go('/local/envios'),
-        rotulo: 'Cadetería',
-        titulo: 'Pedir un rider',
-        bajada: 'El precio sale de la distancia real entre tu local y el destino',
-        anchoMaximo: 1180,
-        conDock: false,
-        children: context.esMovil
-            ? [recorrido, espacio, destino, espacio, recibe, espacio, pago, espacio, cotizacion]
-            : [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [destino, espacio, recibe, espacio, pago],
+          volver: () => context.canPop() ? context.pop() : context.go('/local'),
+          rotulo: 'Cadetería',
+          titulo: 'Pedir un rider',
+          bajada: 'Para pedidos que te llegan por teléfono o WhatsApp',
+          anchoMaximo: 1180,
+          conDock: false,
+          children: movil
+              ? campos
+              : [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [...campos, const SizedBox(height: MySpacing.lg), boton],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: MySpacing.lg),
-                    Expanded(
-                      flex: 2,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [recorrido, espacio, cotizacion, const SizedBox(height: MySpacing.lg), boton],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: MySpacing.xl),
+                      Expanded(flex: 6, child: mapa),
+                    ],
+                  ),
+                ],
         ),
       ),
     );
   }
-}
-
-class _Linea extends StatelessWidget {
-  const _Linea(this.label, this.valor);
-
-  final String label;
-  final String valor;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: MySpacing.xxs),
-        child: Row(
-          children: [
-            Text(label, style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
-            const Spacer(),
-            Text(valor, style: MyType.labelLg),
-          ],
-        ),
-      );
 }
