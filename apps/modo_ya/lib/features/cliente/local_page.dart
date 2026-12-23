@@ -120,11 +120,10 @@ class _LocalPageState extends ConsumerState<LocalPage> {
           physics: NeverScrollableScrollPhysics(),
           child: Column(children: [MyHueso(alto: 214, radio: 0), _MenuCargando()]),
         ),
-        datos: (delLocal) {
-          if (delLocal == null) {
+        datos: (comercio) {
+          if (comercio == null) {
             return const MyEmptyState(title: 'Local no disponible', message: 'Puede que ya no esté en MODO YA.');
           }
-          final comercio = paraProbar(delLocal);
           final cot = direccion == null
               ? null
               : ref.watch(cotizacionEnvioProvider((comercioId: comercio.id, direccionId: direccion.id))).value;
@@ -628,10 +627,6 @@ class _FichaDelLocal extends StatelessWidget {
             ),
           ],
         ),
-        if (modoPrueba) ...[
-          const SizedBox(height: MySpacing.xs),
-          const MyBadge('Modo prueba: abierto solo en esta compu', tone: MyBadgeTone.info, icon: Symbols.science),
-        ],
         if (!comercio.abierto) ...[
           const SizedBox(height: MySpacing.xs),
           Text(

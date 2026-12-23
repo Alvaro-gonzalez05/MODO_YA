@@ -264,7 +264,7 @@ class _HomeClientePageState extends ConsumerState<HomeClientePage> {
               maxColumnas: 4,
               espacio: MySpacing.md,
               children: [
-                for (final (i, c) in visibles.map(paraProbar).indexed)
+                for (final (i, c) in visibles.indexed)
                   MyApareceEn(
                     key: ValueKey(c.id),
                     retraso: Duration(milliseconds: 40 * (i.clamp(0, 8))),

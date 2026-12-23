@@ -163,6 +163,10 @@ begin
 
   -- ---- Limpieza --------------------------------------------------------------
   delete from public.abandonos_envio where envio_id = ped.envio_id;
+  -- El envío se le ofrece a cualquier rider conectado, los de verdad incluidos:
+  -- el aviso se borra antes de que la transacción termine y salga al celular.
+  delete from public.avisos where clave in
+    (select 'oferta:' || id from public.ofertas where envio_id = ped.envio_id);
   delete from public.ofertas where envio_id = ped.envio_id;
   delete from public.pedido_item_opciones where pedido_item_id in
     (select id from public.pedido_items where pedido_id = ped.id);
