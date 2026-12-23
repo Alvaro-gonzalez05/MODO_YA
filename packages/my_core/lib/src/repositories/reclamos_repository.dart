@@ -82,6 +82,7 @@ class Reclamo {
     this.envioId,
     this.envioCodigo,
     this.abiertoPorNombre,
+    this.abiertoPorTelefono,
     this.resolucion,
     this.resueltoEn,
   });
@@ -102,6 +103,7 @@ class Reclamo {
 
   /// Quién lo abrió. La administración lo ve; el resto solo ve el suyo.
   final String? abiertoPorNombre;
+  final String? abiertoPorTelefono;
 
   /// Lo que le contestó la administración.
   final String? resolucion;
@@ -128,6 +130,7 @@ class Reclamo {
         envioId: Fila.textoOpcional(f, 'envio_id'),
         envioCodigo: (f['envios'] as Map?)?['codigo'] as String?,
         abiertoPorNombre: (f['perfiles'] as Map?)?['nombre'] as String?,
+        abiertoPorTelefono: (f['perfiles'] as Map?)?['telefono'] as String?,
         resolucion: Fila.textoOpcional(f, 'resolucion'),
         resueltoEn: Fila.fechaOpcional(f, 'resuelto_en'),
       );
@@ -142,7 +145,7 @@ class ReclamosRepository {
   /// así que el embed del nombre tiene que nombrar la que corresponde o
   /// PostgREST no sabe por cuál ir.
   static const _columnas =
-      '*, pedidos(codigo), envios(codigo), perfiles!reclamos_abierto_por_fkey(nombre)';
+      '*, pedidos(codigo), envios(codigo), perfiles!reclamos_abierto_por_fkey(nombre, telefono)';
 
   /// Los reclamos que puede ver el que está usando la app: los propios, o
   /// todos si es la administración. No hay dos consultas porque no hacen

@@ -21,7 +21,8 @@ import 'package:modo_ya/comun/credenciales.dart';
 import 'package:modo_ya/features/admin/alta_cuenta_page.dart';
 import 'package:modo_ya/features/admin/carteles_page.dart';
 import 'package:modo_ya/features/admin/comercios_page.dart';
-import 'package:modo_ya/features/admin/envios_page.dart';
+import 'package:modo_ya/features/admin/ajustes_page.dart';
+import 'package:modo_ya/features/admin/pedidos_page.dart';
 import 'package:modo_ya/features/admin/notificaciones_page.dart';
 import 'package:modo_ya/features/admin/reclamos_page.dart';
 import 'package:modo_ya/features/admin/repartidores_page.dart';
@@ -116,16 +117,15 @@ void main() {
     enPantalla(tester, tamanio);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        reclamosProvider.overrideWith((ref) => Stream.value([reclamo])),
+        ...panelSinBase(envios: [envio, mandado], reclamos: [reclamo]),
+        todosLosPedidosProvider.overrideWith((ref) => Stream.value(const [])),
+        tarifarioProvider.overrideWith((ref) => Stream.value(null)),
         notificacionesProvider.overrideWith((ref) => Stream.value([enviada])),
         notificacionesRepositoryProvider.overrideWith((ref) => _NotificacionesFalso()),
         todosLosComerciosProvider.overrideWith((ref) => Stream.value(const [local])),
         todosLosRepartidoresProvider.overrideWith((ref) => Stream.value(const [rider])),
         enviosActivosProvider.overrideWith((ref) => Stream.value([envio, mandado])),
         preinscripcionesProvider.overrideWith((ref) => Stream.value(const [])),
-        solicitudesRiderProvider.overrideWith((ref) => Stream.value(const [])),
-        documentosExigidosProvider.overrideWith((ref) async => const []),
-        documentacionProvider.overrideWith((ref) => Stream.value(const [])),
         usuarioDeCuentaProvider.overrideWith((ref, _) async => 'cuenta@modoya.app'),
         rubrosProvider.overrideWith((ref) => Stream.value(const [])),
         cartelesProvider.overrideWith(
@@ -148,17 +148,25 @@ void main() {
 
   for (final (formato, tamanio) in anchos) {
     group('En $formato', () {
-      testWidgets('un reclamo abre su ficha con las acciones adentro', (tester) async {
+      testWidgets('un reclamo abre su ficha y no se cierra sin contestarle', (tester) async {
         await mostrar(tester, tamanio, const AdminReclamosPage());
-
-        // En la lista no hay botones: se toca y se decide en la ficha.
-        expect(find.widgetWithText(MyBoton, 'Responder y cerrar'), findsNothing);
 
         await tocar(tester, find.text(reclamo.motivo).first);
 
-        expect(find.widgetWithText(MyBoton, 'Responder y cerrar'), findsOneWidget);
-        expect(find.widgetWithText(MyBoton, 'Lo estoy viendo'), findsOneWidget);
         expect(find.text(reclamo.detalle!), findsOneWidget);
+        // Sin pedido cobrado no hay nada que devolver.
+        expect(find.widgetWithText(MyBoton, 'Devolverle plata'), findsNothing);
+
+        await tocar(tester, find.widgetWithText(MyBotonAccion, 'Contestar y cerrar'));
+        expect(find.text('Escribile algo: es lo que va a leer.'), findsOneWidget);
+      });
+
+      testWidgets('los ajustes juntan lo de vez en cuando', (tester) async {
+        await mostrar(tester, tamanio, const AjustesPage());
+
+        for (final t in ['Tarifas', 'Mensajes a la gente', 'Carteles', 'Promociones', 'Mercado Pago', 'Cerrar sesión']) {
+          expect(find.text(t), findsOneWidget, reason: t);
+        }
       });
 
       testWidgets('una notificación enviada abre sus números', (tester) async {
@@ -187,7 +195,8 @@ void main() {
 
         await tocar(tester, find.text(local.nombre).first);
 
-        expect(find.text('Contacto y retiro'), findsOneWidget);
+        expect(find.text('Le pagás cada'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Cobrarle o devolverle algo'), findsOneWidget);
         expect(find.widgetWithText(MyBoton, 'Suspender cuenta'), findsOneWidget);
       });
 
@@ -196,17 +205,17 @@ void main() {
 
         await tocar(tester, find.text(rider.nombre).first);
 
-        expect(find.text('Cuenta'), findsOneWidget);
+        expect(find.text('Su cuenta'), findsOneWidget);
         expect(find.widgetWithText(MyBoton, 'Aprobar y habilitar'), findsOneWidget);
       });
 
       testWidgets('un mandado se lee como mandado y dice cuánto cobrar en la puerta', (tester) async {
-        await mostrar(tester, tamanio, const AdminEnviosPage());
+        await mostrar(tester, tamanio, const AdminPedidosPage());
 
         // Antes salía sin nombre: los mandados no tienen local.
         expect(find.text('Mandado'), findsOneWidget);
 
-        await tocar(tester, find.text('MY-0043'));
+        await tocar(tester, find.text('Mandado'));
 
         expect(find.textContaining('12.500 en efectivo'), findsOneWidget);
       });

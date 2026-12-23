@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
@@ -31,6 +32,8 @@ class AdminNotificacionesPage extends ConsumerWidget {
     final notis = ref.watch(notificacionesProvider);
 
     return MyPagina(
+      volver: () => context.go('/admin/ajustes'),
+      conDock: false,
       rotulo: 'Comunicación',
       titulo: 'Notificaciones',
       bajada: 'Mensajes que le llegan a la gente dentro de la app, en su campanita.',

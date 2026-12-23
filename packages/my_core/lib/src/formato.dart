@@ -44,6 +44,31 @@ abstract final class Formato {
   static String fechaLarga(DateTime d) => _fechaLarga.format(d);
 
   /// Antiguedad legible: `hace 2 min`, `hace 3 h`.
+  /// Un teléfono escrito como sea, en el formato que entiende WhatsApp
+  /// (549 + característica + número). Vacío si no hay con qué armarlo.
+  ///
+  /// La gente lo escribe de todas las formas: "0260 15 412-3456", "+54 260…",
+  /// "2604123456". Con el 0 o el 15 adentro, WhatsApp dice que el número no
+  /// existe.
+  static String whatsapp(String telefono) {
+    var n = telefono.replaceAll(RegExp(r'\D'), '');
+    if (n.startsWith('00')) n = n.substring(2);
+    if (n.startsWith('54')) n = n.substring(2);
+    if (n.startsWith('9') && n.length == 11) n = n.substring(1);
+    if (n.startsWith('0')) n = n.substring(1);
+    // El 15 va después de la característica, que acá es de tres (260) y puede
+    // ser de dos (11) o de cuatro.
+    if (n.length == 12) {
+      for (final c in const [3, 2, 4]) {
+        if (n.startsWith('15', c)) {
+          n = n.substring(0, c) + n.substring(c + 2);
+          break;
+        }
+      }
+    }
+    return n.length < 8 ? '' : '549$n';
+  }
+
   static String haceCuanto(DateTime d) {
     final diff = DateTime.now().difference(d);
     if (diff.inMinutes < 1) return 'recien';

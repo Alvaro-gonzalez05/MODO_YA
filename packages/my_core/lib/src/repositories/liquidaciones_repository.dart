@@ -348,6 +348,7 @@ class Liquidacion {
   const Liquidacion({
     required this.id,
     required this.nombre,
+    this.titularId = '',
     required this.desde,
     required this.hasta,
     required this.aFavor,
@@ -361,6 +362,9 @@ class Liquidacion {
 
   final String id;
   final String nombre;
+
+  /// El id del local o del rider.
+  final String titularId;
   final DateTime desde;
   final DateTime hasta;
 
@@ -384,6 +388,7 @@ class Liquidacion {
 
   factory Liquidacion.deComercio(Map<String, dynamic> f) => Liquidacion(
         id: Fila.texto(f, 'id'),
+        titularId: Fila.texto(f, 'comercio_id'),
         nombre: Fila.textoOpcional(f, 'comercio_nombre') ?? 'Local',
         desde: Fila.fecha(f, 'periodo_desde'),
         hasta: Fila.fecha(f, 'periodo_hasta'),
@@ -398,6 +403,7 @@ class Liquidacion {
 
   factory Liquidacion.deRider(Map<String, dynamic> f) => Liquidacion(
         id: Fila.texto(f, 'id'),
+        titularId: Fila.texto(f, 'repartidor_id'),
         nombre: Fila.textoOpcional(f, 'rider_nombre') ?? 'Rider',
         desde: Fila.fecha(f, 'periodo_desde'),
         hasta: Fila.fecha(f, 'periodo_hasta'),
@@ -660,21 +666,36 @@ class LiquidacionesRepository {
   Future<void> borrarCargo(String id) =>
       intentar(() => _db.rpc('admin_borrar_cargo_comercio', params: {'p_cargo': id}));
 
-  Future<void> cerrarComercio(String comercioId, DateTime desde, DateTime hasta, {String? observacion}) =>
-      intentar(() => _db.rpc('cerrar_liquidacion_comercio', params: {
-            'p_comercio': comercioId,
-            'p_desde': _dia(desde),
-            'p_hasta': _dia(hasta),
-            'p_observacion': observacion,
-          }));
+  /// Cierra la cuenta y la deja como pagada: "Ya le pagué" es un solo toque.
+  ///
+  /// Son dos llamadas porque la base las tiene separadas. Si se corta entre una
+  /// y otra, la cuenta queda cerrada sin pagar, y la pantalla la sigue
+  /// mostrando con su botón: no se pierde ni se puede cobrar dos veces.
+  Future<void> pagarComercio(String comercioId, DateTime desde, DateTime hasta) =>
+      _cerrarYPagar('cerrar_liquidacion_comercio', {'p_comercio': comercioId}, desde, hasta, esComercio: true);
 
-  Future<void> cerrarRider(String riderId, DateTime desde, DateTime hasta, {String? observacion}) =>
-      intentar(() => _db.rpc('cerrar_liquidacion_rider', params: {
-            'p_rider': riderId,
-            'p_desde': _dia(desde),
-            'p_hasta': _dia(hasta),
-            'p_observacion': observacion,
-          }));
+  Future<void> pagarRider(String riderId, DateTime desde, DateTime hasta) =>
+      _cerrarYPagar('cerrar_liquidacion_rider', {'p_rider': riderId}, desde, hasta, esComercio: false);
+
+  Future<void> _cerrarYPagar(
+    String cerrar,
+    Map<String, dynamic> quien,
+    DateTime desde,
+    DateTime hasta, {
+    required bool esComercio,
+  }) =>
+      intentar(() async {
+        final cerrada = await _db.rpc(cerrar, params: {
+          ...quien,
+          'p_desde': _dia(desde),
+          'p_hasta': _dia(hasta),
+          'p_observacion': null,
+        });
+        await _db.rpc('marcar_liquidacion_pagada', params: {
+          'p_liquidacion': (cerrada as Map)['id'],
+          'p_es_comercio': esComercio,
+        });
+      });
 
   Future<void> marcarPagada(Liquidacion l) =>
       intentar(() => _db.rpc('marcar_liquidacion_pagada', params: {

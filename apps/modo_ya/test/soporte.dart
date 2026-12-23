@@ -3,7 +3,9 @@
 // No termina en `_test.dart` a propósito: no es una prueba, la usan las otras.
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_core/my_core.dart';
 
 /// Los tres anchos en los que tiene que andar cada pantalla de la
 /// administración: celular, tableta y compu.
@@ -40,3 +42,50 @@ Future<void> sinLaAtribucionDelMapa(Future<void> Function() cuerpo) async {
     FlutterError.onError = anterior;
   }
 }
+
+/// Toca un botón que se queda girando mientras hace lo suyo (`MyBotonAccion`
+/// con un cartel de confirmar encima): con pumpAndSettle no termina nunca.
+Future<void> tocarSinEsperar(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
+/// Lo que el panel de la administración lee de la base además de lo que pisa
+/// cada prueba, vacío salvo lo que se pase.
+List<Override> panelSinBase({
+  List<Envio> envios = const [],
+  List<Reclamo> reclamos = const [],
+  PagoDePedido? pago,
+  List<Devolucion> devoluciones = const [],
+  List<DevolucionTrabada> trabadas = const [],
+  Map<String, EstadoDeLocal> estados = const {},
+  Map<String, CadaCuanto> acuerdos = const {},
+  List<AbandonoDeEnvio> abandonos = const [],
+  List<Liquidacion> historial = const [],
+  List<AvisoDelPanel> avisos = const [],
+}) =>
+    [
+      sesionProvider.overrideWithValue(
+        const Sesion(usuarioId: 'a1', rol: RolUsuario.admin, nombre: 'Carolina Prueba'),
+      ),
+      todosLosEnviosProvider.overrideWith((ref) => Stream.value(envios)),
+      envioProvider.overrideWith((ref, id) => Stream.value(envios.where((e) => e.id == id).firstOrNull)),
+      reclamosProvider.overrideWith((ref) => Stream.value(reclamos)),
+      pagoDePedidoProvider.overrideWith((ref, _) => Stream.value(pago)),
+      devolucionesDePedidoProvider.overrideWith((ref, _) => Stream.value(devoluciones)),
+      devolucionesTrabadasProvider.overrideWith((ref) => Stream.value(trabadas)),
+      estadoDeLocalesProvider.overrideWith((ref) => Stream.value(estados)),
+      acuerdosDePagoProvider.overrideWith((ref) => Stream.value(acuerdos)),
+      abandonosProvider.overrideWith((ref, _) => Stream.value(abandonos)),
+      historialLiquidacionesProvider.overrideWith((ref) => Stream.value(historial)),
+      avisosDelPanelProvider.overrideWith((ref) => Stream.value(avisos)),
+      avisosApagadosProvider.overrideWith((ref) async => const <String>{}),
+      motivosDeRidersProvider.overrideWith((ref) async => const <String, String>{}),
+      hoyEnPlataProvider.overrideWith((ref) => Stream.value((pedidos: 12, vendido: 184300, paraModoYa: 25030))),
+      solicitudesRiderProvider.overrideWith((ref) => Stream.value(const [])),
+      documentacionProvider.overrideWith((ref) => Stream.value(const [])),
+      documentosExigidosProvider.overrideWith((ref) async => const []),
+    ];

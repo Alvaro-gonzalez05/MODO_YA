@@ -57,21 +57,31 @@ void main() {
     esComercio: true,
   );
 
-  Future<void> mostrar(WidgetTester tester, Size tamanio) async {
+  Future<_LiquidacionesFalso> mostrar(
+    WidgetTester tester,
+    Size tamanio, {
+    Map<String, CadaCuanto> acuerdos = const {},
+  }) async {
     enPantalla(tester, tamanio);
+    final repo = _LiquidacionesFalso();
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...panelSinBase(historial: [cerrada], acuerdos: acuerdos),
+        liquidacionesRepositoryProvider.overrideWithValue(repo),
+        todosLosComerciosProvider.overrideWith((ref) => Stream.value(const [])),
+        todosLosRepartidoresProvider.overrideWith((ref) => Stream.value(const [])),
         pendientesComerciosProvider.overrideWith((ref, _) => Stream.value(const [local])),
         pendientesRidersProvider.overrideWith((ref, _) => Stream.value(const [rider])),
-        historialLiquidacionesProvider.overrideWith((ref) => Stream.value([cerrada])),
         detalleDeComercioProvider.overrideWith((ref, _) async => const []),
         cargosDelPeriodoComercioProvider.overrideWith((ref, _) async => const []),
+        renglonesCerradosProvider.overrideWith((ref, _) async => const []),
         detalleDeRiderProvider.overrideWith((ref, _) async => const []),
         cargosDelPeriodoRiderProvider.overrideWith((ref, _) async => const []),
       ],
       child: MaterialApp(theme: MyTheme.claro, home: const Scaffold(body: LiquidacionesPage())),
     ));
     await tester.pumpAndSettle();
+    return repo;
   }
 
   Future<void> tocar(WidgetTester tester, Finder f) async {
@@ -83,39 +93,71 @@ void main() {
 
   for (final (formato, tamanio) in anchos) {
     group('En $formato', () {
-      testWidgets('tocar un local abre su hoja con los cargos y el cierre adentro', (tester) async {
+      testWidgets('dice cuánto hay que pagar ahora, y a quiénes', (tester) async {
         await mostrar(tester, tamanio);
+
+        // El local, el rider y la que quedó cerrada sin pagar.
+        expect(find.text(r'$1.987.500'), findsOneWidget);
+        expect(find.text('A 3 personas.'), findsOneWidget);
+        expect(find.text('Toca ahora (3)'), findsOneWidget);
+      });
+
+      testWidgets('"Ya le pagué" cierra la cuenta desde el primer día sin pagar', (tester) async {
+        final repo = await mostrar(tester, tamanio);
 
         await tocar(tester, find.text(local.comercio).first);
-
-        expect(find.widgetWithText(MyBoton, 'Cerrar liquidación'), findsOneWidget);
-        expect(find.widgetWithText(MyBoton, 'Cargos'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Ver PDF'), findsOneWidget);
         expect(find.widgetWithText(MyBoton, 'Bajar PDF'), findsOneWidget);
+
+        await tocarSinEsperar(tester, find.widgetWithText(MyBotonAccion, 'Ya le pagué'));
+        expect(find.text(r'¿Ya le pagaste $1.065.000?'), findsOneWidget);
+        await tester.tap(find.text('Sí, ya le pagué'));
+        await tester.pumpAndSettle();
+
+        final (id, desde, hasta) = repo.pagado!;
+        expect(id, 'c1');
+        // El pedido más viejo es del 3: una semana que quedó sin pagar entra.
+        expect(desde, DateTime(2026, 11, 3));
+        expect(hasta.weekday, DateTime.sunday);
       });
 
-      testWidgets('tocar un rider abre su hoja con el cierre y el cargo adentro', (tester) async {
+      testWidgets('una cerrada sin pagar entra con su botón y su PDF', (tester) async {
         await mostrar(tester, tamanio);
-        await tocar(tester, find.text('Riders (1)'));
+        await tocar(tester, find.text('Heladería del Sur'));
 
-        await tocar(tester, find.text('Juan Pérez').first);
-
-        expect(find.widgetWithText(MyBoton, 'Cerrar liquidación'), findsOneWidget);
-        expect(find.widgetWithText(MyBoton, 'Cargarle algo'), findsOneWidget);
-      });
-
-      testWidgets('una liquidación cerrada sin pagar entra con su botón', (tester) async {
-        await mostrar(tester, tamanio);
-        await tocar(tester, find.text('Cerradas (1)'));
-
-        expect(find.text('Heladería del Sur'), findsOneWidget);
-        expect(find.widgetWithText(MyBoton, 'Marcar pagada'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Ya le pagué'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Ver PDF'), findsOneWidget);
       });
     });
   }
+}
 
-  testWidgets('los avisos de Mercado Pago siguen a mano desde Liquidaciones', (tester) async {
-    await mostrar(tester, const Size(360, 800));
+/// Los pedidos y cargos de una cuenta, y lo que se marcó como pagado.
+class _LiquidacionesFalso implements LiquidacionesRepository {
+  (String, DateTime, DateTime)? pagado;
 
-    expect(find.widgetWithText(MyBoton, 'Avisos de Mercado Pago'), findsOneWidget);
-  });
+  @override
+  Future<List<RenglonDeComercio>> detalleDeComercio(String id, DateTime desde, DateTime hasta) async => [
+        for (final d in [10, 3, 17])
+          RenglonDeComercio(
+            pedidoId: '$d',
+            codigo: 'MY-$d',
+            entregado: DateTime(2026, 11, d, 21, 30),
+            cliente: 'Ana',
+            productos: 1000,
+          ),
+      ];
+
+  @override
+  Future<List<RenglonDeCargo>> cargosDelComercio(String id, DateTime desde, DateTime hasta) async => const [];
+
+  @override
+  Future<void> pagarComercio(String comercioId, DateTime desde, DateTime hasta) async =>
+      pagado = (comercioId, desde, hasta);
+
+  @override
+  Stream<List<CargoComercio>> watchCargos(String comercioId) => Stream.value(const []);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

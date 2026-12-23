@@ -13,13 +13,17 @@ import 'responsive.dart';
 
 /// Un destino de la navegación principal.
 class MyDestino {
-  const MyDestino({required this.icon, required this.label, this.contador = 0});
+  const MyDestino({required this.icon, required this.label, this.contador = 0, this.enDock = true});
 
   final IconData icon;
   final String label;
 
   /// Número en rojo al lado (pedidos por cobrar, pedidos nuevos). 0 = nada.
   final int contador;
+
+  /// false lo deja solo en la barra lateral: en el celular se llega por otro
+  /// lado (la tuerca de la cabecera, en la administración). Van al final.
+  final bool enDock;
 }
 
 /// Acción del menú del usuario ("Cambiar contraseña", "Salir").
@@ -133,9 +137,11 @@ class MyAppShell extends StatelessWidget {
   }
 
   Widget _movil(BuildContext context) {
-    final desborda = destinos.length > maxEnDock;
-    final enDock = desborda ? destinos.sublist(0, maxEnDock - 1) : destinos;
-    final activoEnDock = indice < enDock.length ? indice : enDock.length;
+    final delDock = destinos.where((d) => d.enDock).toList();
+    final desborda = delDock.length > maxEnDock;
+    final enDock = desborda ? delDock.sublist(0, maxEnDock - 1) : delDock;
+    // -1: se está en una sección que no tiene lugar en el dock.
+    final activoEnDock = indice < enDock.length ? indice : (desborda ? enDock.length : -1);
 
     return Scaffold(
       backgroundColor: MyColors.surface,
@@ -152,14 +158,14 @@ class MyAppShell extends StatelessWidget {
                     MyDockItem(
                       icon: Symbols.menu,
                       label: 'Más',
-                      contador: destinos.sublist(maxEnDock - 1).fold(0, (s, d) => s + d.contador),
+                      contador: delDock.sublist(maxEnDock - 1).fold(0, (s, d) => s + d.contador),
                     ),
                 ],
                 currentIndex: activoEnDock,
                 conEtiquetas: dockConEtiquetas,
                 onSelect: (i) {
                   if (desborda && i == enDock.length) {
-                    _hojaMas(context, destinos.sublist(maxEnDock - 1), maxEnDock - 1);
+                    _hojaMas(context, delDock.sublist(maxEnDock - 1), maxEnDock - 1);
                   } else {
                     onSelect(i);
                   }

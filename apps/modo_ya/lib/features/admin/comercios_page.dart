@@ -6,26 +6,29 @@ import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import '../../comun/credenciales.dart';
-import 'admin_shell.dart';
-import 'encoger.dart';
+import 'liquidaciones_page.dart';
+import 'piezas.dart';
 import 'preinscripciones.dart';
 
-enum _Filtro { todos, abiertos, suspendidos, sinUbicacion }
-
-/// La ficha de un local encima de lo que se esté mirando: panel a la derecha en
-/// la compu, hoja desde abajo en el celular.
+/// Lo que le falta a un local para poder vender. Vacía = está listo.
 ///
-/// Es pública porque el Resumen la abre en el lugar ("no tiene ubicación",
-/// "espera que lo apruebes"): antes mandaba a Locales y había que volver a
-/// buscarlo en el padrón.
+/// Sin horarios la base no lo deja abrir (0082), y nada en el panel lo decía:
+/// tres locales dados de alta llevaban semanas sin poder vender.
+List<String> loQueLeFalta(Comercio c, EstadoDeLocal? estado) => [
+      if (estado != null && !estado.conHorarios) 'Horarios',
+      if (estado != null && estado.productos == 0) 'Productos',
+      if (!c.direccion.tieneCoordenadas) 'Ubicación en el mapa',
+    ];
+
+/// La ficha de un local encima de lo que se esté mirando.
 Future<void> mostrarFichaLocal(BuildContext context, String comercioId) => mostrarHojaLateral(
       context,
       titulo: 'Local',
       builder: (_) => _FichaLocal(comercioId: comercioId),
     );
 
-/// Locales: padrón con búsqueda y filtros, ficha al costado (PC) o en una hoja
-/// (celular), alta, suspensión y contraseña nueva.
+/// Locales: los que se quieren sumar arriba, y los que ya están, con lo que le
+/// falta a cada uno para vender.
 class AdminComerciosPage extends ConsumerStatefulWidget {
   const AdminComerciosPage({super.key});
 
@@ -35,153 +38,67 @@ class AdminComerciosPage extends ConsumerStatefulWidget {
 
 class _AdminComerciosPageState extends ConsumerState<AdminComerciosPage> {
   var _busqueda = '';
-  var _filtro = _Filtro.todos;
-  String? _seleccionado;
-
-  bool _pasa(Comercio c, _Filtro f) => switch (f) {
-        _Filtro.todos => true,
-        _Filtro.abiertos => c.aprobacion.puedeOperar && c.abierto,
-        _Filtro.suspendidos => !c.aprobacion.puedeOperar,
-        _Filtro.sinUbicacion => !c.direccion.tieneCoordenadas,
-      };
-
-  void _abrir(Comercio c) {
-    if (context.esEscritorio) {
-      setState(() => _seleccionado = c.id);
-    } else {
-      mostrarFichaLocal(context, c.id);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final comercios = ref.watch(todosLosComerciosProvider);
+    final estados = ref.watch(estadoDeLocalesProvider).value ?? const <String, EstadoDeLocal>{};
+    final cuantos = comercios.value?.length;
 
     return MyPagina(
-      rotulo: 'Malargüe',
+      rotulo: cuantos == null ? 'Malargüe' : (cuantos == 1 ? '1 local' : '$cuantos locales'),
       titulo: 'Locales',
-      bajada: 'Padrón de locales, estado y datos de acceso',
+      anchoMaximo: 1200,
       onRefresh: () => ref.refresh(todosLosComerciosProvider.future),
-      acciones: [
-        MyBoton(
-          label: 'Promociones',
-          icon: Symbols.sell,
-          tipo: MyBotonTipo.secundario,
-          onPressed: () => context.go('/admin/locales/promociones'),
-        ),
-        MyBoton(
-          label: 'Nuevo local',
-          icon: Symbols.add_business,
-          onPressed: () => context.go('/admin/locales/nuevo'),
-        ),
-      ],
       children: [
-        // Los que se anotaron en la página web antes del lanzamiento.
-        const PreinscripcionesWeb(tipo: TipoPreinscripcion.local),
+        const QuierenSumarse(tipo: TipoPreinscripcion.local),
         MyAsync(
           valor: comercios,
           onReintentar: () => ref.invalidate(todosLosComerciosProvider),
           datos: (todos) {
-            if (todos.isEmpty) {
-              return MyCard(
-                child: MyEmptyState(
-                  icon: Symbols.storefront,
-                  title: 'Todavía no hay locales',
-                  message: 'Creá el primero con "Nuevo local". Queda aprobado y listo para usar.',
-                  action: MyBoton(
-                    label: 'Nuevo local',
-                    icon: Symbols.add_business,
-                    onPressed: () => context.go('/admin/locales/nuevo'),
-                  ),
-                ),
-              );
-            }
-
             final q = _busqueda.trim().toLowerCase();
             final lista = todos
-                .where((c) => _pasa(c, _filtro))
                 .where((c) => q.isEmpty || '${c.nombre} ${c.rubro} ${c.direccion.calle} ${c.telefono}'.toLowerCase().contains(q))
-                .toList();
-            final seleccionado = todos.where((c) => c.id == _seleccionado).firstOrNull;
-
-            final filtros = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MyBuscador(hint: 'Buscar por nombre, rubro, dirección o teléfono', onChanged: (t) => setState(() => _busqueda = t)),
-                const SizedBox(height: MySpacing.sm),
-                MyFiltros<_Filtro>(
-                  seleccionado: _filtro,
-                  onChanged: (f) => setState(() => _filtro = f),
-                  opciones: [
-                    (_Filtro.todos, 'Todos', todos.length),
-                    (_Filtro.abiertos, 'Abiertos', todos.where((c) => _pasa(c, _Filtro.abiertos)).length),
-                    (_Filtro.suspendidos, 'Suspendidos', todos.where((c) => _pasa(c, _Filtro.suspendidos)).length),
-                    (_Filtro.sinUbicacion, 'Sin ubicación', todos.where((c) => _pasa(c, _Filtro.sinUbicacion)).length),
-                  ],
-                ),
-                const SizedBox(height: MySpacing.lg),
-              ],
-            );
-
-            final Widget contenido;
-            if (lista.isEmpty) {
-              contenido = const MyCard(
-                child: MyEmptyState(icon: Symbols.search_off, title: 'Sin resultados', message: 'Probá con otra búsqueda o filtro.'),
-              );
-            } else if (context.esMovil) {
-              contenido = Column(
-                children: [
-                  for (final c in lista) ...[
-                    _TarjetaLocal(comercio: c, onTap: () => _abrir(c)),
-                    const SizedBox(height: MySpacing.sm),
-                  ],
-                ],
-              );
-            } else {
-              contenido = MyTabla(
-                columnas: [
-                  const MyColumna('Local / rubro', flex: 3),
-                  const MyColumna('Dirección', flex: 3),
-                  if (context.esEscritorio && seleccionado == null) const MyColumna('Teléfono', flex: 2),
-                  const MyColumna('Estado', flex: 2, alDerecha: true),
-                ],
-                filas: [
-                  for (final c in lista)
-                    MyFila(
-                      seleccionada: c.id == _seleccionado,
-                      onTap: () => _abrir(c),
-                      celdas: [
-                        MyCeldaDoble(c.nombre, bajada: c.rubro, inicio: MyImagen(url: c.logoUrl, ancho: 44, alto: 44, icono: Symbols.storefront)),
-                        MyCeldaDoble(
-                          c.direccion.calle,
-                          bajada: c.direccion.tieneCoordenadas ? c.direccion.referencia : 'Sin ubicación en el mapa',
-                        ),
-                        if (context.esEscritorio && seleccionado == null) Text(c.telefono, style: MyType.bodyMd),
-                        Encoger(child: _EstadoLocal(comercio: c)),
-                      ],
-                    ),
-                ],
-                pie: Text(
-                  'Mostrando ${lista.length} de ${todos.length} locales',
-                  style: MyType.bodySm.copyWith(color: MyColors.secondary),
-                ),
-              );
-            }
+                .toList()
+              ..sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                filtros,
-                MyConPanel(
-                  principal: contenido,
-                  panel: seleccionado == null
-                      ? null
-                      : MyCard(
-                          child: _FichaLocal(
-                            comercioId: seleccionado.id,
-                            onCerrar: () => setState(() => _seleccionado = null),
-                          ),
+                // Con pocos se encuentra mirando.
+                if (todos.length > 8) ...[
+                  MyBuscador(hint: 'Buscar un local', onChanged: (t) => setState(() => _busqueda = t)),
+                  const SizedBox(height: MySpacing.sm),
+                ],
+                if (lista.isEmpty)
+                  MyEmptyState(
+                    icon: Symbols.storefront,
+                    title: todos.isEmpty ? 'Todavía no hay locales' : 'Ninguno coincide',
+                    message: todos.isEmpty ? 'Sumá el primero con el botón de abajo.' : 'Probá con otra parte del nombre.',
+                  )
+                else
+                  ListaPanel(
+                    children: [
+                      for (final c in lista)
+                        FilaPanel(
+                          iniciales: c.nombre,
+                          titulo: c.nombre,
+                          detalle: c.rubro,
+                          alerta: switch (c.aprobacion) {
+                            _ when !c.aprobacion.puedeOperar => c.aprobacion.label,
+                            _ when loQueLeFalta(c, estados[c.id]).isNotEmpty => 'No puede vender todavía',
+                            _ => null,
+                          },
+                          derecha: _Punto(c.abierto ? 'Abierto' : 'Cerrado', prendido: c.abierto),
+                          onTap: () => mostrarFichaLocal(context, c.id),
                         ),
+                    ],
+                  ),
+                const SizedBox(height: MySpacing.lg),
+                MyBotonAccion(
+                  label: 'Sumar un local',
+                  icon: Symbols.add,
+                  onPressed: () async => context.go('/admin/locales/nuevo'),
                 ),
               ],
             );
@@ -192,79 +109,34 @@ class _AdminComerciosPageState extends ConsumerState<AdminComerciosPage> {
   }
 }
 
-class _EstadoLocal extends StatelessWidget {
-  const _EstadoLocal({required this.comercio});
+/// "● Abierto". Se lee de lejos y no compite con el nombre.
+class _Punto extends StatelessWidget {
+  const _Punto(this.texto, {required this.prendido});
 
-  final Comercio comercio;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = comercio;
-    return Wrap(
-      alignment: WrapAlignment.end,
-      spacing: MySpacing.xxs,
-      runSpacing: MySpacing.xxs,
-      children: [
-        if (!c.aprobacion.puedeOperar)
-          MyBadge(c.aprobacion.label, tone: tonoAprobacion(c.aprobacion))
-        else
-          MyBadge(
-            c.abierto ? 'Abierto' : 'Cerrado',
-            tone: c.abierto ? MyBadgeTone.success : MyBadgeTone.info,
-            dot: true,
-          ),
-        if (!c.direccion.tieneCoordenadas) const MyBadge('Sin ubicación', tone: MyBadgeTone.danger),
-      ],
-    );
-  }
-}
-
-class _TarjetaLocal extends StatelessWidget {
-  const _TarjetaLocal({required this.comercio, required this.onTap});
-
-  final Comercio comercio;
-  final VoidCallback onTap;
+  final String texto;
+  final bool prendido;
 
   @override
-  Widget build(BuildContext context) {
-    final c = comercio;
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      onTap: onTap,
-      child: Row(
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          MyImagen(url: c.logoUrl, ancho: 52, alto: 52, icono: Symbols.storefront),
-          const SizedBox(width: MySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(c.nombre, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(
-                  '${c.rubro} · ${c.direccion.calle}',
-                  style: MyType.bodySm.copyWith(color: MyColors.secondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: MySpacing.xs),
-                Align(alignment: Alignment.centerLeft, child: _EstadoLocal(comercio: c)),
-              ],
-            ),
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: prendido ? MyColors.success : MyColors.outlineVariant, shape: BoxShape.circle),
           ),
-          Icon(Symbols.chevron_right, color: MyColors.secondary),
+          const SizedBox(width: 6),
+          Text(texto, style: MyType.labelMd.copyWith(color: prendido ? MyColors.success : MyColors.secondary)),
         ],
-      ),
-    );
-  }
+      );
 }
 
-/// Ficha del local: se usa en el panel lateral y en la hoja del celular.
-/// Lee el local del provider para reflejar los cambios al instante.
+/// Ficha del local. Lee el local del provider para reflejar los cambios al
+/// instante.
 class _FichaLocal extends ConsumerWidget {
-  const _FichaLocal({required this.comercioId, this.onCerrar});
+  const _FichaLocal({required this.comercioId});
 
   final String comercioId;
-  final VoidCallback? onCerrar;
 
   Future<void> _cambiar(BuildContext context, WidgetRef ref, Comercio c, EstadoAprobacion estado) async {
     String? motivo;
@@ -276,7 +148,7 @@ class _FichaLocal extends ConsumerWidget {
       motivo = await pedirTexto(
         context,
         titulo: suspende ? 'Suspender ${c.nombre}' : 'No aprobar ${c.nombre}',
-        label: 'Motivo (lo ve la administración)',
+        label: 'Motivo (queda en su ficha)',
         aceptar: suspende ? 'Suspender' : 'No aprobar',
       );
       if (motivo == null) return;
@@ -284,6 +156,16 @@ class _FichaLocal extends ConsumerWidget {
     try {
       await ref.read(comerciosRepositoryProvider).cambiarAprobacion(c.id, estado, motivo: motivo);
       ref.invalidate(todosLosComerciosProvider);
+      ref.invalidate(estadoDeLocalesProvider);
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
+
+  Future<void> _acordar(BuildContext context, WidgetRef ref, Comercio c, CadaCuanto cada) async {
+    try {
+      await ref.read(panelRepositoryProvider).acordar(c.id, cada);
+      ref.invalidate(acuerdosDePagoProvider);
     } catch (e) {
       if (context.mounted) mostrarError(context, e);
     }
@@ -293,110 +175,134 @@ class _FichaLocal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ref.watch(todosLosComerciosProvider).value?.where((x) => x.id == comercioId).firstOrNull;
     if (c == null) return const SizedBox();
+    final estado = ref.watch(estadoDeLocalesProvider).value?[c.id];
+    final cada = ref.watch(acuerdosDePagoProvider).value?[c.id] ?? CadaCuanto.semana;
     final operando = c.aprobacion.puedeOperar;
+    final falta = loQueLeFalta(c, estado);
+    final cerradas = (ref.watch(historialLiquidacionesProvider).value ?? const <Liquidacion>[])
+        .where((l) => l.esComercio && l.titularId == c.id)
+        .take(6)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MyImagen(url: c.logoUrl, ancho: 64, alto: 64, radio: MyRadius.lg, icono: Symbols.storefront),
-            const SizedBox(width: MySpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(c.nombre, style: MyType.headlineMd),
-                  Text(c.rubro, style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
-                  const SizedBox(height: MySpacing.xs),
-                  _EstadoLocal(comercio: c),
+        CabeceraFicha(
+          c.nombre,
+          detalle: '${c.rubro} · ${!operando ? c.aprobacion.label : c.abierto ? 'abierto ahora' : 'cerrado ahora'}',
+        ),
+        if (!operando)
+          CartelUrgente(
+            icono: Symbols.block,
+            titulo: switch (c.aprobacion) {
+              EstadoAprobacion.pendiente => 'Espera que lo apruebes',
+              EstadoAprobacion.rechazado => 'No se aprobó',
+              _ => 'Está suspendido',
+            },
+            detalle: estado?.motivo ?? 'Mientras tanto no puede vender ni pedir riders.',
+          ),
+        BotonesDeContacto(telefono: c.telefono),
+        TituloPanel(falta.isEmpty ? 'Listo para vender' : 'Le falta para vender', arriba: MySpacing.sm),
+        for (final (que, bien, detalle) in [
+          ('Horarios', estado?.conHorarios, null),
+          ('Productos', estado == null ? null : estado.productos > 0, estado == null ? null : '${estado.productos}'),
+          ('Ubicación', c.direccion.tieneCoordenadas, c.direccion.calle),
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: MySpacing.xxs),
+            child: Row(
+              children: [
+                Icon(
+                  bien == null ? Symbols.pending : (bien ? Symbols.check_circle : Symbols.error),
+                  fill: 1,
+                  size: 22,
+                  color: bien == null ? MyColors.outline : (bien ? MyColors.success : MyColors.error),
+                ),
+                const SizedBox(width: MySpacing.xs),
+                Text(que, style: MyType.labelLg),
+                if (detalle != null) ...[
+                  const SizedBox(width: MySpacing.xs),
+                  Expanded(
+                    child: Text(
+                      detalle,
+                      style: MyType.bodySm.copyWith(color: MyColors.secondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
-            if (onCerrar != null)
-              IconButton(onPressed: onCerrar, icon: const Icon(Symbols.close), tooltip: 'Cerrar'),
+          ),
+        if (operando && falta.isNotEmpty && c.telefono.isNotEmpty) ...[
+          const SizedBox(height: MySpacing.xs),
+          MyBoton(
+            label: 'Avisarle qué le falta',
+            icon: Symbols.chat,
+            onPressed: () => escribirPorWhatsApp(
+              context,
+              c.telefono,
+              '¡Hola! Te escribimos de MODO YA. Para que ${c.nombre} pueda empezar a vender te falta cargar: '
+              '${falta.join(', ').toLowerCase()}. Entrás a la app con tu cuenta y lo cargás desde Mi local y Menú. '
+              'Cualquier cosa avisanos y te damos una mano.',
+            ),
+          ),
+        ],
+        const TituloPanel('Le pagás cada'),
+        Wrap(
+          spacing: MySpacing.xs,
+          children: [
+            for (final x in CadaCuanto.values)
+              MyChip(x.rotulo, selected: x == cada, onTap: () => _acordar(context, ref, c, x)),
           ],
         ),
-        const SizedBox(height: MySpacing.lg),
-        // Agrupado por tema, de lo que más se consulta (cómo contactarlo y
-        // dónde está) a lo que menos (la decisión sobre la cuenta, al final y
-        // separada para no tocarla sin querer).
-        const _Titulo('Contacto y retiro'),
-        MyDato('Teléfono', c.telefono, icono: Symbols.call),
-        MyDato('Dirección de retiro', c.direccion.calle, icono: Symbols.location_on),
-        if ((c.direccion.referencia ?? '').isNotEmpty) MyDato('Referencia', c.direccion.referencia!, icono: Symbols.pin_drop),
-        MyDato('Demora estimada', '${c.demoraEstimadaMin} min', icono: Symbols.timer),
-        if (c.direccion.tieneCoordenadas) ...[
-          const SizedBox(height: MySpacing.sm),
-          MyMapaVista(
-            alto: 170,
-            radio: MyRadius.lg,
-            marcadores: [
-              MyMarcador(punto: LatLng(c.direccion.lat!, c.direccion.lng!), icono: Symbols.storefront),
-            ],
+        const SizedBox(height: MySpacing.xs),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: MyBoton(
+            label: 'Cobrarle o devolverle algo',
+            icon: Symbols.receipt,
+            tipo: MyBotonTipo.texto,
+            onPressed: () => mostrarCargos(context, ref, c.id, c.nombre),
           ),
-        ] else
-          Text(
-            'Sin ubicación en el mapa: no puede pedir riders.',
-            style: MyType.bodySm.copyWith(color: MyColors.error),
-          ),
-        const SizedBox(height: MySpacing.lg),
-        const _Titulo('Acceso'),
-        DatosDeAcceso(comercioId: c.id, nombre: c.nombre, telefono: c.telefono),
-        const SizedBox(height: MySpacing.lg),
-        const _Titulo('Cuenta'),
-        Text(
-          switch (c.aprobacion) {
-            EstadoAprobacion.pendiente => 'Se anotó y espera que lo apruebes para empezar a vender.',
-            _ when operando => 'Puede vender y pedir riders.',
-            _ => 'No puede vender ni pedir riders.',
-          },
-          style: MyType.bodySm.copyWith(color: MyColors.secondary),
         ),
+        if (cerradas.isNotEmpty) ...[
+          const TituloPanel('Lo que ya le pagaste', arriba: MySpacing.md),
+          for (final l in cerradas) FilaDeCerrada(liquidacion: l),
+        ],
+        const TituloPanel('Su cuenta'),
+        DatosDeAcceso(comercioId: c.id, nombre: c.nombre, telefono: c.telefono),
         const SizedBox(height: MySpacing.sm),
         if (operando)
-          MyBoton(
-            label: 'Suspender cuenta',
-            icon: Symbols.block,
-            tipo: MyBotonTipo.peligro,
-            onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.suspendido),
-          )
-        else ...[
-          MyBoton(
-            label: c.aprobacion == EstadoAprobacion.pendiente ? 'Aprobar y habilitar' : 'Reactivar cuenta',
-            icon: Symbols.verified,
-            onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.aprobado),
-          ),
-          // Una solicitud pendiente solo se podía aprobar o dejar ahí para
-          // siempre: no había forma de decirle que no. Sin esto `rechazado` es
-          // un estado que la base contempla y la app nunca puede alcanzar.
-          if (c.aprobacion == EstadoAprobacion.pendiente) ...[
-            const SizedBox(height: MySpacing.sm),
-            MyBoton(
-              label: 'No aprobar',
-              icon: Symbols.do_not_disturb_on,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MyBoton(
+              label: 'Suspender cuenta',
+              icon: Symbols.block,
               tipo: MyBotonTipo.peligro,
-              onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.rechazado),
+              onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.suspendido),
             ),
-          ],
-        ],
+          )
+        else
+          Wrap(
+            spacing: MySpacing.xs,
+            runSpacing: MySpacing.xs,
+            children: [
+              MyBoton(
+                label: c.aprobacion == EstadoAprobacion.pendiente ? 'Aprobar y habilitar' : 'Reactivar cuenta',
+                icon: Symbols.verified,
+                onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.aprobado),
+              ),
+              if (c.aprobacion == EstadoAprobacion.pendiente)
+                MyBoton(
+                  label: 'No aprobar',
+                  icon: Symbols.do_not_disturb_on,
+                  tipo: MyBotonTipo.peligro,
+                  onPressed: () => _cambiar(context, ref, c, EstadoAprobacion.rechazado),
+                ),
+            ],
+          ),
       ],
-    );
-  }
-}
-
-/// Rótulo de un grupo de la ficha.
-class _Titulo extends StatelessWidget {
-  const _Titulo(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: MySpacing.xs),
-      child: Text(texto, style: MyType.headlineSm),
     );
   }
 }

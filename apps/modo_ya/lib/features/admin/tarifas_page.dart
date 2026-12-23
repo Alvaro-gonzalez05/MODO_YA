@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
@@ -210,6 +211,8 @@ class _AdminTarifasPageState extends ConsumerState<AdminTarifasPage> {
         ];
 
         return MyPagina(
+          volver: () => context.go('/admin/ajustes'),
+          conDock: false,
           rotulo: 'Configuración',
           titulo: 'Tarifas y reglas',
           bajada: 'Se aplican a los envíos nuevos al instante, sin actualizar la app',

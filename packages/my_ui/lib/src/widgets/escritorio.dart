@@ -63,6 +63,7 @@ class MyPagina extends StatelessWidget {
         rotulo: conRotulo ? rotulo : null,
         bajada: conRotulo ? bajada : bajada ?? rotulo,
         volver: volver,
+        botones: MyConCabeceraAmarilla.botonesEn(context),
       );
       final extra = enCabecera;
       return MyPantallaAmarilla(

@@ -27,7 +27,7 @@ class _AdminPromocionesPageState extends ConsumerState<AdminPromocionesPage> {
     final promos = ref.watch(promocionesDeTodosProvider);
 
     return MyPagina(
-      volver: () => context.go('/admin/locales'),
+      volver: () => context.go('/admin/ajustes'),
       rotulo: 'Locales',
       titulo: 'Promociones',
       bajada: 'Los descuentos que cada local puso en su menú. Los pone y los saca el local.',

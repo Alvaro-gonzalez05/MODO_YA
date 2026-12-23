@@ -13,7 +13,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
-import 'package:modo_ya/features/admin/liquidaciones_page.dart';
+import 'package:modo_ya/features/admin/ajustes_page.dart';
+
+import 'soporte.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,25 +44,25 @@ void main() {
 
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        pendientesComerciosProvider.overrideWith((ref, _) => Stream.value(const [])),
-        pendientesRidersProvider.overrideWith((ref, _) => Stream.value(const [])),
-        historialLiquidacionesProvider.overrideWith((ref) => Stream.value(const [])),
+        ...panelSinBase(),
+        tarifarioProvider.overrideWith((ref) => Stream.value(null)),
+        cartelesProvider.overrideWith((ref) => Stream.value(const [])),
         avisosMercadoPagoProvider.overrideWith((ref) => Stream.value(avisos)),
       ],
       child: MaterialApp(
         theme: MyTheme.claro,
-        home: const Scaffold(body: LiquidacionesPage()),
+        home: const Scaffold(body: AjustesPage()),
       ),
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(MyBoton, 'Avisos de Mercado Pago'));
+    await tester.tap(find.text('Mercado Pago'));
     await tester.pumpAndSettle();
   }
 
-  // Antes colgaba de la pantalla de cobros, que salió con el pago en efectivo:
-  // si se va con ella, el buzón vuelve a quedar sin pantalla.
-  testWidgets('se llega desde Liquidaciones', (tester) async {
+  // Colgó de la pantalla de cobros y después de Liquidaciones: si se va con la
+  // que lo tiene, el buzón vuelve a quedar sin pantalla.
+  testWidgets('se llega desde Ajustes', (tester) async {
     await abrir(tester, [aviso]);
 
     expect(find.text('order.failed'), findsOneWidget);

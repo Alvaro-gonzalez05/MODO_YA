@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import 'piezas.dart';
 
 /// Cómo se muestra cada pregunta del formulario de la landing. Las que no
 /// están acá se muestran con la clave tal cual; las de `null` no se muestran.
@@ -24,72 +26,92 @@ const _rotulos = <String, String?>{
   'mayor_y_contacto': null,
 };
 
-/// Los locales o riders que se pre-inscribieron en la landing y esperan que
-/// la administración los contacte. Si no hay ninguna no ocupa lugar.
-class PreinscripcionesWeb extends ConsumerStatefulWidget {
-  const PreinscripcionesWeb({super.key, required this.tipo});
+/// Los que se anotaron en la web y nadie contactó todavía, en renglones. Si no
+/// hay ninguno no ocupa lugar.
+class QuierenSumarse extends ConsumerWidget {
+  const QuierenSumarse({super.key, required this.tipo});
 
   final TipoPreinscripcion tipo;
 
   @override
-  ConsumerState<PreinscripcionesWeb> createState() => _PreinscripcionesWebState();
-}
-
-class _PreinscripcionesWebState extends ConsumerState<PreinscripcionesWeb> {
-  var _verAtendidas = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final todas = (ref.watch(preinscripcionesProvider).value ?? const <Preinscripcion>[])
-        .where((p) => p.tipo == widget.tipo)
+        .where((p) => p.tipo == tipo)
         .toList();
     if (todas.isEmpty) return const SizedBox.shrink();
-
     final pendientes = todas.where((p) => p.estado == EstadoPreinscripcion.pendiente).toList();
-    final atendidas = todas.where((p) => p.estado != EstadoPreinscripcion.pendiente).toList();
-    final esLocal = widget.tipo == TipoPreinscripcion.local;
-    final titulo = switch (pendientes.length) {
-      0 => esLocal ? 'Pre-inscripciones de locales' : 'Pre-inscripciones de riders',
-      1 => esLocal ? '1 local se pre-inscribió' : '1 rider se pre-inscribió',
-      final n => esLocal ? '$n locales se pre-inscribieron' : '$n riders se pre-inscribieron',
-    };
+    final atendidas = todas.length - pendientes.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MySectionHeader(
-          title: titulo,
-          subtitle: pendientes.isEmpty
-              ? 'Desde la página web. Ya contactaste a todos.'
-              : 'Desde la página web: esperan que los contactes por WhatsApp',
-        ),
-        const SizedBox(height: MySpacing.sm),
-        for (final p in pendientes) ...[
-          _Tarjeta(p: p),
-          const SizedBox(height: MySpacing.sm),
+        if (pendientes.isNotEmpty) ...[
+          TituloPanel('Quieren sumarse', cuantos: pendientes.length, arriba: 0),
+          ListaPanel(
+            children: [
+              for (final p in pendientes)
+                FilaPanel(
+                  icono: Symbols.language,
+                  titulo: p.nombre,
+                  detalle: 'Se anotó en la web ${Formato.haceCuanto(p.creadoEn)}',
+                  onTap: () => mostrarPreinscripcion(context, p),
+                ),
+            ],
+          ),
         ],
-        if (atendidas.isNotEmpty) ...[
+        if (atendidas > 0)
           Align(
             alignment: Alignment.centerLeft,
             child: MyBoton(
-              label: _verAtendidas
-                  ? 'Ocultar las ya atendidas'
-                  : (atendidas.length == 1 ? 'Ver 1 ya atendida' : 'Ver ${atendidas.length} ya atendidas'),
-              icon: _verAtendidas ? Symbols.expand_less : Symbols.expand_more,
+              label: atendidas == 1 ? 'Ver el que ya contactaste' : 'Ver los $atendidas que ya contactaste',
               tipo: MyBotonTipo.texto,
-              onPressed: () => setState(() => _verAtendidas = !_verAtendidas),
+              onPressed: () => mostrarHojaLateral(
+                context,
+                titulo: 'Se anotaron en la web',
+                builder: (_) => _Atendidas(tipo: tipo),
+              ),
             ),
           ),
-          if (_verAtendidas)
-            for (final p in atendidas) ...[
-              const SizedBox(height: MySpacing.sm),
-              _Tarjeta(p: p),
-            ],
-        ],
         const SizedBox(height: MySpacing.md),
       ],
     );
   }
+}
+
+class _Atendidas extends ConsumerWidget {
+  const _Atendidas({required this.tipo});
+
+  final TipoPreinscripcion tipo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final p in ref.watch(preinscripcionesProvider).value ?? const <Preinscripcion>[])
+            if (p.tipo == tipo && p.estado != EstadoPreinscripcion.pendiente) ...[
+              _Tarjeta(p: p),
+              const SizedBox(height: MySpacing.sm),
+            ],
+        ],
+      );
+}
+
+/// Uno que se anotó en la web: sus datos, escribirle y sumarlo.
+Future<void> mostrarPreinscripcion(BuildContext context, Preinscripcion p) => mostrarHojaLateral(
+      context,
+      titulo: p.tipo == TipoPreinscripcion.local ? 'Quiere sumar su local' : 'Quiere ser rider',
+      builder: (_) => _EnVivo(p: p),
+    );
+
+/// Con el estado al día: marcarla desde acá la cambia sin cerrar la hoja.
+class _EnVivo extends ConsumerWidget {
+  const _EnVivo({required this.p});
+
+  final Preinscripcion p;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      _Tarjeta(p: ref.watch(preinscripcionesProvider).value?.where((x) => x.id == p.id).firstOrNull ?? p);
 }
 
 class _Tarjeta extends ConsumerStatefulWidget {
@@ -118,16 +140,19 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
     }
   }
 
-  void _whatsapp() {
-    final numero = p.whatsapp.replaceAll(RegExp(r'\D'), '');
-    final destino = numero.startsWith('54') ? numero : '549$numero';
-    final saludo = p.tipo == TipoPreinscripcion.local
-        ? '¡Hola! Te escribimos de MODO YA por la pre-inscripción de ${p.nombre}.'
-        : '¡Hola ${p.nombre.split(' ').first}! Te escribimos de MODO YA por tu pre-inscripción como rider.';
-    launchUrl(
-      Uri.parse('https://wa.me/$destino?text=${Uri.encodeComponent(saludo)}'),
-      mode: LaunchMode.externalApplication,
-    );
+  void _whatsapp() => escribirPorWhatsApp(
+        context,
+        p.whatsapp,
+        p.tipo == TipoPreinscripcion.local
+            ? '¡Hola! Te escribimos de MODO YA por la pre-inscripción de ${p.nombre}.'
+            : '¡Hola ${p.nombre.split(' ').first}! Te escribimos de MODO YA por tu pre-inscripción como rider.',
+      );
+
+  /// Al alta con lo que ya escribió en la web, para no volver a tipearlo.
+  void _sumar() {
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.go(p.tipo == TipoPreinscripcion.local ? '/admin/locales/nuevo' : '/admin/riders/nuevo', extra: p);
   }
 
   @override
@@ -180,8 +205,12 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
               ),
           ],
           const SizedBox(height: MySpacing.sm),
+          if (p.estado != EstadoPreinscripcion.descartada) ...[
+            MyBoton(label: 'Sumarlo a MODO YA', icon: Symbols.add, onPressed: _sumar),
+            const SizedBox(height: MySpacing.xs),
+          ],
           Wrap(
-            alignment: WrapAlignment.end,
+            alignment: WrapAlignment.start,
             spacing: MySpacing.xs,
             runSpacing: MySpacing.xs,
             children: [
@@ -201,6 +230,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
                 MyBoton(
                   label: 'Ya lo contacté',
                   icon: Symbols.check,
+                  tipo: MyBotonTipo.secundario,
                   onPressed: _trabajando ? null : () => _marcar(EstadoPreinscripcion.contactada),
                 ),
               ] else ...[

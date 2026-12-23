@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
 import 'package:my_core/my_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -13,13 +16,14 @@ import 'package:printing/printing.dart';
 ///
 /// Vive en `my_ui` y no en la app de administración porque el rider y el local
 /// bajan su propio comprobante con este mismo código.
-Future<void> guardarHojaEnPdf(HojaDeLiquidacion hoja) async {
+/// Las letras se pueden pasar para armarlo sin internet (las pruebas).
+Future<Uint8List> hojaEnPdf(HojaDeLiquidacion hoja, {pw.Font? base, pw.Font? negrita}) async {
   final doc = pw.Document(title: 'Liquidación ${hoja.titular}');
 
   // Las fuentes se empaquetan desde Google Fonts: el PDF no puede depender de
   // lo que tenga instalado quien lo abre.
-  final base = await PdfGoogleFonts.interRegular();
-  final negrita = await PdfGoogleFonts.interSemiBold();
+  base ??= await PdfGoogleFonts.interRegular();
+  negrita ??= await PdfGoogleFonts.interSemiBold();
 
   final amarillo = PdfColor.fromInt(0xFFFFC107);
   final gris = PdfColor.fromInt(0xFF6B7280);
@@ -122,7 +126,29 @@ Future<void> guardarHojaEnPdf(HojaDeLiquidacion hoja) async {
     ),
   );
 
-  // `sharePdf` resuelve cada plataforma: en Android abre el menú de compartir,
-  // en Windows y en la web lo baja.
-  await Printing.sharePdf(bytes: await doc.save(), filename: '${hoja.archivo}.pdf');
+  return doc.save();
 }
+
+/// Lo baja. `sharePdf` resuelve cada plataforma: en Android abre el menú de
+/// compartir, en Windows y en la web lo guarda.
+Future<void> guardarHojaEnPdf(HojaDeLiquidacion hoja) async =>
+    Printing.sharePdf(bytes: await hojaEnPdf(hoja), filename: '${hoja.archivo}.pdf');
+
+/// Lo muestra en pantalla tal cual va a salir, con imprimir y compartir al pie.
+/// Para mirarlo antes de mandarlo no hace falta bajarlo.
+Future<void> verHojaEnPdf(BuildContext context, HojaDeLiquidacion hoja) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(hoja.titular)),
+          body: PdfPreview(
+            build: (_) => hojaEnPdf(hoja),
+            pdfFileName: '${hoja.archivo}.pdf',
+            canChangeOrientation: false,
+            canChangePageFormat: false,
+            canDebug: false,
+          ),
+        ),
+      ),
+    );

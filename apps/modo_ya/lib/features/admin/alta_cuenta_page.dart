@@ -16,9 +16,12 @@ import '../../comun/credenciales.dart';
 /// nueva se la da la administración desde su ficha. La contraseña siempre sale
 /// al azar y se muestra una sola vez.
 class AltaCuentaPage extends ConsumerStatefulWidget {
-  const AltaCuentaPage({super.key, required this.esLocal});
+  const AltaCuentaPage({super.key, required this.esLocal, this.desde});
 
   final bool esLocal;
+
+  /// El que se anotó en la web: sus datos ya vienen puestos.
+  final Preinscripcion? desde;
 
   @override
   ConsumerState<AltaCuentaPage> createState() => _AltaCuentaPageState();
@@ -26,11 +29,11 @@ class AltaCuentaPage extends ConsumerStatefulWidget {
 
 class _AltaCuentaPageState extends ConsumerState<AltaCuentaPage> {
   final _form = GlobalKey<FormState>();
-  final _nombre = TextEditingController();
-  final _telefono = TextEditingController();
-  final _calle = TextEditingController();
+  late final _nombre = TextEditingController(text: widget.desde?.nombre);
+  late final _telefono = TextEditingController(text: widget.desde?.whatsapp);
+  late final _calle = TextEditingController(text: widget.desde?.datos['direccion']);
   final _referencia = TextEditingController();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.desde?.email);
 
   Rubro? _rubro;
   LatLng? _ubicacion;
@@ -97,6 +100,14 @@ class _AltaCuentaPageState extends ConsumerState<AltaCuentaPage> {
 
       ref.invalidate(todosLosComerciosProvider);
       ref.invalidate(todosLosRepartidoresProvider);
+      if (widget.desde case final web?) {
+        // Ya tiene cuenta: que no siga en la lista de los que esperan. Si esto
+        // falla la cuenta está creada igual, y se puede marcar a mano.
+        try {
+          await ref.read(preinscripcionesRepositoryProvider).marcar(web.id, EstadoPreinscripcion.contactada);
+          ref.invalidate(preinscripcionesProvider);
+        } catch (_) {}
+      }
       if (!mounted) return;
       await mostrarCredenciales(
         context,
@@ -105,7 +116,7 @@ class _AltaCuentaPageState extends ConsumerState<AltaCuentaPage> {
         esRider: !widget.esLocal,
         telefono: _telefono.text,
       );
-      if (mounted) context.pop();
+      if (mounted) context.go(widget.esLocal ? '/admin/locales' : '/admin/riders');
     } catch (e) {
       if (mounted) mostrarError(context, e);
     }
@@ -283,7 +294,7 @@ class _AltaCuentaPageState extends ConsumerState<AltaCuentaPage> {
     return Form(
       key: _form,
       child: MyPagina(
-        volver: () => context.pop(),
+        volver: () => context.go(widget.esLocal ? '/admin/locales' : '/admin/riders'),
         rotulo: esLocal ? 'Locales' : 'Riders',
         titulo: esLocal ? 'Nuevo local' : 'Nuevo rider',
         bajada: 'La cuenta queda aprobada y lista para usar',

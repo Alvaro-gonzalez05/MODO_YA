@@ -1,10 +1,12 @@
-// El resumen de la administración, sin base.
+// El inicio de la administración, sin base.
 //
-// Existe por un error concreto: el panel leía sus consultas con
-// `.value ?? const []`, así que una consulta caída se veía igual que una sin
-// datos — ceros y un cartel verde diciendo "Todo en orden". Estas pruebas
-// fijan que un error se vea como error y que el "Todo en orden" solo salga
-// cuando todas las consultas contestaron.
+// Existe por dos errores concretos:
+//
+// - El panel leía sus consultas con `.value ?? const []`, así que una consulta
+//   caída se veía igual que una sin datos: ceros y un cartel verde. Un error se
+//   tiene que ver como error, y el verde solo salir cuando contestaron todas.
+// - Había tres locales que no podían vender (sin horarios, sin productos) y
+//   ocho papeles sin mirar, y el inicio decía que no había nada pendiente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +42,11 @@ void main() {
     Stream<List<Envio>>? envios,
     Stream<List<Preinscripcion>>? preinscripciones,
     Stream<List<Pedido>>? pedidos,
+    Map<String, EstadoDeLocal> estados = const {},
+    List<DevolucionTrabada> trabadas = const [],
+    List<AbandonoDeEnvio> abandonos = const [],
   }) => [
+    ...panelSinBase(estados: estados, trabadas: trabadas, abandonos: abandonos),
     todosLosPedidosProvider.overrideWith((ref) => pedidos ?? Stream.value(const [])),
     todosLosComerciosProvider.overrideWith((ref) => comercios ?? Stream.value(const [])),
     todosLosRepartidoresProvider.overrideWith((ref) => riders ?? Stream.value(const [])),
@@ -48,8 +54,10 @@ void main() {
     preinscripcionesProvider.overrideWith((ref) => preinscripciones ?? Stream.value(const [])),
   ];
 
+  const verde = 'No hay nada para resolver.';
+
   group('Cuando una consulta falla', () {
-    testWidgets('se ve el error y se puede reintentar, no "Todo en orden"', (tester) async {
+    testWidgets('se ve el error y se puede reintentar, no que está todo bien', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: consultas(envios: Stream.error(const ErrorModoYa('Sin conexión.'))),
@@ -60,10 +68,7 @@ void main() {
 
       expect(find.text('No pudimos cargar esto'), findsOneWidget);
       expect(find.text('Reintentar'), findsOneWidget);
-      expect(find.textContaining('Todo en orden'), findsNothing);
-      // Lo peor del error anterior: los numeros en cero como si fueran ciertos.
-      // El rotulo del indicador va en mayusculas (MyKpi).
-      expect(find.text('ENVÍOS EN LA CALLE'), findsNothing);
+      expect(find.text(verde), findsNothing);
     });
 
     testWidgets('alcanza con que falle una', (tester) async {
@@ -73,7 +78,7 @@ void main() {
         consultas(envios: Stream.error(const ErrorModoYa('x'))),
         consultas(preinscripciones: Stream.error(const ErrorModoYa('x'))),
       ]) {
-        await tester.pumpWidget(ProviderScope(overrides: override, child: app(const DashboardPage())));
+        await tester.pumpWidget(ProviderScope(key: UniqueKey(), overrides: override, child: app(const DashboardPage())));
         await tester.pumpAndSettle();
 
         expect(find.text('No pudimos cargar esto'), findsOneWidget);
@@ -81,134 +86,123 @@ void main() {
     });
   });
 
-  group('Cuando todas contestan', () {
-    testWidgets('sin nada pendiente dice que esta todo en orden', (tester) async {
-      await tester.pumpWidget(ProviderScope(overrides: consultas(), child: app(const DashboardPage())));
-      await tester.pumpAndSettle();
+  const local = Comercio(
+    id: 'c2',
+    nombre: 'Heladería del Sur',
+    rubro: 'Heladería',
+    direccion: Direccion(calle: 'Saturnino Torres 300', lat: -35.47, lng: -69.58),
+    telefono: '2604111222',
+    aprobacion: EstadoAprobacion.aprobado,
+  );
 
-      expect(find.textContaining('Todo en orden'), findsOneWidget);
-      expect(find.text('No pudimos cargar esto'), findsNothing);
-      expect(find.text('ENVÍOS EN LA CALLE'), findsOneWidget);
-    });
-
-    testWidgets('ya no habla de pedidos por cobrar', (tester) async {
-      // Era de cuando se pagaba en efectivo: desde 0058 el cobro lo acredita
-      // Mercado Pago y no hay nada que registrar a mano.
-      await tester.pumpWidget(ProviderScope(overrides: consultas(), child: app(const DashboardPage())));
-      await tester.pumpAndSettle();
-
-      expect(find.text('PEDIDOS POR COBRAR'), findsNothing);
-      expect(find.textContaining('sin cobrar'), findsNothing);
-    });
-  });
-
-  // Antes cada tarjeta y cada aviso mandaba a otra sección, y ahí había que
-  // volver a buscar de qué se hablaba. Sin GoRouter en la prueba, un
-  // `context.go` revienta: si pasa, es que volvió a navegar en vez de abrir en
-  // el lugar.
-  group('Lo que se toca se abre en el lugar', () {
-    final envio = Envio(
-      id: 'e1',
-      codigo: 'MY-0042',
-      comercioId: 'c1',
-      comercioNombre: 'Pizzería Don Luis',
-      origen: const Direccion(calle: 'San Martín 100'),
-      destino: const Direccion(calle: 'Rufino Ortega 455'),
-      cliente: const DatosCliente(nombre: 'Ana', telefono: '2604000000'),
-      cotizacion: const Cotizacion(distanciaKm: 2.3, gananciaRepartidor: 3500, comision: 700),
-      quienPaga: QuienPaga.cliente,
-      estado: EstadoEnvio.asignado,
-      creadoEn: DateTime(2026, 10, 27, 20),
-      repartidorNombre: 'Juan Pérez',
-    );
-
-    const sinUbicacion = Comercio(
-      id: 'c2',
-      nombre: 'Heladería del Sur',
-      rubro: 'Heladería',
-      direccion: Direccion(calle: 'Saturnino Torres 300'),
-      telefono: '2604111222',
-      aprobacion: EstadoAprobacion.aprobado,
-    );
-
-    Future<void> mostrar(WidgetTester tester, Size tamanio) async {
+  for (final (formato, tamanio) in anchos) {
+    testWidgets('sin nada pendiente lo dice, y cómo viene el día ($formato)', (tester) async {
       enPantalla(tester, tamanio);
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            ...consultas(envios: Stream.value([envio]), comercios: Stream.value(const [sinUbicacion])),
-            usuarioDeCuentaProvider.overrideWith((ref, _) async => 'heladeria.del.sur@modoya.app'),
-          ],
+          overrides: consultas(
+            comercios: Stream.value(const [local]),
+            estados: const {'c2': EstadoDeLocal(conHorarios: true, productos: 8)},
+          ),
           child: app(const DashboardPage()),
         ),
       );
       await tester.pumpAndSettle();
-    }
 
-    for (final (formato, tamanio) in anchos) {
-      testWidgets('un envío en curso abre su ficha ($formato)', (tester) async {
-        await sinLaAtribucionDelMapa(() async {
-          await mostrar(tester, tamanio);
+      expect(find.text(verde), findsOneWidget);
+      expect(find.text(r'$184.300'), findsOneWidget);
+      expect(find.text('vendido en 12 pedidos'), findsOneWidget);
+    });
 
-          final fila = find.text('MY-0042');
-          await tester.ensureVisible(fila);
-          await tester.pumpAndSettle();
-          await tester.tap(fila);
-          await tester.pumpAndSettle();
-
-          expect(find.text('Cancelar envío'), findsOneWidget);
-          expect(find.text('Juan Pérez'), findsWidgets);
-        });
-      });
-
-      testWidgets('un local sin ubicación abre su ficha ($formato)', (tester) async {
-        await sinLaAtribucionDelMapa(() async {
-          await mostrar(tester, tamanio);
-
-          final boton = find.widgetWithText(MyBoton, 'Ver local');
-          await tester.ensureVisible(boton);
-          await tester.pumpAndSettle();
-          await tester.tap(boton);
-          await tester.pumpAndSettle();
-
-          expect(find.text('Suspender cuenta'), findsOneWidget);
-          expect(find.text('heladeria.del.sur@modoya.app'), findsOneWidget);
-        });
-      });
-    }
-
-    testWidgets('una pre-inscripción de la web se ve sin salir del resumen', (tester) async {
+    testWidgets('un local que no puede vender está en la lista y se abre ahí ($formato)', (tester) async {
       await sinLaAtribucionDelMapa(() async {
-        enPantalla(tester, const Size(360, 800));
+        enPantalla(tester, tamanio);
         await tester.pumpWidget(
           ProviderScope(
-            overrides: consultas(
-              preinscripciones: Stream.value([
-                Preinscripcion(
-                  id: 'p1',
-                  tipo: TipoPreinscripcion.rider,
-                  nombre: 'Lucas Gómez',
-                  whatsapp: '2604999888',
-                  estado: EstadoPreinscripcion.pendiente,
-                  creadoEn: DateTime(2026, 10, 26),
-                  datos: const {'vehiculo': 'Moto'},
-                ),
-              ]),
-            ),
+            overrides: [
+              ...consultas(
+                comercios: Stream.value(const [local]),
+                estados: const {'c2': EstadoDeLocal(conHorarios: false, productos: 0)},
+              ),
+              usuarioDeCuentaProvider.overrideWith((ref, _) async => 'heladeria.del.sur@modoya.app'),
+            ],
             child: app(const DashboardPage()),
           ),
         );
         await tester.pumpAndSettle();
 
-        final boton = find.widgetWithText(MyBoton, 'Ver');
-        await tester.ensureVisible(boton);
+        expect(find.text(verde), findsNothing);
+        expect(find.text('Le falta: horarios, productos'), findsOneWidget);
+
+        final fila = find.text('Heladería del Sur todavía no puede vender');
+        await tester.ensureVisible(fila);
         await tester.pumpAndSettle();
-        await tester.tap(boton);
+        await tester.tap(fila);
         await tester.pumpAndSettle();
 
-        expect(find.text('Lucas Gómez'), findsOneWidget);
-        expect(find.widgetWithText(MyBoton, 'Ya lo contacté'), findsOneWidget);
+        expect(find.text('Le falta para vender'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Avisarle qué le falta'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Llamar'), findsOneWidget);
+        expect(find.text('Suspender cuenta'), findsOneWidget);
       });
     });
+  }
+
+  testWidgets('lo que salió mal y el que se bajó también están', (tester) async {
+    enPantalla(tester, const Size(360, 800));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: consultas(
+          trabadas: const [(pedidoId: 'p', codigo: 'MY-1', cliente: 'Leo', monto: 9800)],
+          abandonos: [
+            AbandonoDeEnvio.fromRow({
+              'id': 'a',
+              'envio_id': 'e',
+              'repartidor_id': 'r',
+              'rider': 'Bruno',
+              'motivo': 'Se me pinchó la rueda',
+              'creado_en': DateTime.now().toIso8601String(),
+              'ya_cobrado': false,
+            }),
+          ],
+        ),
+        child: app(const DashboardPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Una devolución no salió'), findsOneWidget);
+    expect(find.text('Bruno se bajó de un envío'), findsOneWidget);
+    expect(find.text('Se me pinchó la rueda'), findsOneWidget);
+  });
+
+  testWidgets('el que se anotó en la web se ve y se suma sin salir del inicio', (tester) async {
+    enPantalla(tester, const Size(360, 800));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: consultas(
+          preinscripciones: Stream.value([
+            Preinscripcion(
+              id: 'p1',
+              tipo: TipoPreinscripcion.rider,
+              nombre: 'Lucas Gómez',
+              whatsapp: '2604999888',
+              estado: EstadoPreinscripcion.pendiente,
+              creadoEn: DateTime(2026, 10, 26),
+              datos: const {'vehiculo': 'Moto'},
+            ),
+          ]),
+        ),
+        child: app(const DashboardPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lucas Gómez quiere sumarse'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lucas Gómez'), findsOneWidget);
+    expect(find.widgetWithText(MyBoton, 'Sumarlo a MODO YA'), findsOneWidget);
+    expect(find.widgetWithText(MyBoton, 'Ya lo contacté'), findsOneWidget);
   });
 }

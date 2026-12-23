@@ -66,10 +66,17 @@ void main() {
     pedido('0004', EstadoPedido.cancelado, motivo: 'Se nos cortó la luz'),
   ];
 
-  Future<void> mostrar(WidgetTester tester, Size tamanio, Widget pantalla) async {
+  Future<void> mostrar(
+    WidgetTester tester,
+    Size tamanio,
+    Widget pantalla, {
+    PagoDePedido? pago,
+    List<Envio> envios = const [],
+  }) async {
     enPantalla(tester, tamanio);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...panelSinBase(pago: pago, envios: envios),
         todosLosPedidosProvider.overrideWith((ref) => Stream.value(todos)),
         enviosActivosProvider.overrideWith((ref) => Stream.value(const [])),
         todosLosComerciosProvider.overrideWith((ref) => Stream.value(const [])),
@@ -88,53 +95,96 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Envio envio(String id, EstadoEnvio estado) => Envio(
+        id: id,
+        codigo: 'EN-$id',
+        comercioId: 'c1',
+        comercioNombre: 'Heladería del Sur',
+        origen: const Direccion(calle: 'Rivadavia 20'),
+        destino: const Direccion(calle: 'Villegas 120'),
+        cliente: const DatosCliente(nombre: 'Rosa', telefono: '2604000001'),
+        cotizacion: const Cotizacion(distanciaKm: 1.1, gananciaRepartidor: 3000, comision: 550),
+        quienPaga: QuienPaga.cliente,
+        estado: estado,
+        creadoEn: ahora.subtract(const Duration(minutes: 40)),
+        repartidorNombre: 'Sofía',
+      );
+
   for (final (formato, tamanio) in anchos) {
     group('En $formato', () {
-      testWidgets('tocar un pedido abre su ficha con el recorrido y el cancelar', (tester) async {
+      testWidgets('tocar un pedido abre su ficha con los pasos y el cancelar', (tester) async {
         await mostrar(tester, tamanio, const AdminPedidosPage());
 
         // "En curso" deja afuera el que espera pago y el cancelado.
-        expect(find.text('MY-0001'), findsOneWidget);
-        expect(find.text('MY-0002'), findsOneWidget);
-        expect(find.text('MY-0003'), findsNothing);
-        expect(find.text('MY-0004'), findsNothing);
+        expect(find.text('En curso (2)'), findsOneWidget);
+        await tocar(tester, find.text('Empanadas La Abuela'));
 
-        await tocar(tester, find.text('MY-0002'));
-
-        expect(find.text('Pedido MY-0002'), findsOneWidget);
-        expect(find.text('RECORRIDO'), findsOneWidget);
-        expect(find.text('El local lo aceptó'), findsOneWidget);
+        expect(find.text('Lo aceptó el local'), findsOneWidget);
+        expect(find.text('¿A quién llamás?'), findsOneWidget);
+        expect(find.byTooltip('Llamar a Juan Pérez'), findsOneWidget);
         expect(find.widgetWithText(MyBoton, 'Cancelar pedido'), findsOneWidget);
       });
 
-      testWidgets('se busca por el teléfono o el nombre de quien llama', (tester) async {
+      testWidgets('se busca por el nombre o el código, esté en curso o no', (tester) async {
         await mostrar(tester, tamanio, const AdminPedidosPage());
 
         await tester.enterText(find.byType(TextField), 'juan');
         await tester.pumpAndSettle();
+        expect(find.text('1 resultado'), findsOneWidget);
+        expect(find.text('Empanadas La Abuela'), findsOneWidget);
 
-        expect(find.text('MY-0002'), findsOneWidget);
-        expect(find.text('MY-0001'), findsNothing);
+        // El cancelado no está en "En curso", y buscándolo aparece igual.
+        await tester.enterText(find.byType(TextField), 'my-0004');
+        await tester.pumpAndSettle();
+        expect(find.text('1 resultado'), findsOneWidget);
       });
 
       testWidgets('un cancelado dice por qué y ya no se puede cancelar', (tester) async {
         await mostrar(tester, tamanio, const AdminPedidosPage());
 
-        await tocar(tester, find.textContaining('Cerrados'));
-        await tocar(tester, find.text('MY-0004'));
+        await tocar(tester, find.text('Cancelados (1)'));
+        await tocar(tester, find.text('Pizzería Don Luis de la Avenida San Martín'));
 
         expect(find.text('Motivo: Se nos cortó la luz'), findsOneWidget);
         expect(find.widgetWithText(MyBoton, 'Cancelar pedido'), findsNothing);
       });
+
+      testWidgets('un envío ya entregado se puede volver a ver', (tester) async {
+        await mostrar(tester, tamanio, const AdminPedidosPage(), envios: [envio('9', EstadoEnvio.entregado)]);
+
+        await tocar(tester, find.text('Entregados (1)'));
+        await tocar(tester, find.text('Heladería del Sur'));
+
+        expect(find.text('Villegas 120'), findsOneWidget);
+        expect(find.text('Sofía'), findsOneWidget);
+        expect(find.widgetWithText(MyBoton, 'Cancelar envío'), findsNothing);
+      });
     });
   }
 
-  testWidgets('El resumen avisa del pedido que el local no acepta', (tester) async {
+  testWidgets('un pedido devuelto dice que se devolvió, no que falta el pago', (tester) async {
+    await mostrar(
+      tester,
+      const Size(360, 800),
+      const AdminPedidosPage(),
+      pago: const PagoDePedido(id: 'pg', monto: 1254200, estado: 'reembolsado', devuelto: 1254200),
+    );
+
+    await tocar(tester, find.text('Cancelados (1)'));
+    await tocar(tester, find.text('Pizzería Don Luis de la Avenida San Martín'));
+
+    expect(find.text(r'Se devolvió todo: $1.254.200'), findsOneWidget);
+    expect(find.text('Pagó'), findsOneWidget);
+    expect(find.widgetWithText(MyBoton, 'Devolver plata'), findsNothing);
+  });
+
+  testWidgets('el inicio avisa del pedido que el local no acepta', (tester) async {
     await sinLaAtribucionDelMapa(() async {
       await mostrar(tester, const Size(1280, 900), const DashboardPage());
 
       // El 0001 lleva 6 minutos pago y sin aceptar.
-      expect(find.textContaining('no acepta el pedido MY-0001'), findsOneWidget);
+      expect(find.text('Pizzería Don Luis de la Avenida San Martín no acepta un pedido'), findsOneWidget);
+      expect(find.textContaining('Después se cancela solo'), findsOneWidget);
     });
   });
 }

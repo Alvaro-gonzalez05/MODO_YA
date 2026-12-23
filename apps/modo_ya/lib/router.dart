@@ -5,11 +5,11 @@ import 'package:my_core/my_core.dart';
 
 import 'comun/cargando_page.dart';
 import 'features/admin/admin_shell.dart';
+import 'features/admin/ajustes_page.dart';
 import 'features/admin/alta_cuenta_page.dart';
 import 'features/admin/carteles_page.dart';
 import 'features/admin/comercios_page.dart';
 import 'features/admin/dashboard_page.dart';
-import 'features/admin/envios_page.dart';
 import 'features/admin/liquidaciones_page.dart';
 import 'features/admin/notificaciones_page.dart';
 import 'features/admin/pedidos_page.dart';
@@ -236,24 +236,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, state, shell) => AdminShell(
           navigationShell: shell,
-          enRaiz: const {'/admin', '/admin/liquidaciones', '/admin/locales', '/admin/riders', '/admin/pedidos', '/admin/envios', '/admin/tarifas', '/admin/carteles', '/admin/notificaciones', '/admin/reclamos'}
-              .contains(state.uri.path),
+          enRaiz: AdminShell.raices.contains(state.uri.path),
         ),
         // Mismo orden que los destinos de AdminShell.
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(path: '/admin', builder: (_, _) => const DashboardPage()),
+            // A donde llevan los avisos de un reclamo. En la app se abren desde
+            // el botón de la cabecera, encima de lo que se esté mirando.
+            GoRoute(path: '/admin/reclamos', builder: (_, _) => const AdminReclamosPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/admin/liquidaciones', builder: (_, _) => const LiquidacionesPage()),
+            GoRoute(path: '/admin/pedidos', builder: (_, _) => const AdminPedidosPage()),
+            // Los envíos están con los pedidos. La ruta queda por los avisos
+            // que ya se mandaron.
+            GoRoute(path: '/admin/envios', redirect: (_, _) => '/admin/pedidos'),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/admin/locales',
               builder: (_, _) => const AdminComerciosPage(),
               routes: [
-                GoRoute(path: 'nuevo', builder: (_, _) => const AltaCuentaPage(esLocal: true)),
-                GoRoute(path: 'promociones', builder: (_, _) => const AdminPromocionesPage()),
+                GoRoute(
+                  path: 'nuevo',
+                  builder: (_, st) => AltaCuentaPage(esLocal: true, desde: st.extra as Preinscripcion?),
+                ),
               ],
             ),
           ]),
@@ -261,26 +268,23 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/admin/riders',
               builder: (_, _) => const AdminRepartidoresPage(),
-              routes: [GoRoute(path: 'nuevo', builder: (_, _) => const AltaCuentaPage(esLocal: false))],
+              routes: [
+                GoRoute(
+                  path: 'nuevo',
+                  builder: (_, st) => AltaCuentaPage(esLocal: false, desde: st.extra as Preinscripcion?),
+                ),
+              ],
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/admin/pedidos', builder: (_, _) => const AdminPedidosPage()),
+            GoRoute(path: '/admin/liquidaciones', builder: (_, _) => const LiquidacionesPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/admin/envios', builder: (_, _) => const AdminEnviosPage()),
-          ]),
-          StatefulShellBranch(routes: [
+            GoRoute(path: '/admin/ajustes', builder: (_, _) => const AjustesPage()),
             GoRoute(path: '/admin/tarifas', builder: (_, _) => const AdminTarifasPage()),
-          ]),
-          StatefulShellBranch(routes: [
             GoRoute(path: '/admin/carteles', builder: (_, _) => const AdminCartelesPage()),
-          ]),
-          StatefulShellBranch(routes: [
             GoRoute(path: '/admin/notificaciones', builder: (_, _) => const AdminNotificacionesPage()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/admin/reclamos', builder: (_, _) => const AdminReclamosPage()),
+            GoRoute(path: '/admin/promociones', builder: (_, _) => const AdminPromocionesPage()),
           ]),
         ],
       ),

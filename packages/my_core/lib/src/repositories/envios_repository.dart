@@ -40,6 +40,16 @@ class EnviosRepository {
             .order('creado_en', ascending: false)),
       );
 
+  /// Los últimos envíos de todos, también los que ya terminaron, para la
+  /// administración. Con los de los pedidos adentro: el que busca "¿quién
+  /// llevó esto?" no sabe si fue un pedido, un mandado o un rider suelto.
+  Stream<List<Envio>> watchTodos() => enVivo(
+        canal: 'envios-admin',
+        tablas: const ['envios'],
+        leer: () async =>
+            _lista(await _db.from('v_envios').select().order('creado_en', ascending: false).limit(300)),
+      );
+
   Stream<List<Envio>> watchDelRepartidor(String repartidorId) => enVivo(
         canal: 'envios-rider',
         tablas: const ['envios'],

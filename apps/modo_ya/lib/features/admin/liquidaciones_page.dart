@@ -5,10 +5,10 @@ import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import '../../comun/formulario_emergente.dart';
-import 'avisos_mp.dart';
 import 'hoja_de_liquidacion.dart';
+import 'piezas.dart';
 
-/// Liquidaciones: qué le queda a cada local y a cada rider en un período.
+/// Plata: a quién hay que pagarle ahora, y cuánto.
 ///
 /// La plata la cobra MODO YA (tarjeta en la app) o la junta el rider (el
 /// efectivo de los mandados). Acá se arma el reparto:
@@ -17,8 +17,10 @@ import 'hoja_de_liquidacion.dart';
 ///           − mensualidad − publicidad − ajustes
 ///   Rider = lo que ganó − el efectivo que cobró y todavía no rindió
 ///
-/// Al cerrar una liquidación, esos pedidos y envíos quedan marcados: no se
-/// pueden pagar dos veces.
+/// Antes había que elegir un período, buscar a cada uno, "cerrar" la
+/// liquidación y después marcarla pagada. Ahora cada local tiene acordado cada
+/// cuánto se le paga (0085), así que la pantalla ya sabe a quién le toca, y
+/// "Ya le pagué" hace las dos cosas.
 class LiquidacionesPage extends ConsumerStatefulWidget {
   const LiquidacionesPage({super.key});
 
@@ -26,480 +28,395 @@ class LiquidacionesPage extends ConsumerStatefulWidget {
   ConsumerState<LiquidacionesPage> createState() => _LiquidacionesPageState();
 }
 
-enum _Vista { locales, riders, historial }
+enum _Vista { ahora, despues, pagadas }
 
-class _LiquidacionesPageState extends ConsumerState<LiquidacionesPage> {
-  var _vista = _Vista.locales;
-  // Cómo se cuentan las semanas y los meses vive en `my_core`: el rider y el
-  // local miran los mismos períodos desde sus pantallas.
-  var _rango = RangoDePeriodo.estaSemana;
+/// La cuenta de un local o de un rider, hasta [hasta].
+class _Cuenta {
+  const _Cuenta.local(PendienteComercio this.local, {required this.hasta, required this.toca, required this.proximo})
+      : rider = null;
+  const _Cuenta.rider(PendienteRider this.rider, {required this.hasta, required this.toca, required this.proximo})
+      : local = null;
 
-  @override
-  Widget build(BuildContext context) {
-    final (desde, hasta) = _rango.periodo;
-    final periodo = (desde: desde, hasta: hasta);
-    final locales = ref.watch(pendientesComerciosProvider(periodo));
-    final riders = ref.watch(pendientesRidersProvider(periodo));
+  final PendienteComercio? local;
+  final PendienteRider? rider;
+  final DateTime hasta;
 
-    return MyPagina(
-      rotulo: 'Dinero',
-      titulo: 'Liquidaciones',
-      bajada: 'Lo que hay que pagarle a cada local y a cada rider',
-      acciones: [
-        // Vivía en la pantalla de cobros, que salió con el pago en efectivo.
-        // Acá es donde se mira la plata: si un local dice que un pedido no le
-        // entró en la liquidación, lo primero es qué dijo Mercado Pago.
-        MyBoton(
-          label: 'Avisos de Mercado Pago',
-          icon: Symbols.inbox,
-          tipo: MyBotonTipo.secundario,
-          onPressed: () => mostrarAvisosDeMercadoPago(context),
-        ),
-      ],
-      children: [
-        MyFiltros<RangoDePeriodo>(
-          opciones: [for (final r in RangoDePeriodo.values) (r, r.rotulo, -1)],
-          seleccionado: _rango,
-          onChanged: (r) => setState(() => _rango = r),
-        ),
-        const SizedBox(height: MySpacing.xs),
-        Text(_rango.texto, style: MyType.bodySm.copyWith(color: MyColors.secondary)),
-        const SizedBox(height: MySpacing.md),
-        MyFiltros<_Vista>(
-          opciones: [
-            (_Vista.locales, 'Locales', locales.value?.length ?? 0),
-            (_Vista.riders, 'Riders', riders.value?.length ?? 0),
-            (_Vista.historial, 'Cerradas', ref.watch(historialLiquidacionesProvider).value?.length ?? 0),
-          ],
-          seleccionado: _vista,
-          onChanged: (v) => setState(() => _vista = v),
-        ),
-        const SizedBox(height: MySpacing.lg),
-        switch (_vista) {
-          _Vista.locales => _Locales(periodo: periodo),
-          _Vista.riders => _Riders(periodo: periodo),
-          _Vista.historial => const _Historial(),
-        },
-      ],
-    );
+  /// Ya se cerró su período. Si no, va juntando hasta [proximo].
+  final bool toca;
+  final DateTime proximo;
+
+  String get id => local?.comercioId ?? rider!.repartidorId;
+  String get nombre => local?.comercio ?? rider!.rider;
+
+  /// Positivo: MODO YA le paga. Negativo: le debe a MODO YA.
+  int get total => local?.total ?? rider!.total;
+
+  String get detalle {
+    final l = local;
+    if (l != null) return l.pedidos == 1 ? '1 pedido' : '${l.pedidos} pedidos';
+    return rider!.envios == 1 ? '1 envío' : '${rider!.envios} envíos';
   }
 }
 
-/// "$12.500 a favor" / "$3.000 en contra", con el color según de qué lado cae.
-class _Saldo extends StatelessWidget {
-  const _Saldo(this.monto);
+/// Desde cuándo se cuenta. Antes del lanzamiento, para que entre todo lo que
+/// todavía no se pagó: si una semana quedó sin pagar, tiene que seguir
+/// apareciendo, no desaparecer porque ya es otra semana.
+final _principio = DateTime(2025);
+
+/// Todas las cuentas sin pagar: las que ya tocan y las que van juntando.
+final _cuentasProvider = Provider.family<AsyncValue<List<_Cuenta>>, DateTime>((ref, hoy) {
+  Periodo hastaEl(DateTime d) => (desde: _principio, hasta: d);
+  final acuerdos = ref.watch(acuerdosDePagoProvider).value ?? const <String, CadaCuanto>{};
+  CadaCuanto cadaDe(String id) => acuerdos[id] ?? CadaCuanto.semana;
+
+  final cerrados = {
+    for (final c in CadaCuanto.values) c: ref.watch(pendientesComerciosProvider(hastaEl(c.cierre(hoy)))),
+  };
+  final localesHoy = ref.watch(pendientesComerciosProvider(hastaEl(hoy)));
+  // Los riders cobran todas las semanas.
+  final cierreRiders = CadaCuanto.semana.cierre(hoy);
+  final ridersCerrado = ref.watch(pendientesRidersProvider(hastaEl(cierreRiders)));
+  final ridersHoy = ref.watch(pendientesRidersProvider(hastaEl(hoy)));
+
+  // El error de una sola se muestra: una lista a medias se lee como "a los
+  // demás no hay que pagarles".
+  final partes = <AsyncValue<Object?>>[...cerrados.values, localesHoy, ridersCerrado, ridersHoy];
+  for (final p in partes) {
+    if (p.hasError && !p.hasValue) return AsyncError(p.error!, p.stackTrace ?? StackTrace.empty);
+  }
+  if (partes.any((p) => !p.hasValue)) return const AsyncLoading();
+
+  final tocan = <_Cuenta>[
+    for (final MapEntry(key: cada, value: lista) in cerrados.entries)
+      for (final p in lista.requireValue)
+        if (cadaDe(p.comercioId) == cada && p.total != 0)
+          _Cuenta.local(p, hasta: cada.cierre(hoy), toca: true, proximo: cada.proximoPago(hoy)),
+    for (final p in ridersCerrado.requireValue)
+      if (p.total != 0)
+        _Cuenta.rider(p, hasta: cierreRiders, toca: true, proximo: CadaCuanto.semana.proximoPago(hoy)),
+  ];
+  final yaEstan = {for (final c in tocan) c.id};
+  return AsyncData([
+    ...tocan..sort((a, b) => b.total.compareTo(a.total)),
+    for (final p in localesHoy.requireValue)
+      if (!yaEstan.contains(p.comercioId) && p.total != 0)
+        _Cuenta.local(p, hasta: hoy, toca: false, proximo: cadaDe(p.comercioId).proximoPago(hoy)),
+    for (final p in ridersHoy.requireValue)
+      if (!yaEstan.contains(p.repartidorId) && p.total != 0)
+        _Cuenta.rider(p, hasta: hoy, toca: false, proximo: CadaCuanto.semana.proximoPago(hoy)),
+  ]);
+});
+
+/// El primer día que entra en una cuenta: el del pedido o el cargo más viejo.
+/// Es lo que va en el papel ("del 14 al 20"), y es exacto: no deja nada afuera
+/// al cerrarla.
+final _primerDiaProvider =
+    FutureProvider.autoDispose.family<DateTime, ({String id, bool esLocal, DateTime hasta})>((ref, c) async {
+  final repo = ref.watch(liquidacionesRepositoryProvider);
+  final fechas = c.esLocal
+      ? [
+          ...(await repo.detalleDeComercio(c.id, _principio, c.hasta)).map((r) => r.entregado),
+          ...(await repo.cargosDelComercio(c.id, _principio, c.hasta)).map((r) => r.fecha),
+        ]
+      : [
+          ...(await repo.detalleDeRider(c.id, _principio, c.hasta)).map((r) => r.entregado),
+          ...(await repo.cargosDelRider(c.id, _principio, c.hasta)).map((r) => r.fecha),
+        ];
+  if (fechas.isEmpty) return c.hasta;
+  final d = fechas.reduce((a, b) => a.isBefore(b) ? a : b);
+  return DateTime(d.year, d.month, d.day);
+});
+
+class _LiquidacionesPageState extends ConsumerState<LiquidacionesPage> {
+  var _vista = _Vista.ahora;
+
+  @override
+  Widget build(BuildContext context) {
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+    final cuentas = ref.watch(_cuentasProvider(hoy));
+
+    return MyPagina(
+      rotulo: 'Lo que se paga',
+      titulo: 'Plata',
+      anchoMaximo: 1200,
+      children: [
+        MyAsync(
+          valor: cuentas,
+          onReintentar: () {
+            ref.invalidate(pendientesComerciosProvider);
+            ref.invalidate(pendientesRidersProvider);
+          },
+          datos: (todas) => MyAsync(
+            valor: ref.watch(historialLiquidacionesProvider),
+            onReintentar: () => ref.invalidate(historialLiquidacionesProvider),
+            datos: (historial) => _contenido(todas, historial),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _contenido(List<_Cuenta> todas, List<Liquidacion> historial) {
+    final tocan = todas.where((c) => c.toca).toList();
+    final despues = todas.where((c) => !c.toca).toList();
+    // Cerradas y sin pagar: quedan de cuando eran dos pasos, o de un corte de
+    // internet justo en el medio.
+    final aMedias = historial.where((l) => !l.pagada && l.total != 0).toList();
+    final pagadas = historial.where((l) => l.pagada).toList();
+    final aPagar = [
+      for (final c in tocan) if (c.total > 0) c.total,
+      for (final l in aMedias) if (l.total > 0) l.total,
+    ];
+
+    final filas = switch (_vista) {
+      _Vista.ahora => [
+          for (final l in aMedias)
+            FilaPanel(
+              iniciales: l.nombre,
+              titulo: l.nombre,
+              detalle: 'Cuenta cerrada, falta marcarla pagada',
+              derecha: _Monto(l.total),
+              onTap: () => _verCerrada(context, ref, l),
+            ),
+          for (final c in tocan) _fila(c, c.total < 0 ? 'Te tiene que dar' : c.detalle),
+        ],
+      _Vista.despues => [
+          for (final c in despues) _fila(c, 'Le toca el ${Formato.fechaCorta(c.proximo)}'),
+        ],
+      _Vista.pagadas => [for (final l in pagadas) FilaDeCerrada(liquidacion: l)],
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(MySpacing.lg),
+          decoration: BoxDecoration(color: const Color(0xFF17150C), borderRadius: BorderRadius.circular(MyRadius.card)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Tenés que pagar ahora', style: MyType.bodyMd.copyWith(color: Colors.white70)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  Formato.pesos(aPagar.fold(0, (s, m) => s + m)),
+                  style: MyType.displayLg.copyWith(color: Colors.white),
+                ),
+              ),
+              Text(
+                switch (aPagar.length) {
+                  0 => 'Estás al día.',
+                  1 => 'A 1 persona.',
+                  final n => 'A $n personas.',
+                },
+                style: MyType.bodyMd.copyWith(color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: MySpacing.md),
+        MyFiltros<_Vista>(
+          seleccionado: _vista,
+          onChanged: (v) => setState(() => _vista = v),
+          opciones: [
+            (_Vista.ahora, 'Toca ahora', tocan.length + aMedias.length),
+            (_Vista.despues, 'Más adelante', despues.length),
+            (_Vista.pagadas, 'Pagadas', pagadas.length),
+          ],
+        ),
+        const SizedBox(height: MySpacing.sm),
+        if (filas.isEmpty)
+          switch (_vista) {
+            _Vista.ahora => const TodoBien('No queda nadie por pagar.'),
+            _Vista.despues => const MyEmptyState(
+                icon: Symbols.savings,
+                title: 'Nadie está juntando',
+                message: 'Cuando un local venda o un rider entregue, va sumando acá.',
+              ),
+            _Vista.pagadas => const MyEmptyState(
+                icon: Symbols.history,
+                title: 'Todavía no pagaste ninguna',
+                message: 'Quedan acá, cada una con su PDF.',
+              ),
+          }
+        else
+          ListaPanel(children: filas),
+      ],
+    );
+  }
+
+  Widget _fila(_Cuenta c, String detalle) => FilaPanel(
+        iniciales: c.nombre,
+        titulo: c.nombre,
+        detalle: detalle,
+        derecha: _Monto(c.total),
+        onTap: () => mostrarHojaLateral(
+          context,
+          titulo: c.local == null ? 'Cuenta del rider' : 'Cuenta del local',
+          builder: (_) => _HojaDeCuenta(cuenta: c),
+        ),
+      );
+}
+
+/// En verde lo que entra: el rider que tiene que rendir, el local que debe.
+class _Monto extends StatelessWidget {
+  const _Monto(this.monto);
 
   final int monto;
 
   @override
-  Widget build(BuildContext context) {
-    final color = monto < 0 ? MyColors.error : MyColors.tertiary;
-    return Text(Formato.pesos(monto), style: MyType.headlineSm.copyWith(color: color));
-  }
-}
-
-/// Cierra la liquidación de un local. Devuelve true si se cerró, para que la
-/// hoja desde donde se cerró se pueda ir: ya no tiene nada pendiente que
-/// mostrar.
-Future<bool> _cerrarComercio(BuildContext context, WidgetRef ref, PendienteComercio p, Periodo periodo) async {
-  final ok = await confirmar(
-    context,
-    titulo: 'Cerrar la liquidación de ${p.comercio}',
-    mensaje: p.total >= 0
-        ? 'Le vas a pagar ${Formato.pesos(p.total)}. Los pedidos y cargos de este período quedan cerrados.'
-        : 'El local te debe ${Formato.pesos(p.total.abs())}. Los pedidos y cargos de este período quedan cerrados.',
-    aceptar: 'Cerrar',
-  );
-  if (!ok) return false;
-  try {
-    await ref.read(liquidacionesRepositoryProvider).cerrarComercio(p.comercioId, periodo.desde, periodo.hasta);
-    if (context.mounted) mostrarAviso(context, 'Liquidación cerrada. Queda en "Cerradas".');
-    return true;
-  } catch (e) {
-    if (context.mounted) mostrarError(context, e);
-    return false;
-  }
-}
-
-Future<bool> _cerrarRider(BuildContext context, WidgetRef ref, PendienteRider p, Periodo periodo) async {
-  final ok = await confirmar(
-    context,
-    titulo: 'Cerrar la liquidación de ${p.rider}',
-    mensaje: p.total >= 0
-        ? 'Le vas a pagar ${Formato.pesos(p.total)} por ${p.envios} envíos.'
-        : 'Cobró ${Formato.pesos(p.efectivo)} en la calle y ganó ${Formato.pesos(p.ganancias)}'
-            '${p.cargos == 0 ? '' : ', con ${Formato.pesos(p.cargos)} de cargos'}'
-            ': tiene que rendirte ${Formato.pesos(p.total.abs())}.',
-    aceptar: 'Cerrar',
-  );
-  if (!ok) return false;
-  try {
-    await ref.read(liquidacionesRepositoryProvider).cerrarRider(p.repartidorId, periodo.desde, periodo.hasta);
-    if (context.mounted) mostrarAviso(context, 'Liquidación cerrada. Queda en "Cerradas".');
-    return true;
-  } catch (e) {
-    if (context.mounted) mostrarError(context, e);
-    return false;
-  }
-}
-
-/// Una fila de la lista en el celular y la tableta: nombre, saldo y el
-/// resumen en un renglón. Tocarla abre la hoja, que es donde están las
-/// acciones; sin botones acá, la tarjeta no se parte en dos en 360 px.
-class _TarjetaLiquidacion extends StatelessWidget {
-  const _TarjetaLiquidacion({required this.nombre, required this.total, required this.resumen, required this.onTap});
-
-  final String nombre;
-  final int total;
-  final String resumen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(nombre, style: MyType.headlineSm, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(width: MySpacing.xs),
-                    _Saldo(total),
-                  ],
-                ),
-                const SizedBox(height: MySpacing.xxs),
-                Text(resumen, style: MyType.bodySm.copyWith(color: MyColors.secondary)),
-              ],
-            ),
-          ),
-          const SizedBox(width: MySpacing.xs),
-          Icon(Symbols.chevron_right, color: MyColors.secondary),
-        ],
-      ),
-    );
-  }
-}
-
-class _Locales extends ConsumerWidget {
-  const _Locales({required this.periodo});
-
-  final Periodo periodo;
-
-  void _abrir(BuildContext context, WidgetRef ref, PendienteComercio p) => mostrarHojaDeComercio(
-        context,
-        p,
-        periodo.desde,
-        periodo.hasta,
-        // Las acciones van en la hoja y no en la fila: se cierra mirando el
-        // renglón por renglón, no un total suelto.
-        acciones: (hoja) => [
-          MyBoton(
-            label: 'Cargos',
-            icon: Symbols.receipt,
-            tipo: MyBotonTipo.texto,
-            onPressed: () => mostrarCargos(hoja, ref, p.comercioId, p.comercio),
-          ),
-          MyBoton(
-            label: 'Cerrar liquidación',
-            icon: Symbols.done_all,
-            onPressed: () async {
-              if (await _cerrarComercio(hoja, ref, p, periodo) && hoja.mounted) Navigator.pop(hoja);
-            },
-          ),
-        ],
+  Widget build(BuildContext context) => Text(
+        Formato.pesos(monto.abs()),
+        style: MyType.headlineSm.copyWith(color: monto < 0 ? MyColors.success : MyColors.onSurface),
       );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pendientes = ref.watch(pendientesComerciosProvider(periodo));
-
-    return MyAsync(
-      valor: pendientes,
-      onReintentar: () => ref.invalidate(pendientesComerciosProvider(periodo)),
-      datos: (lista) {
-        if (lista.isEmpty) {
-          return const MyCard(
-            child: MyEmptyState(
-              icon: Symbols.storefront,
-              title: 'Nada para liquidar',
-              message: 'En este período no hubo ventas entregadas ni cargos cargados.',
-            ),
-          );
-        }
-        // Seis columnas de plata no entran en una tableta con la barra
-        // lateral: hasta la compu van tarjetas.
-        if (!context.esEscritorio) {
-          return Column(
-            children: [
-              for (final p in lista) ...[
-                _TarjetaLiquidacion(
-                  nombre: p.comercio,
-                  total: p.total,
-                  resumen: '${p.pedidos} pedidos · vendió ${Formato.pesos(p.ventas)} · '
-                      'descuentos ${Formato.pesos(p.cargos)}',
-                  onTap: () => _abrir(context, ref, p),
-                ),
-                const SizedBox(height: MySpacing.sm),
-              ],
-            ],
-          );
-        }
-        return MyTabla(
-          columnas: const [
-            MyColumna('Local', flex: 2),
-            MyColumna('Pedidos'),
-            MyColumna('Vendió', alDerecha: true),
-            MyColumna('Descuentos', alDerecha: true),
-            MyColumna('A pagar', alDerecha: true),
-            MyColumna('', alDerecha: true),
-          ],
-          filas: [
-            for (final p in lista)
-              MyFila(
-                // Toda la fila abre la hoja con el renglón por renglón: el
-                // resumen no alcanza para explicarle un descuento.
-                onTap: () => _abrir(context, ref, p),
-                celdas: [
-                  Text(p.comercio, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text('${p.pedidos}', style: MyType.bodyMd),
-                  Text(Formato.pesos(p.ventas), style: MyType.bodyMd),
-                  Text(Formato.pesos(p.cargos), style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
-                  _Saldo(p.total),
-                  // El cierre de fin de semana son varios seguidos: en la compu
-                  // queda a mano en la fila, además de en la hoja.
-                  MyBoton(
-                    label: 'Cerrar',
-                    icon: Symbols.done_all,
-                    tipo: MyBotonTipo.secundario,
-                    onPressed: () => _cerrarComercio(context, ref, p, periodo),
-                  ),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
 }
 
-class _Riders extends ConsumerWidget {
-  const _Riders({required this.periodo});
-
-  final Periodo periodo;
-
-  void _abrir(BuildContext context, WidgetRef ref, PendienteRider p) => mostrarHojaDeRider(
-        context,
-        p,
-        periodo.desde,
-        periodo.hasta,
-        acciones: (hoja) => [
-          MyBoton(
-            label: 'Cerrar liquidación',
-            icon: Symbols.done_all,
-            onPressed: () async {
-              if (await _cerrarRider(hoja, ref, p, periodo) && hoja.mounted) Navigator.pop(hoja);
-            },
-          ),
-        ],
-      );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pendientes = ref.watch(pendientesRidersProvider(periodo));
-
-    return MyAsync(
-      valor: pendientes,
-      onReintentar: () => ref.invalidate(pendientesRidersProvider(periodo)),
-      datos: (lista) {
-        if (lista.isEmpty) {
-          return const MyCard(
-            child: MyEmptyState(
-              icon: Symbols.sports_motorsports,
-              title: 'Nada para liquidar',
-              message: 'En este período ningún rider entregó envíos.',
-            ),
-          );
-        }
-        if (!context.esEscritorio) {
-          return Column(
-            children: [
-              for (final p in lista) ...[
-                _TarjetaLiquidacion(
-                  nombre: p.rider,
-                  total: p.total,
-                  // El efectivo es el de los mandados: el rider lo cobra en la
-                  // puerta y se le descuenta acá.
-                  resumen: '${p.envios} envíos · ganó ${Formato.pesos(p.ganancias)} · '
-                      'cobró ${Formato.pesos(p.efectivo)} en efectivo'
-                      '${p.cargos == 0 ? '' : ' · cargos ${Formato.pesos(p.cargos)}'}',
-                  onTap: () => _abrir(context, ref, p),
-                ),
-                const SizedBox(height: MySpacing.sm),
-              ],
-            ],
-          );
-        }
-        return MyTabla(
-          columnas: const [
-            MyColumna('Rider', flex: 2),
-            MyColumna('Envíos'),
-            MyColumna('Ganó', alDerecha: true),
-            MyColumna('Cobró en efectivo', alDerecha: true),
-            MyColumna('Cargos', alDerecha: true),
-            MyColumna('Saldo', alDerecha: true),
-            MyColumna('', alDerecha: true),
-          ],
-          filas: [
-            for (final p in lista)
-              MyFila(
-                // Toda la fila abre la hoja: el resumen no alcanza para
-                // discutirlo con el rider.
-                onTap: () => _abrir(context, ref, p),
-                celdas: [
-                  Text(p.rider, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text('${p.envios}', style: MyType.bodyMd),
-                  Text(Formato.pesos(p.ganancias), style: MyType.bodyMd),
-                  Text(Formato.pesos(p.efectivo), style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
-                  Text(
-                    p.cargos == 0 ? '—' : Formato.pesos(p.cargos),
-                    style: MyType.bodyMd.copyWith(
-                      color: p.cargos == 0 ? MyColors.secondary : MyColors.error,
-                    ),
-                  ),
-                  _Saldo(p.total),
-                  MyBoton(
-                    label: 'Cerrar',
-                    icon: Symbols.done_all,
-                    tipo: MyBotonTipo.secundario,
-                    onPressed: () => _cerrarRider(context, ref, p, periodo),
-                  ),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Historial extends ConsumerWidget {
-  const _Historial();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final historial = ref.watch(historialLiquidacionesProvider);
-
-    return MyAsync(
-      valor: historial,
-      onReintentar: () => ref.invalidate(historialLiquidacionesProvider),
-      datos: (lista) {
-        if (lista.isEmpty) {
-          return const MyCard(
-            child: MyEmptyState(
-              icon: Symbols.history,
-              title: 'Todavía no cerraste ninguna',
-              message: 'Cuando cierres una liquidación, queda acá con su detalle.',
-            ),
-          );
-        }
-        return Column(
-          children: [
-            for (final l in lista) ...[
-              _Cerrada(liquidacion: l),
-              const SizedBox(height: MySpacing.sm),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Cerrada extends ConsumerWidget {
-  const _Cerrada({required this.liquidacion});
+/// Una liquidación ya cerrada, en una lista. Tocarla muestra el papel, con su
+/// PDF.
+class FilaDeCerrada extends ConsumerWidget {
+  const FilaDeCerrada({super.key, required this.liquidacion});
 
   final Liquidacion liquidacion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = liquidacion;
-    final estado = l.pagada
-        ? const MyBadge('Pagada', tone: MyBadgeTone.success, icon: Symbols.check)
-        : MyBoton(
-            label: 'Marcar pagada',
-            icon: Symbols.payments,
-            onPressed: () async {
-              try {
-                await ref.read(liquidacionesRepositoryProvider).marcarPagada(l);
-              } catch (e) {
-                if (context.mounted) mostrarError(context, e);
-              }
-            },
-          );
-    final textos = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l.nombre, style: MyType.labelLg, maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text(
-          '${Formato.fechaCorta(l.desde)} al ${Formato.fechaCorta(l.hasta)} · '
-          '${l.esComercio ? "vendió" : "ganó"} ${Formato.pesos(l.aFavor)} · '
-          '${l.esComercio ? "descuentos" : "efectivo"} ${Formato.pesos(l.enContra)}'
-          // Los cargos del rider salen de su propia columna: sin nombrarlos, la
-          // resta no da el saldo de al lado.
-          '${l.ajustes == 0 ? "" : " · cargos ${Formato.pesos(l.ajustes)}"}',
-          style: MyType.bodySm.copyWith(color: MyColors.secondary),
-        ),
-      ],
+    return FilaPanel(
+      icono: Symbols.description,
+      tono: l.pagada ? MyBadgeTone.success : MyBadgeTone.ember,
+      titulo: l.nombre,
+      detalle: 'Del ${Formato.fechaCorta(l.desde)} al ${Formato.fechaCorta(l.hasta)}${l.pagada ? '' : ' · sin pagar'}',
+      derecha: _Monto(l.total),
+      onTap: () => _verCerrada(context, ref, l),
+    );
+  }
+}
+
+Future<void> _verCerrada(BuildContext context, WidgetRef ref, Liquidacion l) => mostrarHojaLateral(
+      context,
+      titulo: l.pagada ? 'Cuenta pagada' : 'Cuenta sin pagar',
+      builder: (hoja) => MyHojaCerrada(
+        liquidacion: l,
+        acciones: [
+          if (!l.pagada)
+            MyBoton(
+              label: l.total < 0 ? 'Ya me lo dio' : 'Ya le pagué',
+              icon: Symbols.check,
+              onPressed: () async {
+                try {
+                  await ref.read(liquidacionesRepositoryProvider).marcarPagada(l);
+                  if (hoja.mounted) Navigator.of(hoja).pop();
+                } catch (e) {
+                  if (hoja.mounted) mostrarError(hoja, e);
+                }
+              },
+            ),
+        ],
+      ),
     );
 
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      // Tres semanas después "$84.500 del 1 al 7" no se puede explicar: la
-      // hoja trae lo que entró en ese cierre.
-      onTap: () => mostrarHojaCerrada(context, l),
-      // En una fila sola, icono + textos + saldo + "Marcar pagada" no entran en
-      // un celular: el botón baja a su propio renglón.
-      child: MyResponsivo(
-        builder: (context, _, ancho) {
-          final icono = MyIconoCaja(l.esComercio ? Symbols.storefront : Symbols.sports_motorsports);
-          if (ancho < 560) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    icono,
-                    const SizedBox(width: MySpacing.sm),
-                    Expanded(child: textos),
-                    const SizedBox(width: MySpacing.xs),
-                    _Saldo(l.total),
-                  ],
-                ),
-                const SizedBox(height: MySpacing.sm),
-                Align(alignment: Alignment.centerRight, child: estado),
-              ],
-            );
-          }
-          return Row(
+/// La cuenta de uno: cuánto, "Ya le pagué", y abajo el papel completo con cada
+/// pedido y cada descuento, que es el mismo que se baja en PDF.
+class _HojaDeCuenta extends ConsumerWidget {
+  const _HojaDeCuenta({required this.cuenta});
+
+  final _Cuenta cuenta;
+
+  Future<void> _pagar(BuildContext context, WidgetRef ref, DateTime desde) async {
+    final c = cuenta;
+    final cobra = c.total < 0;
+    final monto = Formato.pesos(c.total.abs());
+    final ok = await confirmar(
+      context,
+      titulo: cobra ? '¿Ya te dio $monto?' : '¿Ya le pagaste $monto?',
+      mensaje: '${c.nombre}: queda anotado como pagado y empieza una cuenta nueva. No se puede deshacer.',
+      aceptar: cobra ? 'Sí, ya me lo dio' : 'Sí, ya le pagué',
+    );
+    if (!ok) return;
+    try {
+      final repo = ref.read(liquidacionesRepositoryProvider);
+      if (c.local != null) {
+        await repo.pagarComercio(c.id, desde, c.hasta);
+      } else {
+        await repo.pagarRider(c.id, desde, c.hasta);
+      }
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+      mostrarAviso(context, 'Listo. Quedó en Pagadas, con su PDF.');
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = cuenta;
+    final esLocal = c.local != null;
+    final clave = (id: c.id, esLocal: esLocal, hasta: c.hasta);
+    final telefono = esLocal
+        ? ref.watch(todosLosComerciosProvider).value?.where((x) => x.id == c.id).firstOrNull?.telefono
+        : ref.watch(todosLosRepartidoresProvider).value?.where((x) => x.id == c.id).firstOrNull?.telefono;
+
+    return MyAsync(
+      valor: ref.watch(_primerDiaProvider(clave)),
+      onReintentar: () => ref.invalidate(_primerDiaProvider(clave)),
+      datos: (desde) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CabeceraFicha(
+            c.nombre,
+            detalle: '${c.detalle} · del ${Formato.fechaCorta(desde)} al ${Formato.fechaCorta(c.hasta)}',
+          ),
+          Text(c.total < 0 ? 'Te tiene que dar' : 'Le pagás', style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
+          Text(
+            Formato.pesos(c.total.abs()),
+            style: MyType.displayLg.copyWith(color: c.total < 0 ? MyColors.success : MyColors.onSurface),
+          ),
+          const SizedBox(height: MySpacing.sm),
+          if (!c.toca)
+            Padding(
+              padding: const EdgeInsets.only(bottom: MySpacing.sm),
+              child: Text(
+                'Todavía va juntando: le toca el ${Formato.fechaCorta(c.proximo)}. Si querés, le podés pagar antes.',
+                style: MyType.bodySm.copyWith(color: MyColors.secondary),
+              ),
+            ),
+          MyBotonAccion(
+            label: c.total < 0 ? 'Ya me lo dio' : 'Ya le pagué',
+            icon: Symbols.check,
+            secundario: !c.toca,
+            onPressed: () => _pagar(context, ref, desde),
+          ),
+          const SizedBox(height: MySpacing.sm),
+          Wrap(
+            spacing: MySpacing.xs,
+            runSpacing: MySpacing.xs,
             children: [
-              icono,
-              const SizedBox(width: MySpacing.sm),
-              Expanded(child: textos),
-              const SizedBox(width: MySpacing.sm),
-              _Saldo(l.total),
-              const SizedBox(width: MySpacing.sm),
-              estado,
+              MyBoton(
+                label: 'Cobrarle o devolverle algo',
+                icon: Symbols.receipt,
+                tipo: MyBotonTipo.texto,
+                onPressed: () => esLocal
+                    ? mostrarCargos(context, ref, c.id, c.nombre)
+                    : cargarARider(context, ref, c.id, c.nombre, concepto: ConceptoCargoRider.ajuste),
+              ),
+              if ((telefono ?? '').isNotEmpty)
+                MyBoton(
+                  label: 'WhatsApp',
+                  icon: Symbols.chat,
+                  tipo: MyBotonTipo.texto,
+                  onPressed: () => escribirPorWhatsApp(context, telefono!),
+                ),
             ],
-          );
-        },
+          ),
+          const Divider(height: MySpacing.xl),
+          if (esLocal)
+            MyHojaDeComercio(resumen: c.local!, desde: desde, hasta: c.hasta)
+          else
+            MyHojaDeRider(resumen: c.rider!, desde: desde, hasta: c.hasta),
+        ],
       ),
     );
   }
@@ -509,7 +426,7 @@ class _Cerrada extends ConsumerWidget {
 Future<void> mostrarCargos(BuildContext context, WidgetRef ref, String comercioId, String nombre) =>
     mostrarFormularioEmergente(
       context,
-      titulo: 'Cargos de $nombre',
+      titulo: 'Cobrarle o devolverle a $nombre',
       builder: (h) => _Cargos(comercioId: comercioId),
     );
 

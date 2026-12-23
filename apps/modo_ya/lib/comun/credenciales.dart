@@ -97,8 +97,7 @@ Future<void> mostrarCredenciales(
               icon: Symbols.chat,
               tipo: MyBotonTipo.secundario,
               onPressed: () {
-                final numero = (telefono ?? '').replaceAll(RegExp(r'\D'), '');
-                final destino = numero.isEmpty ? '' : (numero.startsWith('54') ? numero : '549$numero');
+                final destino = Formato.whatsapp(telefono ?? '');
                 launchUrl(
                   Uri.parse('https://wa.me/$destino?text=${Uri.encodeComponent(mensaje)}'),
                   mode: LaunchMode.externalApplication,

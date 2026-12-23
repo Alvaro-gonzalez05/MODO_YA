@@ -5,22 +5,15 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
-import '../../comun/eliminar_cuenta.dart';
 import '../../comun/menu_usuario.dart';
-import '../../comun/notificaciones.dart';
+import 'avisos.dart';
 
-export '../../comun/estados_ui.dart';
-
-/// Contenedor del panel de administración.
+/// Contenedor del panel de administración: cinco secciones y los ajustes.
 ///
-/// En la PC: barra lateral navy y barra superior con el estado de la operación
-/// y el menú del usuario. En el celular: dock con Resumen, Liquidaciones,
-/// Locales, Riders y "Más" (Pedidos, Envíos, Tarifas, Carteles, Notificaciones,
-/// Reclamos, contraseña y cerrar sesión).
-///
-/// No hay sección de cobros: desde 0058 en la app se paga solo con tarjeta y
-/// el cobro lo acredita Mercado Pago, sin que nadie lo registre a mano. Lo que
-/// queda de esa época, los avisos de Mercado Pago, se mira desde Liquidaciones.
+/// Eran diez, y en el celular la mitad quedaba escondida en "Más". Pedidos y
+/// Envíos son una sola; tarifas, carteles, mensajes y promociones están en
+/// Ajustes; y los reclamos y los avisos son botones de la cabecera, a mano
+/// desde cualquier lado.
 class AdminShell extends ConsumerWidget {
   const AdminShell({super.key, required this.navigationShell, required this.enRaiz});
 
@@ -29,55 +22,52 @@ class AdminShell extends ConsumerWidget {
   /// false en pantallas de detalle (alta de cuenta): en el celular se oculta el dock.
   final bool enRaiz;
 
+  static const raices = {
+    '/admin', '/admin/pedidos', '/admin/locales', '/admin/riders', '/admin/liquidaciones', '/admin/ajustes',
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sesion = ref.watch(sesionProvider);
-    final riders = ref.watch(todosLosRepartidoresProvider).value ?? const <Repartidor>[];
-    final conectados = riders.where((r) => r.conectado).length;
-    // Un reclamo sin resolver o un documento sin revisar es gente esperando una
-    // respuesta: van con contador para que no queden olvidados.
-    final reclamos = ref.watch(reclamosSinResolverProvider);
+    final conectados = (ref.watch(todosLosRepartidoresProvider).value ?? const <Repartidor>[])
+        .where((r) => r.conectado)
+        .length;
+    // Papeles sin mirar: es un rider que no puede empezar.
     final documentos = ref.watch(documentosSinRevisarProvider);
 
     return MyAppShell(
       seccion: 'Admin',
-      // El orden tiene que ser el mismo que el de las ramas en router.dart:
-      // el índice de cada destino es el de su rama.
+      // El mismo orden que las ramas de `router.dart`: si se mueve uno acá, se
+      // mueve allá.
       destinos: [
-        const MyDestino(icon: Symbols.space_dashboard, label: 'Resumen'),
-        const MyDestino(icon: Symbols.account_balance_wallet, label: 'Liquidaciones'),
+        const MyDestino(icon: Symbols.home, label: 'Inicio'),
+        const MyDestino(icon: Symbols.receipt_long, label: 'Pedidos'),
         const MyDestino(icon: Symbols.storefront, label: 'Locales'),
         MyDestino(icon: Symbols.sports_motorsports, label: 'Riders', contador: documentos),
-        // Antes de Envíos y no en el dock: en el celular el dock se queda como
-        // estaba y Pedidos entra en "Más", junto a Envíos.
-        const MyDestino(icon: Symbols.receipt_long, label: 'Pedidos'),
-        const MyDestino(icon: Symbols.route, label: 'Envíos'),
-        const MyDestino(icon: Symbols.tune, label: 'Tarifas y reglas'),
-        const MyDestino(icon: Symbols.campaign, label: 'Carteles'),
-        const MyDestino(icon: Symbols.notifications, label: 'Notificaciones'),
-        MyDestino(icon: Symbols.support_agent, label: 'Reclamos', contador: reclamos),
+        const MyDestino(icon: Symbols.payments, label: 'Plata'),
+        // En el celular se llega por la tuerca de la cabecera.
+        const MyDestino(icon: Symbols.settings, label: 'Ajustes', enDock: false),
       ],
+      dockConEtiquetas: true,
       indice: navigationShell.currentIndex,
       onSelect: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
       usuarioNombre: sesion.nombre,
       usuarioDetalle: 'Administración',
-      accionesUsuario: [
-        MyAccionUsuario(
-          icon: Symbols.person_remove,
-          label: 'Dar de baja a un cliente',
-          onTap: () => darDeBajaCliente(context, ref),
-        ),
-        ...accionesDeUsuario(context, ref),
-      ],
+      accionesUsuario: accionesDeUsuario(context, ref),
       estado: MyPastillaEstado(
-        texto: 'Servicio operativo',
-        detalle: conectados == 1 ? '1 rider conectado' : '$conectados riders conectados',
+        texto: conectados == 1 ? '1 rider conectado' : '$conectados riders conectados',
         color: conectados > 0 ? MyColors.success : MyColors.outline,
       ),
       version: versionVisible,
       mostrarDock: enRaiz,
-      accionBarra: const MiCampanita(),
-      body: navigationShell,
+      // La misma cabecera amarilla que el cliente y el local, con los reclamos y
+      // los avisos adentro.
+      body: MyConCabeceraAmarilla(
+        enCompu: true,
+        conRotulo: true,
+        botones: const BotonesDelPanel(),
+        child: navigationShell,
+      ),
     );
   }
 }

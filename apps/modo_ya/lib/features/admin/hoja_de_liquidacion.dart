@@ -6,87 +6,6 @@ import 'package:my_ui/my_ui.dart';
 
 import '../../comun/formulario_emergente.dart';
 
-/// El detalle de lo que se le va a pagar a un rider o a un local, como una hoja.
-///
-/// Entra desde la derecha y tapa la mitad: así se compara el renglón de la
-/// lista con el detalle sin ir y volver. Es un documento, no una pantalla —
-/// está pensado para leerlo con el rider al lado y poder discutir cada línea.
-///
-/// La hoja en sí (`MyHojaDeRider`) y su PDF viven en `my_ui`: son los mismos
-/// que ve el rider en su app y el local en su pantalla. Acá solo se elige a
-/// quién mirar y se agrega lo único que la administración puede hacer y los
-/// demás no: cargarle algo y cerrarla.
-///
-/// [acciones] recibe el contexto de la hoja y no el de la lista: cerrar la
-/// liquidación tiene que poder cerrar también la hoja, que ya no tiene nada
-/// que mostrar.
-Future<void> mostrarHojaDeRider(
-  BuildContext context,
-  PendienteRider p,
-  DateTime desde,
-  DateTime hasta, {
-  List<Widget> Function(BuildContext hoja)? acciones,
-}) {
-  return mostrarHojaLateral(
-    context,
-    titulo: 'Liquidación',
-    builder: (hoja) => _HojaDeRider(
-      pendiente: p,
-      desde: desde,
-      hasta: hasta,
-      acciones: acciones?.call(hoja) ?? const [],
-    ),
-  );
-}
-
-/// Lo mismo para un local: qué pedidos entraron y qué se le descuenta.
-Future<void> mostrarHojaDeComercio(
-  BuildContext context,
-  PendienteComercio p,
-  DateTime desde,
-  DateTime hasta, {
-  List<Widget> Function(BuildContext hoja)? acciones,
-}) {
-  return mostrarHojaLateral(
-    context,
-    titulo: 'Liquidación',
-    builder: (hoja) => MyHojaDeComercio(
-      resumen: p,
-      desde: desde,
-      hasta: hasta,
-      acciones: acciones?.call(hoja) ?? const [],
-    ),
-  );
-}
-
-class _HojaDeRider extends ConsumerWidget {
-  const _HojaDeRider({required this.pendiente, required this.desde, required this.hasta, this.acciones = const []});
-
-  final PendienteRider pendiente;
-  final DateTime desde;
-  final DateTime hasta;
-  final List<Widget> acciones;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = pendiente;
-    return MyHojaDeRider(
-      resumen: p,
-      desde: desde,
-      hasta: hasta,
-      acciones: [
-        MyBoton(
-          label: 'Cargarle algo',
-          icon: Symbols.add,
-          tipo: MyBotonTipo.texto,
-          onPressed: () => cargarARider(context, ref, p.repartidorId, p.rider),
-        ),
-        ...acciones,
-      ],
-    );
-  }
-}
-
 /// Carga un cargo a un rider. Lo decide una persona: el sistema registra las
 /// bajadas, pero no cobra solo.
 Future<void> cargarARider(
@@ -105,7 +24,7 @@ Future<void> cargarARider(
 
   await mostrarFormularioEmergente(
     context,
-    titulo: 'Cargarle algo a $rider',
+    titulo: 'Cobrarle o devolverle a $rider',
     builder: (h) => StatefulBuilder(
       builder: (h, refrescar) => Form(
         key: form,

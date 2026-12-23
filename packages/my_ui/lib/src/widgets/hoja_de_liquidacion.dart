@@ -120,6 +120,12 @@ class MyHojaDescargable extends StatelessWidget {
       hoja: hoja,
       acciones: [
         MyBoton(
+          label: 'Ver PDF',
+          icon: Symbols.picture_as_pdf,
+          tipo: MyBotonTipo.secundario,
+          onPressed: () => verHojaEnPdf(context, hoja),
+        ),
+        MyBoton(
           label: 'Bajar PDF',
           icon: Symbols.download,
           tipo: MyBotonTipo.texto,
@@ -246,9 +252,11 @@ class MyHojaCerrada extends ConsumerWidget {
     required this.liquidacion,
     this.titular,
     this.paraElMismo = false,
+    this.acciones = const [],
   });
 
   final Liquidacion liquidacion;
+  final List<Widget> acciones;
 
   /// El historial propio no trae el nombre en la consulta (sería siempre el
   /// mismo), así que lo pone la pantalla.
@@ -270,6 +278,7 @@ class MyHojaCerrada extends ConsumerWidget {
           titular: titular,
           paraElMismo: paraElMismo,
         ),
+        acciones: acciones,
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'repositories/liquidaciones_repository.dart';
 import 'repositories/mp_notificaciones_repository.dart';
 import 'repositories/notificaciones_repository.dart';
 import 'repositories/pagos_repository.dart';
+import 'repositories/panel_repository.dart';
 import 'repositories/catalogo_repository.dart';
 import 'repositories/comercios_repository.dart';
 import 'repositories/cuentas_repository.dart';
@@ -244,6 +245,53 @@ final todosLosRepartidoresProvider = StreamProvider<List<Repartidor>>(
 
 final enviosActivosProvider = StreamProvider<List<Envio>>(
   (ref) => ref.watch(enviosRepositoryProvider).watchActivos(),
+);
+
+/// Los últimos envíos de todos, terminados o no (administración).
+final todosLosEnviosProvider = StreamProvider<List<Envio>>(
+  (ref) => ref.watch(enviosRepositoryProvider).watchTodos(),
+);
+
+// ---- Lo que solo usa el panel de la administración ---------------------------
+
+final panelRepositoryProvider = Provider((_) => const PanelRepository());
+
+final pagoDePedidoProvider = StreamProvider.autoDispose.family<PagoDePedido?, String>(
+  (ref, pedidoId) => ref.watch(panelRepositoryProvider).watchPago(pedidoId),
+);
+
+final devolucionesDePedidoProvider = StreamProvider.autoDispose.family<List<Devolucion>, String>(
+  (ref, pedidoId) => ref.watch(panelRepositoryProvider).watchDevoluciones(pedidoId),
+);
+
+final devolucionesTrabadasProvider = StreamProvider<List<DevolucionTrabada>>(
+  (ref) => ref.watch(panelRepositoryProvider).watchTrabadas(),
+);
+
+/// Qué le falta a cada local para vender, por id.
+final estadoDeLocalesProvider = StreamProvider<Map<String, EstadoDeLocal>>(
+  (ref) => ref.watch(panelRepositoryProvider).watchEstadoDeLocales(),
+);
+
+final motivosDeRidersProvider = FutureProvider<Map<String, String>>(
+  (ref) => ref.watch(panelRepositoryProvider).motivosDeRiders(),
+);
+
+/// Cada cuánto se le paga a cada local. El que no está, por semana.
+final acuerdosDePagoProvider = StreamProvider<Map<String, CadaCuanto>>(
+  (ref) => ref.watch(panelRepositoryProvider).watchAcuerdos(),
+);
+
+final hoyEnPlataProvider = StreamProvider<HoyEnPlata>(
+  (ref) => ref.watch(panelRepositoryProvider).watchHoy(),
+);
+
+final avisosDelPanelProvider = StreamProvider<List<AvisoDelPanel>>(
+  (ref) => ref.watch(panelRepositoryProvider).watchAvisos(),
+);
+
+final avisosApagadosProvider = FutureProvider<Set<String>>(
+  (ref) => ref.watch(panelRepositoryProvider).avisosApagados(),
 );
 
 /// Liquidaciones pendientes del período elegido (administración).
@@ -569,6 +617,9 @@ void refrescarResumenAdmin(WidgetRef ref) {
   ref.invalidate(todosLosRepartidoresProvider);
   ref.invalidate(enviosActivosProvider);
   ref.invalidate(preinscripcionesProvider);
+  ref.invalidate(todosLosPedidosProvider);
+  ref.invalidate(estadoDeLocalesProvider);
+  ref.invalidate(hoyEnPlataProvider);
 }
 
 // ---- El buzón de avisos de Mercado Pago -------------------------------------

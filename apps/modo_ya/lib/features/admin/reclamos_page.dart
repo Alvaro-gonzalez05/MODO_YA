@@ -1,177 +1,103 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
-import '../../comun/reclamos.dart';
+import 'devolver.dart';
+import 'pedidos_page.dart';
+import 'piezas.dart';
 
-enum _Filtro { pendientes, abiertos, enRevision, cerrados, todos }
+/// Los reclamos encima de lo que se esté mirando. Se llega por el botón de la
+/// cabecera, que está en todas las pantallas del panel.
+Future<void> mostrarReclamos(BuildContext context) =>
+    mostrarHojaLateral(
+      context,
+      titulo: 'Reclamos',
+      builder: (_) => const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [CabeceraFicha('Reclamos', detalle: 'Lo que nos escriben'), _Lista()],
+      ),
+    );
 
-/// Reclamos: lo que entra de clientes, locales y riders. Tocar uno abre su
-/// ficha encima de la lista, y ahí se toma, se responde y se cierra. Antes esto no existía en ninguna pantalla y la tabla, el
-/// trigger y `admin_resolver_reclamo` estaban desde 0004 sin usar.
-class AdminReclamosPage extends ConsumerStatefulWidget {
+/// La misma lista, en su pantalla: es a donde lleva el aviso del celular.
+class AdminReclamosPage extends StatelessWidget {
   const AdminReclamosPage({super.key});
 
   @override
-  ConsumerState<AdminReclamosPage> createState() => _AdminReclamosPageState();
+  Widget build(BuildContext context) => MyPagina(
+        volver: () => context.go('/admin'),
+        rotulo: 'Lo que nos escriben',
+        titulo: 'Reclamos',
+        anchoMaximo: 800,
+        children: const [_Lista()],
+      );
 }
 
-class _AdminReclamosPageState extends ConsumerState<AdminReclamosPage> {
-  var _filtro = _Filtro.pendientes;
-  var _busqueda = '';
-
-  bool _pasa(Reclamo r, _Filtro f) => switch (f) {
-        _Filtro.pendientes => !r.estado.esCerrado,
-        _Filtro.abiertos => r.estado == EstadoReclamo.abierto,
-        _Filtro.enRevision => r.estado == EstadoReclamo.enRevision,
-        _Filtro.cerrados => r.estado.esCerrado,
-        _Filtro.todos => true,
-      };
+class _Lista extends ConsumerStatefulWidget {
+  const _Lista();
 
   @override
-  Widget build(BuildContext context) {
-    final reclamos = ref.watch(reclamosProvider);
-
-    return MyPagina(
-      rotulo: 'Atención',
-      titulo: 'Reclamos',
-      bajada: 'Lo que nos escriben los clientes, los locales y los riders',
-      onRefresh: () => ref.refresh(reclamosProvider.future),
-      children: [
-        MyAsync(
-          valor: reclamos,
-          onReintentar: () => ref.invalidate(reclamosProvider),
-          datos: (todos) {
-            if (todos.isEmpty) {
-              return const MyCard(
-                child: MyEmptyState(
-                  icon: Symbols.support_agent,
-                  title: 'Ningún reclamo',
-                  message: 'Cuando un cliente, un local o un rider abra uno, aparece acá.',
-                ),
-              );
-            }
-
-            final q = _busqueda.trim().toLowerCase();
-            final lista = todos
-                .where((r) => _pasa(r, _filtro))
-                .where((r) => q.isEmpty ||
-                    '${r.motivo} ${r.detalle ?? ''} ${r.abiertoPorNombre ?? ''} ${r.pedidoCodigo ?? ''} ${r.envioCodigo ?? ''}'
-                        .toLowerCase()
-                        .contains(q))
-                .toList();
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MyBuscador(
-                  hint: 'Buscar por motivo, quién lo abrió o código de pedido',
-                  onChanged: (t) => setState(() => _busqueda = t),
-                ),
-                const SizedBox(height: MySpacing.sm),
-                MyFiltros<_Filtro>(
-                  seleccionado: _filtro,
-                  onChanged: (f) => setState(() => _filtro = f),
-                  opciones: [
-                    (_Filtro.pendientes, 'Sin resolver', todos.where((r) => !r.estado.esCerrado).length),
-                    (_Filtro.abiertos, 'Nuevos', todos.where((r) => r.estado == EstadoReclamo.abierto).length),
-                    (_Filtro.enRevision, 'En revisión', todos.where((r) => r.estado == EstadoReclamo.enRevision).length),
-                    (_Filtro.cerrados, 'Cerrados', todos.where((r) => r.estado.esCerrado).length),
-                    (_Filtro.todos, 'Todos', todos.length),
-                  ],
-                ),
-                const SizedBox(height: MySpacing.lg),
-                if (lista.isEmpty)
-                  const MyCard(
-                    child: MyEmptyState(
-                      icon: Symbols.check_circle,
-                      title: 'Nada para atender acá',
-                      message: 'Probá con otro filtro o con otra búsqueda.',
-                    ),
-                  )
-                else
-                  for (final r in lista) ...[
-                    _TarjetaReclamo(reclamo: r, onTap: () => mostrarFichaReclamo(context, r.id)),
-                    const SizedBox(height: MySpacing.sm),
-                  ],
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
+  ConsumerState<_Lista> createState() => _ListaState();
 }
 
-/// "un cliente", "un local"…: para la frase de quién lo abrió.
-String _quien(RolUsuario rol) => switch (rol) {
-      RolUsuario.cliente => 'un cliente',
-      RolUsuario.comercio => 'un local',
-      RolUsuario.repartidor => 'un rider',
-      RolUsuario.admin => 'la administración',
+class _ListaState extends ConsumerState<_Lista> {
+  var _cerrados = false;
+
+  @override
+  Widget build(BuildContext context) => MyAsync(
+        valor: ref.watch(reclamosProvider),
+        onReintentar: () => ref.invalidate(reclamosProvider),
+        datos: (todos) {
+          final cerrados = todos.where((r) => r.estado.esCerrado).toList();
+          final lista = _cerrados ? cerrados : todos.where((r) => !r.estado.esCerrado).toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (lista.isEmpty)
+                const TodoBien('No hay reclamos para contestar.')
+              else
+                ListaPanel(
+                  dosColumnas: false,
+                  children: [
+                    for (final r in lista)
+                      FilaPanel(
+                        iniciales: r.abiertoPorNombre ?? '?',
+                        titulo: r.motivo,
+                        detalle: [
+                          '${r.abiertoPorNombre ?? 'Alguien'}, ${_rol(r.rolOrigen)}',
+                          Formato.haceCuanto(r.creadoEn),
+                          if (r.estado == EstadoReclamo.enRevision) 'lo estás viendo',
+                        ].join(' · '),
+                        onTap: () => mostrarFichaReclamo(context, r.id),
+                      ),
+                  ],
+                ),
+              if (cerrados.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: MyBoton(
+                    label: _cerrados ? 'Volver a los que faltan' : 'Ver los ya contestados (${cerrados.length})',
+                    tipo: MyBotonTipo.texto,
+                    onPressed: () => setState(() => _cerrados = !_cerrados),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+}
+
+String _rol(RolUsuario rol) => switch (rol) {
+      RolUsuario.cliente => 'cliente',
+      RolUsuario.comercio => 'local',
+      RolUsuario.repartidor => 'rider',
+      RolUsuario.admin => 'administración',
     };
 
-/// El reclamo en la lista: quién, sobre qué y en qué está. Lo que se hace con
-/// él está en la ficha: con tres botones adentro de cada tarjeta, en el
-/// celular la lista era una pared de botones y no se distinguía un reclamo
-/// del siguiente.
-class _TarjetaReclamo extends StatelessWidget {
-  const _TarjetaReclamo({required this.reclamo, required this.onTap});
-
-  final Reclamo reclamo;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = reclamo;
-    final sobre = r.sobreQue;
-
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MyAvatar(nombre: r.abiertoPorNombre ?? '?', size: 40),
-          const SizedBox(width: MySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(r.motivo, style: MyType.headlineSm, maxLines: 2, overflow: TextOverflow.ellipsis),
-                Text(
-                  [
-                    '${r.abiertoPorNombre ?? 'Alguien'} (${_quien(r.rolOrigen)})',
-                    if (sobre != null) 'sobre $sobre',
-                    Formato.haceCuanto(r.creadoEn),
-                  ].join(' · '),
-                  style: MyType.bodySm.copyWith(color: MyColors.secondary),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (r.detalle != null) ...[
-                  const SizedBox(height: MySpacing.xxs),
-                  Text('«${r.detalle}»', style: MyType.bodySm, maxLines: 2, overflow: TextOverflow.ellipsis),
-                ],
-                const SizedBox(height: MySpacing.xs),
-                MyBadge(r.estado.label, tone: tonoReclamo(r.estado), dot: !r.estado.esCerrado),
-              ],
-            ),
-          ),
-          const SizedBox(width: MySpacing.xs),
-          Icon(Symbols.chevron_right, color: MyColors.secondary),
-        ],
-      ),
-    );
-  }
-}
-
-/// La ficha de un reclamo encima de la lista, con todo lo que se puede hacer.
-///
-/// Lee el reclamo de la lista en vivo y no de una copia: así, después de
-/// tomarlo o cerrarlo, la ficha muestra el estado nuevo sin cerrarse.
+/// La ficha de un reclamo: qué dice, sobre qué pedido, y qué se le contesta.
+/// Si es de un pedido cobrado, desde acá se devuelve la plata.
 Future<void> mostrarFichaReclamo(BuildContext context, String reclamoId) => mostrarHojaLateral(
       context,
       titulo: 'Reclamo',
@@ -188,18 +114,34 @@ class _FichaReclamo extends ConsumerStatefulWidget {
 }
 
 class _FichaReclamoState extends ConsumerState<_FichaReclamo> {
+  final _respuesta = TextEditingController();
   var _trabajando = false;
+  String? _falta;
+
+  /// Un arranque para lo que más se contesta. Se puede editar antes de mandar.
+  static const _rapidas = [
+    ('Ya lo hablé', 'Hablamos con el local y ya lo solucionamos. Gracias por avisar.'),
+    ('Pedir perdón', 'Perdón por el mal momento. Ya lo estamos viendo para que no vuelva a pasar.'),
+  ];
+
+  @override
+  void dispose() {
+    _respuesta.dispose();
+    super.dispose();
+  }
 
   /// `admin_resolver_reclamo` escribe `resolucion` siempre, así que mover un
   /// reclamo sin texto le borraría al que reclamó la respuesta que ya leyó.
   /// Por eso cuando no hay texto nuevo se reenvía el que estaba.
-  Future<void> _mover(Reclamo r, EstadoReclamo estado, {String? resolucion}) async {
+  Future<bool> _mover(Reclamo r, EstadoReclamo estado, {String? resolucion}) async {
     setState(() => _trabajando = true);
     try {
       await ref.read(reclamosRepositoryProvider).resolver(r.id, estado, resolucion: resolucion ?? r.resolucion);
       ref.invalidate(reclamosProvider);
+      return true;
     } catch (e) {
       if (mounted) mostrarError(context, e);
+      return false;
     } finally {
       if (mounted) setState(() => _trabajando = false);
     }
@@ -207,19 +149,25 @@ class _FichaReclamoState extends ConsumerState<_FichaReclamo> {
 
   /// Cerrar un reclamo pide siempre un texto: es lo único que el que reclamó
   /// va a leer, y sin eso le queda un "Resuelto" sin explicación.
-  Future<void> _cerrar(Reclamo r, EstadoReclamo estado) async {
-    final resuelto = estado == EstadoReclamo.resuelto;
-    final texto = await pedirTexto(
-      context,
-      titulo: resuelto ? 'Responder y cerrar' : 'No tomar el reclamo',
-      label: resuelto
-          ? 'Qué le decís a ${r.abiertoPorNombre ?? 'quien reclamó'}'
-          : 'Por qué no se toma (lo lee quien reclamó)',
-      aceptar: resuelto ? 'Responder y cerrar' : 'Desestimar',
-      inicial: r.resolucion,
-    );
-    if (texto == null) return;
-    await _mover(r, estado, resolucion: texto);
+  Future<void> _contestar(Reclamo r, EstadoReclamo estado) async {
+    final texto = _respuesta.text.trim();
+    if (texto.isEmpty) {
+      setState(() => _falta = 'Escribile algo: es lo que va a leer.');
+      return;
+    }
+    if (!await _mover(r, estado, resolucion: texto) || !mounted) return;
+    Navigator.of(context).pop();
+    mostrarAviso(context, 'Listo: ${r.abiertoPorNombre?.split(' ').first ?? 'quien reclamó'} ya lo puede leer.');
+  }
+
+  Future<void> _devolver(Reclamo r, Pedido p, int queda) async {
+    final hecho = await devolverPlata(context, ref, pedido: p, queda: queda, reclamo: r);
+    // La plata ya está pedida: falta contarle. Se deja el texto armado para que
+    // lo mande como está o lo cambie.
+    if (hecho && mounted && _respuesta.text.trim().isEmpty) {
+      setState(() => _respuesta.text = 'Perdón por el problema. Te devolvimos la plata a la tarjeta con la que pagaste: '
+          'lo vas a ver en tu resumen.');
+    }
   }
 
   @override
@@ -232,67 +180,120 @@ class _FichaReclamoState extends ConsumerState<_FichaReclamo> {
         message: 'Puede que lo hayan borrado.',
       );
     }
-    final sobre = r.sobreQue;
+
+    final idPedido = r.pedidoId;
+    // De la lista, y se busca aparte solo si ya cargó y no está: un reclamo
+    // puede ser de un pedido de hace un mes.
+    final pedidos = ref.watch(todosLosPedidosProvider).value;
+    var pedido = pedidos?.where((p) => p.id == idPedido).firstOrNull;
+    if (pedido == null && pedidos != null && idPedido != null) pedido = ref.watch(pedidoProvider(idPedido)).value;
+    final pago = idPedido == null ? null : ref.watch(pagoDePedidoProvider(idPedido)).value;
+    final pedidas = idPedido == null
+        ? const <Devolucion>[]
+        : ref.watch(devolucionesDePedidoProvider(idPedido)).value ?? const <Devolucion>[];
+    final queda = pago == null ? 0 : quedaPorDevolver(pago, pedidas);
+    final telefono = r.abiertoPorTelefono ?? (r.rolOrigen == RolUsuario.cliente ? pedido?.clienteTelefono : null) ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MyAvatar(nombre: r.abiertoPorNombre ?? '?', size: 48),
-            const SizedBox(width: MySpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(r.motivo, style: MyType.headlineMd),
-                  const SizedBox(height: MySpacing.xxs),
-                  MyBadge(r.estado.label, tone: tonoReclamo(r.estado), dot: !r.estado.esCerrado),
-                ],
+        CabeceraFicha(
+          r.motivo,
+          detalle: '${r.abiertoPorNombre ?? 'Alguien'}, ${_rol(r.rolOrigen)} · ${Formato.haceCuanto(r.creadoEn)}',
+        ),
+        if (r.detalle != null)
+          Container(
+            margin: const EdgeInsets.only(bottom: MySpacing.sm),
+            padding: const EdgeInsets.all(MySpacing.md),
+            decoration: BoxDecoration(
+              color: MyColors.surfaceContainerHigh,
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(MyRadius.card),
+                bottomLeft: Radius.circular(MyRadius.card),
+                bottomRight: Radius.circular(MyRadius.card),
+                topLeft: Radius.circular(MyRadius.sm),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: MySpacing.md),
-        MyDato('Lo abrió', '${r.abiertoPorNombre ?? 'Alguien'} (${_quien(r.rolOrigen)})', icono: Symbols.person),
-        if (sobre != null) MyDato('Sobre', sobre, icono: Symbols.receipt_long),
-        MyDato('Cuándo', Formato.fechaHora(r.creadoEn), icono: Symbols.schedule),
-        if (r.detalle != null) MyDato('Lo que escribió', r.detalle!, icono: Symbols.chat),
-        if (r.resolucion != null) MyDato('Lo que le contestamos', r.resolucion!, icono: Symbols.reply),
-        const SizedBox(height: MySpacing.lg),
-        if (r.estado.esCerrado)
-          MyBoton(
-            label: 'Volver a abrir',
-            icon: Symbols.undo,
-            tipo: MyBotonTipo.secundario,
-            onPressed: _trabajando ? null : () => _mover(r, EstadoReclamo.abierto),
-          )
-        else ...[
-          // De lo que más se hace a lo que menos: el principal queda primero,
-          // a mano también en el celular.
-          MyBoton(
-            label: 'Responder y cerrar',
-            icon: Symbols.check,
-            onPressed: _trabajando ? null : () => _cerrar(r, EstadoReclamo.resuelto),
+            child: Text(r.detalle!, style: MyType.bodyLg),
           ),
-          if (r.estado == EstadoReclamo.abierto) ...[
-            const SizedBox(height: MySpacing.xs),
-            MyBoton(
-              label: 'Lo estoy viendo',
-              icon: Symbols.visibility,
-              tipo: MyBotonTipo.secundario,
-              onPressed: _trabajando ? null : () => _mover(r, EstadoReclamo.enRevision),
-            ),
-          ],
-          const SizedBox(height: MySpacing.xs),
+        if (idPedido != null)
+          FilaPanel(
+            icono: Symbols.receipt_long,
+            titulo: 'Pedido ${r.pedidoCodigo ?? pedido?.codigo ?? ''}',
+            detalle: pedido == null ? null : '${pedido.comercioNombre} · ${Formato.pesos(pedido.total)}',
+            onTap: () => mostrarFichaPedido(context, idPedido),
+          ),
+        if (pago != null) LoDevuelto(pago: pago, pedidas: pedidas),
+        if (!r.estado.esCerrado && pedido != null && queda > 0) ...[
+          const SizedBox(height: MySpacing.sm),
           MyBoton(
-            label: 'Desestimar',
-            icon: Symbols.block,
-            tipo: MyBotonTipo.texto,
-            onPressed: _trabajando ? null : () => _cerrar(r, EstadoReclamo.desestimado),
+            label: 'Devolverle plata',
+            icon: Symbols.undo,
+            tipo: MyBotonTipo.oscuro,
+            onPressed: _trabajando ? null : () => _devolver(r, pedido!, queda),
           ),
         ],
+        if (r.estado.esCerrado) ...[
+          TituloPanel(r.estado == EstadoReclamo.resuelto ? 'Le contestamos' : 'No se tomó', arriba: MySpacing.md),
+          Text(r.resolucion ?? 'Sin respuesta.', style: MyType.bodyLg),
+          const SizedBox(height: MySpacing.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MyBoton(
+              label: 'Volver a abrir',
+              icon: Symbols.undo,
+              tipo: MyBotonTipo.secundario,
+              onPressed: _trabajando ? null : () => _mover(r, EstadoReclamo.abierto),
+            ),
+          ),
+        ] else ...[
+          const TituloPanel('Contestale', arriba: MySpacing.md),
+          Wrap(
+            spacing: MySpacing.xs,
+            runSpacing: MySpacing.xs,
+            children: [
+              for (final (rotulo, texto) in _rapidas)
+                MyChip(rotulo, onTap: () => setState(() {
+                      _respuesta.text = texto;
+                      _falta = null;
+                    })),
+            ],
+          ),
+          const SizedBox(height: MySpacing.xs),
+          TextField(
+            controller: _respuesta,
+            minLines: 3,
+            maxLines: 6,
+            textCapitalization: TextCapitalization.sentences,
+            style: MyType.bodyLg,
+            onChanged: (_) => _falta == null ? null : setState(() => _falta = null),
+            decoration: InputDecoration(hintText: 'Escribile una respuesta', errorText: _falta),
+          ),
+          const SizedBox(height: MySpacing.sm),
+          MyBotonAccion(
+            label: 'Contestar y cerrar',
+            icon: Symbols.send,
+            onPressed: _trabajando ? null : () => _contestar(r, EstadoReclamo.resuelto),
+          ),
+          const SizedBox(height: MySpacing.xs),
+          Wrap(
+            spacing: MySpacing.xs,
+            children: [
+              if (r.estado == EstadoReclamo.abierto)
+                MyBoton(
+                  label: 'Avisarle que lo estoy viendo',
+                  tipo: MyBotonTipo.texto,
+                  onPressed: _trabajando ? null : () => _mover(r, EstadoReclamo.enRevision),
+                ),
+              MyBoton(
+                label: 'No corresponde',
+                tipo: MyBotonTipo.texto,
+                onPressed: _trabajando ? null : () => _contestar(r, EstadoReclamo.desestimado),
+              ),
+            ],
+          ),
+        ],
+        if (telefono.isNotEmpty) BotonesDeContacto(telefono: telefono),
       ],
     );
   }

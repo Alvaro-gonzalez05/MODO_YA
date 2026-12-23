@@ -15,7 +15,17 @@ import 'responsive.dart';
 /// local) en vez de ser un parámetro de cada pantalla: así ninguna queda
 /// despareja, y la administración y el rider siguen con la suya.
 class MyConCabeceraAmarilla extends InheritedWidget {
-  const MyConCabeceraAmarilla({super.key, required super.child, this.enCompu = false, this.conRotulo = false});
+  const MyConCabeceraAmarilla({
+    super.key,
+    required super.child,
+    this.enCompu = false,
+    this.conRotulo = false,
+    this.botones,
+  });
+
+  /// Lo que va a la derecha del título en todas las pantallas de la sección
+  /// (los reclamos y los avisos de la administración).
+  final Widget? botones;
 
   /// El cliente la usa solo en el celular. El local también en la compu: es
   /// donde más trabaja.
@@ -35,9 +45,11 @@ class MyConCabeceraAmarilla extends InheritedWidget {
 
   static bool conRotuloEn(BuildContext context) => _de(context)?.conRotulo ?? false;
 
+  static Widget? botonesEn(BuildContext context) => _de(context)?.botones;
+
   @override
   bool updateShouldNotify(MyConCabeceraAmarilla oldWidget) =>
-      oldWidget.enCompu != enCompu || oldWidget.conRotulo != conRotulo;
+      oldWidget.enCompu != enCompu || oldWidget.conRotulo != conRotulo || oldWidget.botones != botones;
 }
 
 /// Pantalla con la cabecera amarilla y el contenido en un panel que sube con
@@ -169,7 +181,7 @@ class MyPantallaAmarilla extends StatelessWidget {
 
 /// Flecha, título y bajada, en negro sobre el amarillo.
 class MyTituloAmarillo extends StatelessWidget {
-  const MyTituloAmarillo({super.key, required this.titulo, this.bajada, this.volver, this.rotulo});
+  const MyTituloAmarillo({super.key, required this.titulo, this.bajada, this.volver, this.rotulo, this.botones});
 
   final String titulo;
   final String? bajada;
@@ -177,6 +189,9 @@ class MyTituloAmarillo extends StatelessWidget {
 
   /// Rótulo chico en mayúsculas arriba del título.
   final String? rotulo;
+
+  /// A la derecha del título.
+  final Widget? botones;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +235,7 @@ class MyTituloAmarillo extends StatelessWidget {
             ],
           ),
         ),
+        if (botones != null) ...[const SizedBox(width: MySpacing.xs), botones!],
       ],
     );
   }

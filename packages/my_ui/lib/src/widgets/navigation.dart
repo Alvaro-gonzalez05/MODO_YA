@@ -79,7 +79,8 @@ class MyDock extends StatelessWidget {
               : Stack(
                   alignment: Alignment.center,
                   children: [
-                    AnimatedAlign(
+                    // Con -1 no hay ninguna activa y la pastilla no se dibuja.
+                    if (currentIndex >= 0) AnimatedAlign(
                       duration: const Duration(milliseconds: 420),
                       curve: Curves.easeOutBack,
                       alignment: Alignment(items.length < 2 ? 0 : -1 + 2 * currentIndex / (items.length - 1), 0),

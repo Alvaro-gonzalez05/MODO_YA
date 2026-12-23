@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
@@ -26,6 +27,8 @@ class AdminCartelesPage extends ConsumerWidget {
     final carteles = ref.watch(cartelesProvider);
 
     return MyPagina(
+      volver: () => context.go('/admin/ajustes'),
+      conDock: false,
       rotulo: 'Inicio del cliente',
       titulo: 'Carteles',
       bajada: 'Lo que ve el cliente arriba de todo al abrir la app. Se guarda solo mientras escribís.',

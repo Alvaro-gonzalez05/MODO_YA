@@ -41,6 +41,10 @@ class SolicitudesPendientes extends ConsumerWidget {
   }
 }
 
+/// Las mismas, encima de lo que se esté mirando (el inicio).
+Future<void> mostrarSolicitudes(BuildContext context) =>
+    mostrarHojaLateral(context, titulo: 'Riders que piden los locales', builder: (_) => const SolicitudesPendientes());
+
 class _Solicitud extends ConsumerStatefulWidget {
   const _Solicitud({required this.solicitud});
 

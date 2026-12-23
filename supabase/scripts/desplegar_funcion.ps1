@@ -4,7 +4,7 @@
     .\supabase\scripts\desplegar_funcion.ps1 pagar-pedido
 
   Se usa la API y no el CLI de Supabase porque el CLI pide Docker y aca no
-  hace falta: la funcion es un solo archivo.
+  hace falta: se suben todos los .ts de la carpeta de la funcion.
 
   Las dos funciones se publican con verify_jwt = false a proposito: la
   identidad se verifica adentro (asi andan las claves nuevas `sb_publishable_`
@@ -32,12 +32,18 @@ $meta = Join-Path $env:TEMP "modoya-deploy-$Nombre.json"
   verify_jwt      = $false
 } | ConvertTo-Json -Compress | ForEach-Object { [IO.File]::WriteAllText($meta, $_) }  # sin BOM
 
+# index.ts y los que importe (reembolsar tiene las cuentas aparte, para
+# poder probarlas sin red).
+$archivos = Get-ChildItem (Split-Path $archivo) -Filter *.ts | ForEach-Object {
+  '-F'; "file=@$($_.FullName);type=application/typescript;filename=$($_.Name)"
+}
+
 try {
   $salida = & curl.exe -sS -X POST `
     "https://api.supabase.com/v1/projects/$ref/functions/deploy?slug=$Nombre" `
     -H "Authorization: Bearer $pat" `
     -F "metadata=<$meta;type=application/json" `
-    -F "file=@$archivo;type=application/typescript;filename=index.ts"
+    @archivos
 } finally {
   Remove-Item $meta -ErrorAction SilentlyContinue
 }
