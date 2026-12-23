@@ -46,6 +46,8 @@ begin
   select * into pg from public.pagos where id = ped.pago_id;
 
   -- ---- El reclamo le avisa a la administración ------------------------------
+  -- Sin esto, lo cargado como `postgres` no avisa (0086).
+  perform set_config('modoya.probar_avisos', 'si', true);
   perform set_config('request.jwt.claims', json_build_object('sub', u_cli)::text, true);
   set local role authenticated;
   insert into public.reclamos (motivo, detalle, pedido_id) values ('Llegó incompleto', 'Faltó la gaseosa', ped.id) returning id into rec;
@@ -163,6 +165,10 @@ begin
   insert into _r values ('22 NO se confirma una devolucion desde la app', case when ok then 'OK' else 'VULNERABLE' end);
 
   -- ---- Limpieza ------------------------------------------------------------------
+  -- Los avisos van a toda cuenta de administración, la real incluida: se borran
+  -- los de este test antes de que la transacción termine y salgan al celular.
+  delete from public.avisos a using public.preinscripciones p
+   where p.nombre = 'Devo Anotado' and a.clave like 'web:' || p.id || '%';
   delete from public.preinscripciones where nombre = 'Devo Anotado';
   delete from public.avisos where perfil_id in (u_com, u_cli, u_adm) or clave like 'reclamo:' || rec || '%';
   delete from public.reclamos where id = rec;
