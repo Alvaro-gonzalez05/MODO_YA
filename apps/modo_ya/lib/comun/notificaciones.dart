@@ -88,6 +88,33 @@ class _Bandeja extends ConsumerWidget {
     if (ruta != null) context.go(ruta);
   }
 
+  /// Una, o todas si no se dice cuál.
+  Future<void> _borrar(BuildContext context, WidgetRef ref, [MiNotificacion? n]) async {
+    try {
+      await ref.read(notificacionesRepositoryProvider).borrarMias(n?.envioId);
+      ref.invalidate(misNotificacionesProvider);
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
+      rethrow;
+    }
+  }
+
+  Future<void> _borrarTodas(BuildContext context, WidgetRef ref) async {
+    final ok = await confirmar(
+      context,
+      titulo: 'Borrar todas',
+      mensaje: 'Las novedades que tenés se van de tu campanita. No se pueden recuperar.',
+      aceptar: 'Borrar',
+      peligroso: true,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await _borrar(context, ref);
+    } catch (_) {
+      // Ya se mostró.
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notis = ref.watch(misNotificacionesProvider);
@@ -105,7 +132,17 @@ class _Bandeja extends ConsumerWidget {
           controller: scroll,
           padding: const EdgeInsets.all(MySpacing.lg),
           children: [
-            Text('Novedades', style: MyType.headlineSm),
+            Row(
+              children: [
+                Expanded(child: Text('Novedades', style: MyType.headlineSm)),
+                if (notis.value?.isNotEmpty ?? false)
+                  MyBoton(
+                    label: 'Borrar todas',
+                    tipo: MyBotonTipo.texto,
+                    onPressed: () => _borrarTodas(context, ref),
+                  ),
+              ],
+            ),
             const SizedBox(height: MySpacing.md),
             MyAsync(
               valor: notis,
@@ -123,10 +160,15 @@ class _Bandeja extends ConsumerWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final n in lista) ...[
-                      _Fila(notificacion: n, onTap: () => _abrir(context, ref, n)),
-                      const SizedBox(height: MySpacing.xs),
-                    ],
+                    for (final n in lista)
+                      MyBorrable(
+                        key: ValueKey(n.envioId),
+                        alBorrar: () => _borrar(context, ref, n),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: MySpacing.xxs),
+                          child: _Fila(notificacion: n, onTap: () => _abrir(context, ref, n)),
+                        ),
+                      ),
                   ],
                 );
               },
@@ -196,7 +238,7 @@ class _Fila extends StatelessWidget {
               ],
             ),
           ),
-          if (n.ruta != null) Icon(Symbols.chevron_right, color: MyColors.outline),
+          const MyBotonBorrar(),
         ],
       ),
     );

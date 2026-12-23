@@ -129,6 +129,33 @@ class _AvisosState extends ConsumerState<_Avisos> {
     }
   }
 
+  /// Uno, o todos si no se dice cuál.
+  Future<void> _borrar([String? id]) async {
+    try {
+      await ref.read(panelRepositoryProvider).borrarAvisos(id);
+      ref.invalidate(avisosDelPanelProvider);
+    } catch (e) {
+      if (mounted) mostrarError(context, e);
+      rethrow;
+    }
+  }
+
+  Future<void> _borrarTodos() async {
+    final ok = await confirmar(
+      context,
+      titulo: 'Borrar todos los avisos',
+      mensaje: 'Se van de la campanita. Lo que haya para resolver sigue en el inicio.',
+      aceptar: 'Borrar',
+      peligroso: true,
+    );
+    if (!ok) return;
+    try {
+      await _borrar();
+    } catch (_) {
+      // Ya se mostró.
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MyAsync(
         valor: ref.watch(avisosDelPanelProvider),
@@ -149,31 +176,46 @@ class _AvisosState extends ConsumerState<_Avisos> {
                   dosColumnas: false,
                   children: [
                     for (final a in lista)
-                      FilaPanel(
-                        icono: switch (a.tipo) {
-                          'reclamo' => Symbols.support_agent,
-                          'web' => Symbols.language,
-                          'solicitud' => Symbols.person_add,
-                          'sin_aceptar' => Symbols.timer,
-                          'documento' => Symbols.badge,
-                          'abandono' => Symbols.person_off,
-                          'devolucion' => Symbols.undo,
-                          _ => Symbols.notifications,
-                        },
-                        tono: _nuevos!.contains(a.id) ? MyBadgeTone.ember : MyBadgeTone.neutral,
-                        titulo: a.titulo,
-                        detalle: '${a.cuerpo} · ${Formato.haceCuanto(a.creadoEn)}',
-                        onTap: a.ruta == null
-                            ? null
-                            : () {
-                                final router = GoRouter.of(context);
-                                Navigator.of(context).pop();
-                                router.go(a.ruta!);
-                              },
+                      MyBorrable(
+                        key: ValueKey(a.id),
+                        alBorrar: () => _borrar(a.id),
+                        child: FilaPanel(
+                          derecha: const MyBotonBorrar(),
+                          icono: switch (a.tipo) {
+                            'reclamo' => Symbols.support_agent,
+                            'web' => Symbols.language,
+                            'solicitud' => Symbols.person_add,
+                            'sin_aceptar' => Symbols.timer,
+                            'documento' => Symbols.badge,
+                            'abandono' => Symbols.person_off,
+                            'devolucion' => Symbols.undo,
+                            _ => Symbols.notifications,
+                          },
+                          tono: _nuevos!.contains(a.id) ? MyBadgeTone.ember : MyBadgeTone.neutral,
+                          titulo: a.titulo,
+                          detalle: '${a.cuerpo} · ${Formato.haceCuanto(a.creadoEn)}',
+                          onTap: a.ruta == null
+                              ? null
+                              : () {
+                                  final router = GoRouter.of(context);
+                                  Navigator.of(context).pop();
+                                  router.go(a.ruta!);
+                                },
+                        ),
                       ),
                   ],
                 ),
               const SizedBox(height: MySpacing.sm),
+              if (lista.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: MyBoton(
+                    label: 'Borrar todos',
+                    icon: Symbols.delete,
+                    tipo: MyBotonTipo.texto,
+                    onPressed: _borrarTodos,
+                  ),
+                ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: MyBoton(

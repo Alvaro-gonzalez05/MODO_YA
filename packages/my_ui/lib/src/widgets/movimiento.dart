@@ -58,12 +58,13 @@ class _MyHuesoState extends State<MyHueso> with SingleTickerProviderStateMixin {
 ///
 /// Sirve para el botón ([MyBorrableState.borrar]) y para el dedo: deslizarlo
 /// hacia la izquierda hace lo mismo. [alBorrar] se llama recién cuando terminó
-/// de irse, que es cuando hay que sacarlo de los datos.
+/// de irse, que es cuando hay que sacarlo de los datos; si falla (sin señal), el
+/// renglón vuelve a su lugar. El error lo muestra quien lo usa.
 class MyBorrable extends StatefulWidget {
   const MyBorrable({super.key, required this.child, required this.alBorrar});
 
   final Widget child;
-  final VoidCallback alBorrar;
+  final FutureOr<void> Function() alBorrar;
 
   @override
   State<MyBorrable> createState() => MyBorrableState();
@@ -85,7 +86,14 @@ class MyBorrableState extends State<MyBorrable> with SingleTickerProviderStateMi
     if (_c.isAnimating || _c.isCompleted) return;
     _desde = _arrastre;
     if (!MediaQuery.disableAnimationsOf(context)) await _c.forward().orCancel.catchError((_) {});
-    if (mounted) widget.alBorrar();
+    if (!mounted) return;
+    try {
+      await widget.alBorrar();
+    } catch (_) {
+      if (!mounted) return;
+      _c.reset();
+      setState(() => _arrastre = 0);
+    }
   }
 
   @override
@@ -165,6 +173,19 @@ class MyBorrableState extends State<MyBorrable> with SingleTickerProviderStateMi
       },
     );
   }
+}
+
+/// El tachito de un renglón que está adentro de un [MyBorrable]: con el mouse
+/// nadie adivina que se desliza.
+class MyBotonBorrar extends StatelessWidget {
+  const MyBotonBorrar({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Borrar',
+        icon: Icon(Symbols.delete, size: 20, color: MyColors.outline),
+        onPressed: () => context.findAncestorStateOfType<MyBorrableState>()?.borrar(),
+      );
 }
 
 /// Imágenes recortadas que se van turnando en el mismo lugar: una se achica y

@@ -375,6 +375,10 @@ class PanelRepository {
 
   Future<void> leerAvisos() => _siExiste(() async => _db.rpc('leer_mis_avisos'), null);
 
+  /// Saca de la campanita un aviso, o todos si no se dice cuál.
+  Future<void> borrarAvisos([String? id]) =>
+      intentar(() => _db.rpc('borrar_mis_avisos', params: {'p_aviso': id}));
+
   Future<Set<String>> avisosApagados() => intentar(() => _siExiste(
         () async => {for (final f in await _db.from('avisos_apagados').select('tipo')) Fila.texto(f, 'tipo')},
         const <String>{},

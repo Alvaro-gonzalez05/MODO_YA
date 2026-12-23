@@ -128,6 +128,32 @@ void main() {
       expect(find.text('2'), findsOneWidget);
     });
 
+    testWidgets('el tachito borra una, y sin señal la deja donde estaba', (tester) async {
+      final repo = _RepoQueBorra();
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          notificacionesRepositoryProvider.overrideWithValue(repo),
+          misNotificacionesProvider.overrideWith((ref) => Stream.value([if (repo.borradas.isEmpty) aviso(leida: true)])),
+        ],
+        child: app(const Center(child: MiCampanita())),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MiCampanita));
+      await tester.pumpAndSettle();
+
+      repo.falla = true;
+      await tester.tap(find.byTooltip('Borrar'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(tester.getSize(find.byType(MyBorrable)).height, greaterThan(40));
+
+      repo.falla = false;
+      await tester.tap(find.byTooltip('Borrar'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(repo.borradas, ['e1']);
+      expect(find.text('No hay novedades'), findsOneWidget);
+      expect(find.text('Borrar todas'), findsNothing);
+    });
+
     testWidgets('con muchas corta en 9+', (tester) async {
       await tester.pumpWidget(ProviderScope(
         overrides: [
@@ -181,4 +207,15 @@ void main() {
       );
     });
   });
+}
+
+class _RepoQueBorra extends NotificacionesRepository {
+  final borradas = <String?>[];
+  var falla = false;
+
+  @override
+  Future<void> borrarMias([String? envioId]) async {
+    if (falla) throw Exception('sin señal');
+    borradas.add(envioId);
+  }
 }

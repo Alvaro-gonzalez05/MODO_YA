@@ -308,6 +308,10 @@ class NotificacionesRepository {
   Future<void> borrar(String id) =>
       intentar(() => _db.from('notificaciones').delete().eq('id', id));
 
+  /// Saca de la campanita propia una notificación, o todas si no se dice cuál.
+  Future<void> borrarMias([String? envioId]) =>
+      intentar(() => _db.rpc('borrar_mis_notificaciones', params: {'p_envio': envioId}));
+
   Future<void> marcarLeida(String envioId) =>
       intentar(() => _db.rpc('marcar_notificacion_leida', params: {'p_envio': envioId}));
 }
