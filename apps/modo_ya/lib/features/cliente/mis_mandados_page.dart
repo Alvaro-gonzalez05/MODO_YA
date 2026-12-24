@@ -13,7 +13,9 @@ class MisMandadosPage extends ConsumerWidget {
     final ok = await confirmar(
       context,
       titulo: 'Cancelar el mandado',
-      mensaje: 'Se cancela y dejamos de buscarte un rider.',
+      mensaje: e.esperaElPago
+          ? 'Todavía no lo pagaste: no se te cobra nada.'
+          : 'Dejamos de buscarte un rider y te devolvemos los ${Formato.pesos(e.total)} a la tarjeta.',
       aceptar: 'Cancelar el mandado',
       peligroso: true,
     );
@@ -92,8 +94,8 @@ class MisMandadosPage extends ConsumerWidget {
   }
 }
 
-/// Un mandado en marcha: por qué paso va, el código para recibirlo y cuánto
-/// se le paga al rider.
+/// Un mandado en marcha: si falta pagarlo, por qué paso va y el código para
+/// recibirlo.
 class _EnCurso extends StatelessWidget {
   const _EnCurso({required this.envio, required this.onCancelar});
 
@@ -122,7 +124,11 @@ class _EnCurso extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      e.repartidorNombre == null ? 'Buscando rider…' : 'Lo lleva ${e.repartidorNombre}',
+                      e.esperaElPago
+                          ? 'Falta pagarlo'
+                          : e.repartidorNombre == null
+                              ? 'Buscando rider…'
+                              : 'Lo lleva ${e.repartidorNombre}',
                       style: MyType.headlineSm,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -132,7 +138,7 @@ class _EnCurso extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: MySpacing.xs),
-              MyPrecio(precio: Formato.pesos(e.cobrarAlEntregar)),
+              MyPrecio(precio: Formato.pesos(e.total)),
             ],
           ),
           const SizedBox(height: MySpacing.sm),
@@ -141,7 +147,14 @@ class _EnCurso extends StatelessWidget {
           _Tramo(icono: Symbols.location_on, texto: 'Retira en ${e.origen.calle}'),
           _Tramo(icono: Symbols.home_pin, texto: 'Lleva a ${e.destino.calle}'),
           const SizedBox(height: MySpacing.sm),
-          _Pasos(estado: e.estado),
+          if (e.esperaElPago)
+            MyBoton(
+              label: 'Pagar ${Formato.pesos(e.total)}',
+              icon: Symbols.credit_card,
+              onPressed: () => context.go('/cliente/mandados/pagar/${e.id}'),
+            )
+          else
+            _Pasos(estado: e.estado),
           // Sin el código el rider no puede cerrar la entrega: confirmar_entrega
           // lo exige. Lo dicta el cliente o quien reciba en su nombre.
           if (e.codigoEntrega != null) ...[
@@ -305,11 +318,14 @@ class _Anterior extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text('${e.estado.label} · ${Formato.fechaCorta(e.creadoEn)}', style: gris),
+                // Si lo cerró el reloj, acá dice por qué y que la plata vuelve.
+                if (e.estado == EstadoEnvio.cancelado && (e.motivoCancelacion ?? '').isNotEmpty)
+                  Text(e.motivoCancelacion!, style: gris),
               ],
             ),
           ),
           const SizedBox(width: MySpacing.xs),
-          if (entregado) Text(Formato.pesos(e.cobrarAlEntregar), style: MyType.labelLg),
+          if (entregado) Text(Formato.pesos(e.total), style: MyType.labelLg),
         ],
       ),
     );

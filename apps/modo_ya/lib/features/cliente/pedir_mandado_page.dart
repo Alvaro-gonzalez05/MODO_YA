@@ -256,19 +256,8 @@ class _PedirMandadoPageState extends ConsumerState<PedirMandadoPage> {
   Future<void> _pedir() async {
     if (_paso != _ultimo || _falta != null || _cotizando || _pidiendo) return;
     setState(() => _pidiendo = true);
-    final precio = _cotizacion;
     try {
-      final ok = await confirmar(
-        context,
-        titulo: 'Pedir el rider',
-        mensaje: precio == null
-            ? 'Todavía no pudimos calcular el precio del envío. Si confirmás, vamos a buscarte un rider para el mandado.'
-            : 'El envío sale ${Formato.pesos(precio.total)} y se los pagás al rider '
-                'en efectivo cuando te lo entregue.',
-        aceptar: 'Pedir rider',
-      );
-      if (!ok || !mounted) return;
-      await ref.read(enviosRepositoryProvider).pedirMandado(
+      final id = await ref.read(enviosRepositoryProvider).pedirMandado(
             origenCalle: _origen.calle.text.trim(),
             origenLat: _origen.punto!.latitude,
             origenLng: _origen.punto!.longitude,
@@ -280,8 +269,8 @@ class _PedirMandadoPageState extends ConsumerState<PedirMandadoPage> {
           );
       if (!mounted) return;
       ref.invalidate(misMandadosProvider);
-      await _mostrarBuscando(context);
-      if (mounted) context.go('/cliente/mandados');
+      // Todavía no sale nadie: el rider se busca cuando la tarjeta aprueba.
+      context.go('/cliente/mandados/pagar/$id');
     } catch (e) {
       if (mounted) mostrarError(context, e);
     } finally {
@@ -421,7 +410,7 @@ class _PedirMandadoPageState extends ConsumerState<PedirMandadoPage> {
                           child: MyBotonAccion(
                             key: ValueKey('accion-$_paso'),
                             label: switch (_paso) {
-                              _ultimo => 'Pedir el rider',
+                              _ultimo => 'Ir a pagar',
                               2 => 'Ver cuánto sale',
                               _ => 'Continuar',
                             },
@@ -581,11 +570,11 @@ class _PedirMandadoPageState extends ConsumerState<PedirMandadoPage> {
               const SizedBox(height: MySpacing.sm),
               Row(
                 children: [
-                  Icon(Symbols.payments, color: oscuro),
+                  Icon(Symbols.credit_card, color: oscuro),
                   const SizedBox(width: MySpacing.xs),
                   Expanded(
                     child: Text(
-                      'Le pagás en efectivo al rider cuando te lo entregue.',
+                      'Lo pagás ahora con tarjeta, y ahí te buscamos el rider.',
                       style: MyType.bodySm.copyWith(color: oscuro),
                     ),
                   ),
@@ -922,11 +911,12 @@ class _BotonPunto extends StatelessWidget {
   }
 }
 
-/// Pantalla de "te estamos buscando un rider", con la moto y las ondas.
+/// Pantalla de "te estamos buscando un rider", con la moto y las ondas. Sale
+/// cuando la tarjeta aprueba.
 ///
 /// Se va sola: quién lo tomó se ve en "Mis mandados", que está en vivo. Acá no
 /// se puede prometer nadie porque todavía no respondió ninguno.
-Future<void> _mostrarBuscando(BuildContext context) => showGeneralDialog<void>(
+Future<void> mostrarBuscandoRider(BuildContext context) => showGeneralDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: false,
@@ -990,7 +980,7 @@ class _BuscandoRiderState extends State<_BuscandoRider> with SingleTickerProvide
               ),
               const SizedBox(height: MySpacing.xs),
               Text(
-                'Te avisamos cuando uno lo tome.',
+                'El pago se aprobó. Te avisamos cuando uno lo tome.',
                 style: MyType.bodyLg.copyWith(color: MyColors.onPrimary),
                 textAlign: TextAlign.center,
               ),

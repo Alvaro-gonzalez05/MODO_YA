@@ -79,7 +79,7 @@ class EstadoPlus {
   factory EstadoPlus.sinDatos(int precio) => EstadoPlus(activo: false, precio: precio);
 }
 
-/// Resultado de intentar cobrar un pedido.
+/// Resultado de intentar cobrar un pedido o un mandado.
 class ResultadoPago {
   const ResultadoPago({required this.aprobado, this.estado, this.detalle, this.simulado = false});
 
@@ -194,10 +194,11 @@ class PagosRepository {
     };
   }
 
-  /// Cobra el pedido con una tarjeta nueva. Si [guardar], queda guardada para
-  /// la próxima vez.
+  /// Cobra con una tarjeta nueva el pedido, o el mandado si [esMandado]. Si
+  /// [guardar], queda guardada para la próxima vez.
   Future<ResultadoPago> pagarConTarjetaNueva({
-    required String pedidoId,
+    required String id,
+    bool esMandado = false,
     required String numero,
     required String titular,
     required int mes,
@@ -214,7 +215,7 @@ class PagosRepository {
     final medio = await _medioDePago(numero);
     final limpio = numero.replaceAll(RegExp(r'\D'), '');
     return _cobrar({
-      'pedido_id': pedidoId,
+      esMandado ? 'mandado_id' : 'pedido_id': id,
       'token': token,
       'cuotas': cuotas,
       'metodo_pago_id': medio?.id ?? marca,
@@ -231,7 +232,8 @@ class PagosRepository {
   /// Cobra con una tarjeta guardada. Mercado Pago pide igual el código de
   /// seguridad: es su regla, no se puede saltear.
   Future<ResultadoPago> pagarConTarjetaGuardada({
-    required String pedidoId,
+    required String id,
+    bool esMandado = false,
     required TarjetaGuardada tarjeta,
     required String codigo,
     int cuotas = 1,
@@ -240,7 +242,7 @@ class PagosRepository {
         ? 'token-simulado-guardada'
         : await _tokenDeTarjetaGuardada(tarjeta.mpCardId, codigo);
     return _cobrar({
-      'pedido_id': pedidoId,
+      esMandado ? 'mandado_id' : 'pedido_id': id,
       'token': token,
       'card_id': tarjeta.mpCardId,
       'cuotas': cuotas,
@@ -272,7 +274,7 @@ class PagosRepository {
         );
       });
 
-  /// Qué pasó con el cobro de un pedido del cliente: `sin_pago`, `en_revision`,
+  /// Qué pasó con el cobro de un pedido o un mandado del cliente: `sin_pago`, `en_revision`,
   /// `acreditado`, `rechazado` o `reembolsado`.
   ///
   /// Lo contesta una función de la base porque el cliente **no puede leer

@@ -293,14 +293,18 @@ class _FormularioTarjetaState extends ConsumerState<FormularioTarjeta> {
               formatos: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
               validar: (v) => v.length < 7 ? 'Escribí el DNI sin puntos' : null,
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _guardarTarjeta,
-              onChanged: (v) => setState(() => _guardarTarjeta = v),
-              title: Text('Guardar esta tarjeta', style: MyType.labelLg),
-              subtitle: Text(
-                'La próxima vez pagás con un toque. Guarda Mercado Pago, no MODO YA.',
-                style: MyType.bodySm.copyWith(color: MyColors.claroTextoSecundario),
+            // El fondo claro de la pantalla tapaba el efecto del toque.
+            Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _guardarTarjeta,
+                onChanged: (v) => setState(() => _guardarTarjeta = v),
+                title: Text('Guardar esta tarjeta', style: MyType.labelLg),
+                subtitle: Text(
+                  'La próxima vez pagás con un toque. Guarda Mercado Pago, no MODO YA.',
+                  style: MyType.bodySm.copyWith(color: MyColors.claroTextoSecundario),
+                ),
               ),
             ),
           ],

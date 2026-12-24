@@ -98,7 +98,8 @@ class Devolucion {
 }
 
 /// Una devolución que no salió, para la lista de lo que hay que resolver.
-typedef DevolucionTrabada = ({String pedidoId, String codigo, String cliente, int monto});
+/// Es de un pedido o, si tiene [envioId], de un mandado.
+typedef DevolucionTrabada = ({String? pedidoId, String? envioId, String codigo, String cliente, int monto});
 
 /// Qué le falta a un local para poder vender.
 class EstadoDeLocal {
@@ -256,6 +257,12 @@ class PanelRepository {
               .not('pagos.reembolso_pedido_en', 'is', null)
               .isFilter('pagos.reembolsado_en', null)
               .lt('pagos.reembolso_pedido_en', limite);
+          final mandados = await _db
+              .from('pagos')
+              .select('envio_id, monto, envios!inner(codigo, cliente_nombre)')
+              .not('reembolso_pedido_en', 'is', null)
+              .isFilter('reembolsado_en', null)
+              .lt('reembolso_pedido_en', limite);
           final partes = await _siExiste(
             () => _db
                 .from('devoluciones')
@@ -268,13 +275,23 @@ class PanelRepository {
             for (final f in enteras)
               (
                 pedidoId: Fila.texto(f, 'id'),
+                envioId: null,
                 codigo: Fila.texto(f, 'codigo'),
                 cliente: Fila.textoOpcional(f, 'cliente_nombre') ?? 'un cliente',
                 monto: Fila.entero(Map<String, dynamic>.from(f['pagos'] as Map), 'monto'),
               ),
+            for (final f in mandados)
+              (
+                pedidoId: null,
+                envioId: Fila.texto(f, 'envio_id'),
+                codigo: '${(f['envios'] as Map)['codigo']}',
+                cliente: '${(f['envios'] as Map)['cliente_nombre']}',
+                monto: Fila.entero(f, 'monto'),
+              ),
             for (final f in partes)
               (
                 pedidoId: Fila.texto(f, 'pedido_id'),
+                envioId: null,
                 codigo: '${(f['pedidos'] as Map?)?['codigo'] ?? ''}',
                 cliente: '${(f['pedidos'] as Map?)?['cliente_nombre'] ?? 'un cliente'}',
                 monto: Fila.entero(f, 'monto'),

@@ -140,7 +140,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(path: 'local/:id', builder: (_, st) => LocalPage(comercioId: st.pathParameters['id']!)),
                 GoRoute(path: 'carrito', builder: (_, _) => const CarritoPage()),
-                GoRoute(path: 'pagar/:id', builder: (_, st) => PagoPage(pedidoId: st.pathParameters['id']!)),
+                GoRoute(path: 'pagar/:id', builder: (_, st) => PagoPage(id: st.pathParameters['id']!)),
                 GoRoute(path: 'plus', builder: (_, _) => const PlusPage()),
                 GoRoute(path: 'direcciones', builder: (_, _) => const DireccionesPage()),
               ],
@@ -161,6 +161,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, _) => const MisMandadosPage(),
               routes: [
                 GoRoute(path: 'nuevo', builder: (_, _) => const PedirMandadoPage()),
+                GoRoute(
+                  path: 'pagar/:id',
+                  builder: (_, st) => PagoPage(id: st.pathParameters['id']!, esMandado: true),
+                ),
               ],
             ),
           ]),

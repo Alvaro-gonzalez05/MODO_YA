@@ -70,7 +70,7 @@ begin
 
   begin
     set local role authenticated;
-    perform public.crear_mandado('Roca 400', -35.4761, -69.5839,
+    perform public.pedir_mandado('Roca 400', -35.4761, -69.5839,
                                  'Av. Colón 100, Mendoza', -32.8895, -68.8272, 'Un sobre');
     reset role;
     insert into _r values ('05 NO pedir un mandado a Mendoza', 'MAL  se creó');

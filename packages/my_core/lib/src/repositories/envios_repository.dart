@@ -109,8 +109,8 @@ class EnviosRepository {
 
   /// El cliente pide un rider para un mandado: retirar algo y llevárselo.
   ///
-  /// Una sola llamada crea el envío y arranca la búsqueda, para que no pueda
-  /// quedar uno a medio confirmar si se corta entre medio.
+  /// Queda esperando el pago: sale a buscar rider cuando la tarjeta aprueba
+  /// (0088). Devuelve el id, que es lo que se le pasa a la pantalla de pago.
   Future<String> pedirMandado({
     required String origenCalle,
     required double origenLat,
@@ -122,7 +122,7 @@ class EnviosRepository {
     String? destinoReferencia,
   }) =>
       intentar(() async {
-        final creado = await _db.rpc('crear_mandado', params: {
+        final creado = await _db.rpc('pedir_mandado', params: {
           'p_origen_calle': origenCalle,
           'p_origen_lat': origenLat,
           'p_origen_lng': origenLng,

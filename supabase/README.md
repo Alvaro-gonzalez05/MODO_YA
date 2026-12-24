@@ -205,8 +205,8 @@ traduce los nuevos y deja los viejos por las dudas.
 
 **Es el único medio de pago.** Efectivo y transferencia se cortaron (0058): se
 valida en `crear_pedido` y no solo en la pantalla, porque una app vieja ya
-instalada sigue ofreciéndolos. Los mandados son aparte — se le siguen pagando
-al rider en efectivo, y pasan por `crear_mandado()`, no por acá.
+instalada sigue ofreciéndolos. Los mandados se cobran por acá también, desde
+0088 (ver "Mandados del cliente").
 
 El pedido nace en `pendiente_pago` y **no le llega al local hasta que el pago
 se aprueba**: si la tarjeta rebota, la cocina no llegó a empezar. Un rechazo no
@@ -356,7 +356,7 @@ cuando el rider se baja, y que la plata quede por devolver cuando se cancela.
 
 ## Liquidaciones
 
-La plata la cobra MODO YA (tarjeta en la app) o la junta el rider (efectivo).
+La plata la cobra MODO YA, con tarjeta en la app.
 Después hay que repartirla:
 
 - **Local** = lo que vendió en productos − comisión por pedido − cobro con
@@ -498,18 +498,27 @@ cliente no aparece) y se dejó afuera a propósito.
 Qué hay que retirar va en `origen_referencia`, que es justo lo que el rider
 necesita leer al llegar al punto de retiro.
 
-El mandado se paga **al rider, en efectivo, al entregar**: `cobrar_al_entregar`
-sale con el total y `cobro_metodo` en efectivo, o sea el mismo cobro en mano que
-el rider ya sabe hacer. No hay pasarela de por medio.
+El mandado se paga **con tarjeta en la app, antes de salir a buscar rider**
+(0088). `pedir_mandado()` lo crea en `cotizado`; `pagar-pedido` lo cobra con
+`mandado_id` en vez de `pedido_id`, y `confirmar_pago_mandado()` lo pasa a
+`buscando_repartidor` cuando la tarjeta aprueba. El pago se ata por
+`pagos.envio_id`, y la toma del cobro es la misma de los pedidos
+(`tomar_el_cobro`), así que dos toques tampoco cobran dos veces.
 
-`crear_mandado()` **crea el envío y arranca la búsqueda en una sola llamada**, a
-diferencia del envío del local, que lo hace en dos RPC sin transacción y puede
-dejar uno trabado en `cotizado` si falla la segunda (hallazgo 10 de
-`docs/hallazgos-de-la-revision.md`).
+`crear_mandado()`, la que usaba la app hasta la 1.20, quedó solo para contestar
+que hay que actualizar: esa versión le dice al cliente que paga en efectivo.
 
-`tests/mandados.sql` cubre la cotización, que exija decir qué retirar, que el
-precio lo ponga el servidor, que salga a buscar rider, que un cliente no vea ni
-cancele el mandado de otro, y que no entre un envío sin local ni cliente.
+**Si se cancela, la plata vuelve sola**: el trigger `envios_devolver_mandado` la
+anota y la devuelve la misma cola que los pedidos. `vencer_mandados()` (cron,
+cada 5 minutos) cancela los que no se pagaron en media hora y los pagos que
+pasaron una hora sin rider.
+
+La administración puede cancelar un mandado y devolver el total, pero no una
+parte: `admin_devolver` es solo para pedidos.
+
+`tests/mandados.sql` cubre la cotización, el pago (rechazado, en revisión,
+aprobado y repetido), las devoluciones, los vencimientos, que un cliente no vea
+ni cancele el mandado de otro, y que no entre un envío sin local ni cliente.
 
 ## El rider propio del local
 

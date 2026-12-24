@@ -381,6 +381,10 @@ class Envio {
   /// avisar que llegó, y qué retirar va en `origen.referencia`.
   bool get esMandado => comercioId.isEmpty;
 
+  /// El mandado se pidió y falta pagarlo: recién con la tarjeta aprobada sale a
+  /// buscar rider (0088).
+  bool get esperaElPago => esMandado && estado == EstadoEnvio.cotizado;
+
   /// Cómo se nombra el punto de retiro: el local, o "Mandado".
   String get nombreRetiro => esMandado ? 'Mandado' : comercioNombre;
 

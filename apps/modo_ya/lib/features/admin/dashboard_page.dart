@@ -7,6 +7,7 @@ import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import 'comercios_page.dart';
+import 'envios_page.dart';
 import 'pedidos_page.dart';
 import 'piezas.dart';
 import 'preinscripciones.dart';
@@ -162,7 +163,9 @@ class _ParaResolver extends ConsumerWidget {
           tono: MyBadgeTone.danger,
           titulo: 'Una devolución no salió',
           detalle: '${Formato.pesos(d.monto)} de ${d.cliente}',
-          onTap: () => mostrarFichaPedido(context, d.pedidoId),
+          onTap: () => d.envioId != null
+              ? mostrarFichaEnvio(context, d.envioId!)
+              : mostrarFichaPedido(context, d.pedidoId!),
         ),
       for (final p in ref.watch(preinscripcionesProvider).value ?? const <Preinscripcion>[])
         if (p.estado == EstadoPreinscripcion.pendiente)

@@ -51,7 +51,9 @@ class _FichaEnvio extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: MyBadge(
-            e.estado == EstadoEnvio.cotizado ? 'El rider todavía no salió' : e.estado.label,
+            e.esperaElPago
+                ? 'Falta que el cliente lo pague'
+                : e.estado == EstadoEnvio.cotizado ? 'El rider todavía no salió' : e.estado.label,
             tone: tonoEnvio(e.estado),
             dot: true,
           ),
@@ -86,8 +88,8 @@ class _FichaEnvio extends ConsumerWidget {
           DatoPanel('Recibe', '${e.cliente.nombre} · ${e.cliente.telefono}'),
           BotonesDeContacto(telefono: e.cliente.telefono),
         ],
-        // Los mandados se pagan en efectivo y lo cobra el rider: es plata que
-        // después se le descuenta en su liquidación.
+        // Quedó de cuando el rider cobraba en la puerta: es plata que después se
+        // le descuenta en su liquidación.
         if (e.hayQueCobrar) DatoPanel('En la puerta', e.textoCobro),
         const Divider(height: MySpacing.lg),
         DatoPanel('Gana el rider', Formato.pesos(e.cotizacion.gananciaRepartidor)),

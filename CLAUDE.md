@@ -38,7 +38,7 @@ usuario. "El botón de PDF estaba escondido", no "fix: button visibility".
 Postgres en Supabase con RLS en todo. La lógica de negocio vive en funciones
 `security definer`, no en la app. Las vistas usan `security_invoker`.
 
-Las migraciones están numeradas (`0001_…` a `0082_…`) y se aplican con:
+Las migraciones están numeradas (`0001_…` a `0088_…`) y se aplican con:
 
 ```bash
 powershell -NoProfile -Command "& './supabase/scripts/sql.ps1' -Archivo 'ruta/al/archivo.sql'"
@@ -69,7 +69,8 @@ si no la API lo rechaza con `Invalid metadata JSON`.
 ## Pagos — leer antes de tocar nada
 
 En la app **solo se paga con tarjeta**. Efectivo y transferencia salieron
-(migración `0058`). Los mandados son aparte y siguen con efectivo.
+(migración `0058`), y los mandados también se pagan así, antes de salir a
+buscar rider (`0088`).
 
 Se usa la **Orders API** de Mercado Pago (`POST /v1/orders`), no la de Payments.
 Montos como string con dos decimales (`"13550.00"`).

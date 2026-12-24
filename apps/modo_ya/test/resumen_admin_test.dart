@@ -153,7 +153,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: consultas(
-          trabadas: const [(pedidoId: 'p', codigo: 'MY-1', cliente: 'Leo', monto: 9800)],
+          trabadas: const [(pedidoId: 'p', envioId: null, codigo: 'MY-1', cliente: 'Leo', monto: 9800)],
           abandonos: [
             AbandonoDeEnvio.fromRow({
               'id': 'a',

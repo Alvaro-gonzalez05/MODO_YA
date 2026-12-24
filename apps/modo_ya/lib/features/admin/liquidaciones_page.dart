@@ -10,12 +10,13 @@ import 'piezas.dart';
 
 /// Plata: a quién hay que pagarle ahora, y cuánto.
 ///
-/// La plata la cobra MODO YA (tarjeta en la app) o la junta el rider (el
-/// efectivo de los mandados). Acá se arma el reparto:
+/// Toda la plata la cobra MODO YA, con tarjeta en la app. Acá se arma el
+/// reparto:
 ///
 ///   Local = lo que vendió − comisión por pedido − cobro con tarjeta
 ///           − mensualidad − publicidad − ajustes
-///   Rider = lo que ganó − el efectivo que cobró y todavía no rindió
+///   Rider = lo que ganó − ajustes (y el efectivo que haya cobrado antes de que
+///           los mandados pasaran a tarjeta, 0088)
 ///
 /// Antes había que elegir un período, buscar a cada uno, "cerrar" la
 /// liquidación y después marcarla pagada. Ahora cada local tiene acordado cada

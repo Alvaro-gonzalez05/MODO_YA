@@ -14,8 +14,9 @@
 // Es el mismo esquema que usan las apps grandes de delivery.
 //
 // Acciones (campo `accion`):
-//   * pagar (por defecto): cobra el pedido con un token (tarjeta nueva) o con
-//     una tarjeta guardada (card_id + token con el codigo de seguridad).
+//   * pagar (por defecto): cobra el pedido (`pedido_id`) o el mandado
+//     (`mandado_id`, 0088) con un token (tarjeta nueva) o con una tarjeta
+//     guardada (card_id + token con el codigo de seguridad).
 //   * tarjetas: lista las tarjetas guardadas del cliente.
 //   * borrar_tarjeta: la saca de Mercado Pago y de la base.
 //   * plus: cobra un mes de MODO YA Plus y activa la suscripcion.
@@ -56,6 +57,8 @@ const SIMULADO = MP_TOKEN === '';
 interface Cuerpo {
   accion?: 'pagar' | 'tarjetas' | 'borrar_tarjeta' | 'plus' | 'renovar_plus';
   pedido_id?: string;
+  /** En vez de `pedido_id`: el envio que pidio el cliente. */
+  mandado_id?: string;
   /** Token de un solo uso que devuelve Mercado Pago en la app. */
   token?: string;
   /** Tarjeta guardada con la que paga (si no es una nueva). */
@@ -684,14 +687,23 @@ Deno.serve(async (req) => {
 
   // ---- Pagar ----------------------------------------------------------------
 
+  // Un mandado se cobra igual que un pedido: cambia la tabla, en que estado
+  // espera el pago y quien lo pone en marcha cuando la tarjeta aprueba.
+  const esMandado = !!c.mandado_id;
   const { data: pedido } = await servicio
-    .from('pedidos').select('*').eq('id', c.pedido_id!).maybeSingle();
+    .from(esMandado ? 'envios' : 'pedidos').select('*')
+    .eq('id', (esMandado ? c.mandado_id : c.pedido_id)!).maybeSingle();
   if (!pedido || pedido.cliente_id !== cliente.id) {
-    return responder({ error: 'El pedido no existe.' }, 404);
+    return responder({ error: `El ${esMandado ? 'mandado' : 'pedido'} no existe.` }, 404);
   }
-  if (pedido.estado !== 'pendiente_pago') {
-    return responder({ error: 'Este pedido ya no está esperando el pago.' }, 409);
+  if (pedido.estado !== (esMandado ? 'cotizado' : 'pendiente_pago')) {
+    return responder({ error: `Este ${esMandado ? 'mandado' : 'pedido'} ya no está esperando el pago.` }, 409);
   }
+  // deno-lint-ignore no-explicit-any
+  const confirmar = (datos: Record<string, any>) =>
+    esMandado
+      ? servicio.rpc('confirmar_pago_mandado', { p_envio: pedido.id, ...datos })
+      : servicio.rpc('confirmar_pago_online', { p_pedido: pedido.id, ...datos });
   if (!c.token) return responder({ error: 'Faltan los datos de la tarjeta.' }, 400);
 
   // La base dice si se puede cobrar y con que clave de idempotencia (0068).
@@ -757,7 +769,7 @@ Deno.serve(async (req) => {
         processing_mode: 'automatic',
         total_amount: importe(pedido.total),
         external_reference: pedido.id,
-        description: `MODO YA pedido ${pedido.codigo}`,
+        description: `MODO YA ${esMandado ? 'mandado' : 'pedido'} ${pedido.codigo}`,
         payer: pagador(customerId, user.email),
         transactions: {
           payments: [{
@@ -774,8 +786,7 @@ Deno.serve(async (req) => {
       }), claveDelCobro, medios);
     } catch (e) {
       return await cobroSinOrden(e, async (texto) => {
-        await servicio.rpc('confirmar_pago_online', {
-          p_pedido: pedido.id,
+        await confirmar({
           p_mp_payment: null,
           p_estado: 'rechazado',
           p_cuotas: cuotas,
@@ -816,8 +827,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const { data: ped, error } = await servicio.rpc('confirmar_pago_online', {
-    p_pedido: pedido.id,
+  const { data: ped, error } = await confirmar({
     p_mp_payment: mpPaymentId,
     p_estado: estado,
     p_cuotas: cuotas,
@@ -825,8 +835,8 @@ Deno.serve(async (req) => {
     p_mp_order: mpOrderId,
   });
   if (error) {
-    console.error('confirmar_pago_online', error);
-    return responder({ error: 'El pago se procesó pero no se pudo actualizar el pedido.' }, 500);
+    console.error('confirmar el pago', error);
+    return responder({ error: 'El pago se procesó pero no se pudo actualizar. Escribinos.' }, 500);
   }
 
   return responder({

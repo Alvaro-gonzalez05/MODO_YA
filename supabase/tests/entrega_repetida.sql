@@ -37,11 +37,13 @@ begin
 
   select viajes_completados into viajes_antes from public.repartidores where id = rep;
 
-  -- ---- Un mandado, que se cobra entero en la puerta ---------------------------
+  -- ---- Un mandado ya pago ---------------------------
   perform set_config('request.jwt.claims', json_build_object('sub',u_cli)::text, true);
-  env := public.crear_mandado('Roca 400', -35.4761, -69.5839,
+  env := public.pedir_mandado('Roca 400', -35.4761, -69.5839,
                               'San Martin 500', -35.4769, -69.5852,
                               'Un sobre');
+  perform public.tomar_el_cobro(env.id);
+  env := public.confirmar_pago_mandado(env.id, 'test-pay-' || env.id, 'acreditado');
   perform set_config('request.jwt.claims', null, true);
 
   perform set_config('request.jwt.claims', json_build_object('sub',u_rep)::text, true);
@@ -87,9 +89,11 @@ begin
   -- diga qué pasó en vez de hablar de una transición.
   perform set_config('request.jwt.claims', null, true);
   perform set_config('request.jwt.claims', json_build_object('sub',u_cli)::text, true);
-  env := public.crear_mandado('Roca 400', -35.4761, -69.5839,
+  env := public.pedir_mandado('Roca 400', -35.4761, -69.5839,
                               'San Martin 500', -35.4769, -69.5852,
                               'Otro sobre');
+  perform public.tomar_el_cobro(env.id);
+  env := public.confirmar_pago_mandado(env.id, 'test-pay-' || env.id, 'acreditado');
   perform set_config('request.jwt.claims', null, true);
 
   perform set_config('request.jwt.claims', json_build_object('sub',u_rep)::text, true);
@@ -110,6 +114,8 @@ begin
   perform set_config('request.jwt.claims', null, true);
 
   -- ---- Limpieza --------------------------------------------------------------
+  delete from public.pagos where envio_id in
+    (select id from public.envios where cliente_id = cli);
   delete from public.envio_eventos where envio_id in
     (select id from public.envios where cliente_id = cli);
   delete from public.ofertas where envio_id in

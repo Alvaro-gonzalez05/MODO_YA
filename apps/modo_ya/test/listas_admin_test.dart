@@ -96,7 +96,7 @@ void main() {
     repartidorNombre: 'Juan Pérez Gutiérrez',
   );
 
-  // Un mandado: lo pidió un cliente, sin local, y el rider cobra en efectivo.
+  // Un mandado: lo pidió un cliente, sin local.
   final mandado = Envio(
     id: 'e2',
     codigo: 'MY-0043',

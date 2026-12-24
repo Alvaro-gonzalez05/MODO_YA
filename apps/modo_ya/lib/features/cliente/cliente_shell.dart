@@ -120,7 +120,11 @@ class _EnCurso {
   factory _EnCurso.mandado(Envio e) => _EnCurso(
         Symbols.sports_motorsports,
         'Tu mandado en curso',
-        e.repartidorNombre == null ? 'Buscando rider…' : 'Lo lleva ${e.repartidorNombre}',
+        e.esperaElPago
+            ? 'Falta pagarlo'
+            : e.repartidorNombre == null
+                ? 'Buscando rider…'
+                : 'Lo lleva ${e.repartidorNombre}',
         '/cliente/mandados',
       );
 
