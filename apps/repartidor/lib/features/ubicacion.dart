@@ -56,6 +56,12 @@ class UbicacionRider extends Notifier<Lectura?> {
   Position? _ultima;
   DateTime? _ultimoEnvio;
   var _segundoPlano = false;
+  var _compartiendo = false;
+  var _navegando = false;
+
+  /// Cada lectura del GPS apenas llega, para mover el mapa. A la base se manda
+  /// bastante más espaciado: ver [empezar].
+  final posicion = ValueNotifier<Position?>(null);
 
   /// Solo en desarrollo: si la PC no tiene GPS (o Windows tiene la ubicacion
   /// apagada), se usa el centro de Malargue para poder probar el flujo entero.
@@ -63,7 +69,10 @@ class UbicacionRider extends Notifier<Lectura?> {
 
   @override
   Lectura? build() {
-    ref.onDispose(parar);
+    ref.onDispose(() {
+      _navegando = false;
+      parar();
+    });
     return null;
   }
 
@@ -112,12 +121,16 @@ class UbicacionRider extends Notifier<Lectura?> {
   LecturaOk _lectura(double lat, double lng) =>
       _segundoPlano ? LecturaOk(lat, lng) : LecturaSinSegundoPlano(lat, lng);
 
+  /// Navegando hace falta cada paso; esperando, con saber la cuadra alcanza y
+  /// la batería dura el turno.
+  int get _metros => _navegando ? 0 : 15;
+
   LocationSettings get _ajustes => _esAndroid
       ? AndroidSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 15,
-          intervalDuration: const Duration(seconds: 10),
-          foregroundNotificationConfig: const ForegroundNotificationConfig(
+          distanceFilter: _metros,
+          intervalDuration: Duration(seconds: _navegando ? 1 : 10),
+          foregroundNotificationConfig: !_compartiendo ? null : const ForegroundNotificationConfig(
             notificationTitle: 'MODO YA Rider: conectado',
             notificationText: 'Mandando tu ubicación para ofrecerte envíos cercanos',
             notificationChannelName: 'Ubicación mientras estás conectado',
@@ -128,7 +141,7 @@ class UbicacionRider extends Notifier<Lectura?> {
       : _esIos
           ? AppleSettings(
               accuracy: LocationAccuracy.high,
-              distanceFilter: 15,
+              distanceFilter: _metros,
               activityType: ActivityType.automotiveNavigation,
               // iOS pausa las actualizaciones cuando cree que el celular está
               // quieto: un rider esperando en la puerta del local dejaría de
@@ -137,7 +150,7 @@ class UbicacionRider extends Notifier<Lectura?> {
               allowBackgroundLocationUpdates: true,
               showBackgroundLocationIndicator: true,
             )
-          : const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 15);
+          : LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: _metros);
 
   Future<Lectura> leer() async {
     if (simular && permitirSimularUbicacion) {
@@ -149,7 +162,7 @@ class UbicacionRider extends Notifier<Lectura?> {
       final p = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
       );
-      _ultima = p;
+      _recibir(p);
       return _lectura(p.latitude, p.longitude);
     } catch (e) {
       return LecturaError('No pudimos leer tu ubicación ($e).');
@@ -176,25 +189,58 @@ class UbicacionRider extends Notifier<Lectura?> {
 
   /// Empieza a escuchar el GPS (en Android, con el servicio en segundo plano).
   void empezar() {
-    parar();
+    _timer?.cancel();
+    _compartiendo = true;
     if (simular && permitirSimularUbicacion) {
       _timer = Timer.periodic(const Duration(seconds: 15), (_) => enviar());
       return;
     }
-    _gps = Geolocator.getPositionStream(locationSettings: _ajustes).listen(
-      (p) {
-        _ultima = p;
-        final hace = _ultimoEnvio == null ? null : DateTime.now().difference(_ultimoEnvio!);
-        if (hace == null || hace >= const Duration(seconds: 10)) _mandar(_lectura(p.latitude, p.longitude));
-      },
-      onError: (Object e) => state = LecturaError('No pudimos leer tu ubicación ($e).'),
-    );
+    _escuchar();
     // Aunque no se mueva, cada 30 s confirma que sigue ahí.
     _timer = Timer.periodic(const Duration(seconds: 30), (_) async {
       await _revisarPermiso();
       final p = _ultima;
       if (p != null) _mandar(_lectura(p.latitude, p.longitude));
     });
+  }
+
+  void _recibir(Position p) {
+    _ultima = p;
+    posicion.value = p;
+  }
+
+  /// Abre el GPS con los ajustes del momento, o lo cierra si ya nadie lo usa.
+  ///
+  /// De a uno: geolocator guarda un solo stream y, sin esperar a que cierre el
+  /// anterior, devuelve ese mismo con los ajustes viejos.
+  void _escuchar() => _turno = _turno.then((_) => _reabrir());
+  var _turno = Future<void>.value();
+
+  Future<void> _reabrir() async {
+    await _gps?.cancel();
+    _gps = null;
+    if (!(_compartiendo || _navegando) || (simular && permitirSimularUbicacion)) return;
+    _gps = Geolocator.getPositionStream(locationSettings: _ajustes).listen(
+      (p) {
+        _recibir(p);
+        final hace = _ultimoEnvio == null ? null : DateTime.now().difference(_ultimoEnvio!);
+        if (!_compartiendo || (hace != null && hace < const Duration(seconds: 10))) return;
+        // Se anota antes de que conteste la base: navegando hay una lectura por
+        // segundo y, con mala señal, se amontonaban los envíos.
+        _ultimoEnvio = DateTime.now();
+        _mandar(_lectura(p.latitude, p.longitude));
+      },
+      onError: (Object e) => state = LecturaError('No pudimos leer tu ubicación ($e).'),
+    );
+  }
+
+  /// El mapa de la navegación lo prende al entrar y lo apaga al salir. No
+  /// cambia lo que se comparte: el que no está conectado navega igual, y su
+  /// ubicación no sale del celular.
+  void navegar(bool si) {
+    if (_navegando == si) return;
+    _navegando = si;
+    _escuchar();
   }
 
   /// Si le saca el permiso de "todo el tiempo" desde los ajustes estando
@@ -214,11 +260,11 @@ class UbicacionRider extends Notifier<Lectura?> {
   void parar() {
     _timer?.cancel();
     _timer = null;
-    _gps?.cancel();
-    _gps = null;
+    _compartiendo = false;
+    _escuchar();
   }
 
-  bool get activo => _timer != null || _gps != null;
+  bool get activo => _compartiendo;
 }
 
 final ubicacionRiderProvider = NotifierProvider<UbicacionRider, Lectura?>(UbicacionRider.new);

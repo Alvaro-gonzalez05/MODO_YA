@@ -51,6 +51,8 @@ dependencies:
   # El rider saca la foto de su DNI, su licencia y su seguro desde la app: sin
   # esto la documentacion la tenia que mandar por WhatsApp.
   image_picker: ^1.2.3
+  flutter_tts: ^4.2.5
+  wakelock_plus: ^1.8.0
 
 dev_dependencies:
   flutter_test:
@@ -77,6 +79,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Las calles de la zona, para la navegación (tools/calles_de_malargue.py).
+  assets:
+    - assets/calles.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -131,11 +131,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // El mismo importe puede estar en el cartel, en el recuadro de la semana y en
-  // un renglón de los últimos viajes: lo que se mira es el cartel.
-  Finder enElCartel(String texto) =>
-      find.descendant(of: find.byType(MyHeroCard), matching: find.text(texto));
-
   group('El número de HOY', () {
     testWidgets('con dos mandados no dice que ganó: dice que tiene que rendir',
         (tester) async {
@@ -148,10 +143,10 @@ void main() {
         envios: [entregado('MY-1', enMano: 4500), entregado('MY-2', enMano: 4500)],
       );
 
-      expect(find.text('TENÉS QUE RENDIR'), findsOneWidget);
-      expect(enElCartel(r'$3.000'), findsOneWidget);
-      // El número viejo: lo ganado sin descontar nada.
-      expect(enElCartel(r'$6.000'), findsNothing);
+      expect(find.text('Tenés que rendir'), findsOneWidget);
+      expect(find.text('MODO YA te paga'), findsNothing);
+      expect(find.text('Ya lo cobraste en la puerta'), findsOneWidget);
+      expect(find.text(r'−$9.000'), findsOneWidget);
       expect(find.textContaining('juntaste'), findsWidgets);
     });
 
@@ -163,14 +158,12 @@ void main() {
         envios: [entregado('MY-3')],
       );
 
-      expect(enElCartel(r'$6.000'), findsOneWidget);
-      expect(find.textContaining(r'cargos $4.000'), findsOneWidget);
-      expect(find.text('TENÉS QUE RENDIR'), findsNothing);
-      // Sin descontar el cargo serían $10.000.
-      expect(enElCartel(r'$10.000'), findsNothing);
+      expect(find.text('MODO YA te paga'), findsOneWidget);
+      expect(find.text(r'$6.000'), findsOneWidget);
+      expect(find.text(r'−$4.000'), findsOneWidget);
     });
 
-    testWidgets('un día de ganancia pura no repite el número en el desglose',
+    testWidgets('un día de ganancia pura no muestra descuentos en cero',
         (tester) async {
       await abrirHoy(
         tester,
@@ -179,8 +172,9 @@ void main() {
         envios: [entregado('MY-4')],
       );
 
-      expect(find.text('1 viaje entregado'), findsOneWidget);
-      expect(find.textContaining('Ganaste'), findsNothing);
+      expect(find.text('1 viaje hoy'), findsOneWidget);
+      expect(find.text('Cargos'), findsNothing);
+      expect(find.text('Ya lo cobraste en la puerta'), findsNothing);
     });
 
     testWidgets('sin movimientos muestra un día en cero y no un error',
@@ -203,10 +197,11 @@ void main() {
         envios: [entregado('MY-5')],
       );
 
-      expect(find.text(r'$120.000'), findsOneWidget);
-      expect(find.text('40'), findsOneWidget);
-      // El rótulo dejó de prometer un recorte de los últimos 100.
-      expect(find.textContaining('últimos 100'), findsNothing);
+      await tester.tap(find.text('Semana'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(r'$120.000'), findsWidgets);
+      expect(find.text('40 viajes esta semana'), findsOneWidget);
     });
   });
 

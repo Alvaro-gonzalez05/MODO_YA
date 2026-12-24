@@ -114,7 +114,7 @@ abstract final class MyTheme {
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: false,
-          titleTextStyle: MyType.headlineSm,
+          titleTextStyle: MyType.headlineSm.copyWith(color: p.onSurface),
           systemOverlayStyle: p.esOscura ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         ),
 

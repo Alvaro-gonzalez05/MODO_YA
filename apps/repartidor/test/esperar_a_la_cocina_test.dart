@@ -2,7 +2,7 @@
 //
 // Desde 0084 el rider sale a buscar el pedido unos minutos antes de que esté
 // listo, y la base no lo deja marcarlo retirado hasta que el local toque
-// "Listo". El botón tiene que esperar en vez de dar error.
+// "Listo". No hay nada que deslizar hasta entonces, en vez de dar error.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,18 @@ import 'package:go_router/go_router.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
+import 'package:modo_ya_repartidor/features/deslizar.dart';
 import 'package:modo_ya_repartidor/features/servicio_page.dart';
+
+final _pasos = <String>[];
+
+class _EnviosFalso implements EnviosRepository {
+  @override
+  Future<void> avanzar(String envioId, EstadoEnvio a) async => _pasos.add('$envioId ${a.name}');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +53,8 @@ void main() {
       overrides: [
         sesionActualProvider.overrideWith((ref) async => null),
         envioProvider(envio.id).overrideWith((ref) => Stream.value(envio)),
+        enviosDelRepartidorProvider.overrideWith((ref) => Stream.value([envio])),
+        enviosRepositoryProvider.overrideWith((ref) => _EnviosFalso()),
       ],
       child: MaterialApp.router(theme: MyTheme.claro, routerConfig: router),
     ));
@@ -50,26 +63,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  MyBotonAccion boton(WidgetTester tester) => tester.widget<MyBotonAccion>(find.byType(MyBotonAccion));
-
-  testWidgets('con la cocina sin terminar, el botón espera', (tester) async {
+  testWidgets('con la cocina sin terminar, no se puede retirar', (tester) async {
     await abrir(tester, enElLocal(pedidoId: 'p1'));
 
-    expect(find.text('Esperando que lo marquen listo'), findsOneWidget);
-    expect(boton(tester).onPressed, isNull);
-    expect(find.textContaining('Te avisamos apenas el local lo marque listo'), findsOneWidget);
+    expect(find.text('Lo están terminando'), findsOneWidget);
+    expect(find.text('Te avisamos apenas salga'), findsOneWidget);
+    expect(find.byType(Deslizar), findsNothing);
   });
 
-  testWidgets('cuando el local lo marca listo, lo puede retirar', (tester) async {
+  testWidgets('cuando el local lo marca listo, lo desliza y sale', (tester) async {
+    _pasos.clear();
     await abrir(tester, enElLocal(pedidoId: 'p1', listoEn: DateTime(2026, 12, 22, 20, 50)));
 
-    expect(find.text('Retiré el pedido'), findsOneWidget);
-    expect(boton(tester).onPressed, isNotNull);
+    expect(find.text('¡Está listo!'), findsOneWidget);
+    expect(find.text('Ya lo tengo'), findsOneWidget);
+
+    // Un roce no alcanza: hay que llevarlo hasta el final.
+    final desde = tester.getTopLeft(find.byType(Deslizar)) + const Offset(30, 30);
+    await tester.dragFrom(desde, const Offset(90, 0));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(_pasos, isEmpty);
+
+    await tester.dragFrom(desde, const Offset(700, 0));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(_pasos, ['e1 retirado', 'e1 enCamino']);
   });
 
   testWidgets('un envío de cadetería no espera a ninguna cocina', (tester) async {
     await abrir(tester, enElLocal());
 
-    expect(find.text('Retiré el pedido'), findsOneWidget);
+    expect(find.text('Lo están terminando'), findsNothing);
+    expect(find.byType(Deslizar), findsOneWidget);
   });
 }

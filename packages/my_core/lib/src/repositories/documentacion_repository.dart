@@ -133,8 +133,8 @@ class CarpetaRider {
   String get titular {
     if (total == 0) return 'No se le pide documentación para su vehículo';
     if (completa) return 'Documentación completa';
-    if (vencidos > 0) return vencidos == 1 ? 'Tiene 1 documento vencido' : 'Tiene $vencidos documentos vencidos';
-    if (rechazados > 0) return rechazados == 1 ? 'Le rechazamos 1 documento' : 'Le rechazamos $rechazados documentos';
+    if (vencidos > 0) return vencidos == 1 ? 'Hay 1 documento vencido' : 'Hay $vencidos documentos vencidos';
+    if (rechazados > 0) return rechazados == 1 ? 'Hay 1 documento rechazado' : 'Hay $rechazados documentos rechazados';
     if (faltantes > 0) return faltantes == 1 ? 'Falta 1 documento' : 'Faltan $faltantes documentos';
     return enRevision == 1 ? '1 documento esperando revisión' : '$enRevision documentos esperando revisión';
   }

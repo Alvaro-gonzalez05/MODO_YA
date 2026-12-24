@@ -1,8 +1,8 @@
-// El diálogo del código de entrega, sin base.
+// El código de entrega, sin base.
 //
-// Existe por un botón que mentía: "Confirmar" se veía habilitado siempre
-// (`onPressed: () => _c.text.length == 4 ? ... : null` nunca es null) y con
-// menos de 4 dígitos el rider lo tocaba y no pasaba nada, sin ningún mensaje.
+// El rider lo carga con una mano: se confirma solo al cuarto número y, si no
+// es, se borra para probar de nuevo. Nunca antes del cuarto: había un botón
+// "Confirmar" que con menos no hacía nada y no lo decía.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +11,19 @@ import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
 import 'package:modo_ya_repartidor/features/servicio_page.dart';
+
+class _EnviosFalso implements EnviosRepository {
+  final probados = <String>[];
+
+  @override
+  Future<void> confirmarEntrega(String envioId, String codigo) async {
+    probados.add(codigo);
+    if (codigo != '1234') throw 'El código no es ese.';
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,60 +45,45 @@ void main() {
     repartidorNombre: 'Rider',
   );
 
-  Future<void> abrirDialogo(WidgetTester tester) async {
+  testWidgets('se confirma solo al cuarto número y, si está mal, se borra', (tester) async {
+    final repo = _EnviosFalso();
     await tester.pumpWidget(ProviderScope(
       overrides: [
         // Sin Supabase inicializado: la sesión se resuelve vacía.
         sesionActualProvider.overrideWith((ref) async => null),
         envioProvider(envio.id).overrideWith((ref) => Stream.value(envio)),
+        enviosDelRepartidorProvider.overrideWith((ref) => Stream.value([envio])),
+        enviosRepositoryProvider.overrideWith((ref) => repo),
       ],
-      child: MaterialApp(
-        theme: MyTheme.claro,
-        home: ServicioEnCursoPage(envioId: envio.id),
-      ),
+      child: MaterialApp(theme: MyTheme.claro, home: ServicioEnCursoPage(envioId: envio.id)),
     ));
-    // Pumps a mano y no pumpAndSettle: el mapa del servicio nunca se queda
-    // quieto, asi que esperar a que no haya nada animando no termina.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    await tester.tap(find.text('Confirmar entrega'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-  }
-
-  VoidCallback? botonConfirmar(WidgetTester tester) =>
-      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Confirmar')).onPressed;
-
-  group('Confirmar el código de entrega', () {
-    testWidgets('arranca deshabilitado y se habilita con los 4 dígitos',
-        (tester) async {
-      await abrirDialogo(tester);
-
-      expect(find.text('Código de entrega'), findsOneWidget);
-      expect(botonConfirmar(tester), isNull, reason: 'sin nada escrito no se puede confirmar');
-
-      await tester.enterText(find.byType(TextField), '12');
+    // Pumps a mano y no pumpAndSettle: hay cosas que nunca se quedan quietas.
+    Future<void> esperar() async {
       await tester.pump();
-      expect(botonConfirmar(tester), isNull, reason: 'con 2 digitos tampoco');
+      await tester.pump(const Duration(milliseconds: 600));
+    }
 
-      await tester.enterText(find.byType(TextField), '1234');
-      await tester.pump();
-      expect(botonConfirmar(tester), isNotNull, reason: 'con los 4 ya se puede');
-    });
+    Future<void> marcar(String numeros) async {
+      for (final n in numeros.split('')) {
+        await tester.tap(find.widgetWithText(TextButton, n));
+        await tester.pump();
+      }
+    }
 
-    testWidgets('confirmar con los 4 dígitos cierra el diálogo', (tester) async {
-      await abrirDialogo(tester);
+    await esperar();
+    await tester.tap(find.text('Ya llegué'));
+    await esperar();
+    expect(find.text('Pedile el código a Clienta'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '1234');
-      await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Confirmar'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+    await marcar('123');
+    expect(repo.probados, isEmpty, reason: 'con tres no se manda nada');
+    await marcar('9');
+    await esperar();
+    await esperar();
+    expect(repo.probados, ['1239']);
 
-      // Se cerró: lo que viene después es la llamada a la base, que acá falla
-      // y se muestra como error. Lo que importa es que el diálogo devolvió.
-      expect(find.text('Código de entrega'), findsNothing);
-    });
+    await marcar('1234');
+    await esperar();
+    expect(repo.probados, ['1239', '1234'], reason: 'el malo se borró solo');
   });
 }

@@ -117,10 +117,22 @@ abstract final class MyMapa {
       if (puntos.length < 2) return recta;
       // Mismo cosido de puntas que en la consulta directa: el camino viene
       // pegado al eje de la calle y la casa puede estar en mitad de cuadra.
-      if (metrosEntre(puntos.first, desde) > 5) puntos.insert(0, desde);
+      final corrido = metrosEntre(puntos.first, desde) > 5 ? 1 : 0;
+      if (corrido == 1) puntos.insert(0, desde);
       if (metrosEntre(puntos.last, hasta) > 5) puntos.add(hasta);
       final segundos = (cuerpo['segundos'] as num?)?.round();
-      return MyRuta(puntos: puntos, duracion: segundos == null ? null : Duration(seconds: segundos));
+      return MyRuta(
+        puntos: puntos,
+        duracion: segundos == null ? null : Duration(seconds: segundos),
+        giros: [
+          for (final g in ((cuerpo['giros'] as List?) ?? const []).cast<Map>())
+            MyGiro(
+              indice: (g['indice'] as num).toInt() + corrido,
+              tipo: '${g['tipo']}',
+              calle: g['calle'] as String?,
+            ),
+        ],
+      );
     } catch (_) {
       return recta;
     }
@@ -491,7 +503,7 @@ class _SelectorPuntoState extends State<_SelectorPunto> {
 
 /// Una ruta calculada entre dos puntos: por donde se va y cuanto tarda.
 class MyRuta {
-  const MyRuta({required this.puntos, this.duracion, this.esRecta = false});
+  const MyRuta({required this.puntos, this.duracion, this.esRecta = false, this.giros = const []});
 
   /// El camino, punto por punto. Siempre tiene al menos dos.
   final List<LatLng> puntos;
@@ -502,6 +514,19 @@ class MyRuta {
   /// true cuando [puntos] es la linea recta de reserva porque el servicio de
   /// routing no contesto. Sirve para no mostrar un ETA que no existe.
   final bool esRecta;
+
+  /// Dónde hay que doblar. Vacío si el servidor de rutas no lo dijo.
+  final List<MyGiro> giros;
+}
+
+/// Un giro del camino: en qué punto de [MyRuta.puntos], hacia dónde y a qué
+/// calle. Los nombres de [tipo] los pone la función `ruta` (giros.ts).
+class MyGiro {
+  const MyGiro({required this.indice, required this.tipo, this.calle});
+
+  final int indice;
+  final String tipo;
+  final String? calle;
 }
 
 /// Un marcador sobre el mapa.

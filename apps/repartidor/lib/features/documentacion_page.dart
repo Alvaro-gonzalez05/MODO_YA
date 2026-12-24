@@ -2,105 +2,48 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Mi documentación: qué le pide MODO YA según su vehículo, qué subió y qué
-/// dijo la administración de cada cosa.
-class DocumentacionPage extends ConsumerWidget {
-  const DocumentacionPage({super.key});
+/// Los papeles que le pide MODO YA según su vehículo, qué subió y qué dijo la
+/// administración de cada uno. Va adentro del perfil: en una pantalla aparte
+/// casi nadie se enteraba de que le faltaba algo.
+class MisPapeles extends ConsumerWidget {
+  const MisPapeles({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rider = ref.watch(repartidorActualProvider).value;
-    final carpeta = ref.watch(miCarpetaProvider);
-
-    return MyPagina(
-      volver: () => context.canPop() ? context.pop() : context.go('/perfil'),
-      rotulo: 'Mi cuenta',
-      titulo: 'Mi documentación',
-      bajada: 'Saca la foto y la administración la revisa',
-      onRefresh: () async {
+    return MyAsync(
+      valor: ref.watch(miCarpetaProvider),
+      onReintentar: () {
         ref.invalidate(documentosExigidosProvider);
         ref.invalidate(documentacionProvider);
       },
-      children: [
-        MyAsync(
-          valor: carpeta,
-          onReintentar: () {
-            ref.invalidate(documentosExigidosProvider);
-            ref.invalidate(documentacionProvider);
-          },
-          datos: (c) {
-            if (rider == null) return const SizedBox.shrink();
-            return Column(
+      datos: (c) => rider == null
+          ? const SizedBox.shrink()
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Resumen(carpeta: c, vehiculo: rider.vehiculo),
-                const SizedBox(height: MySpacing.md),
-                for (final r in c.renglones) ...[
-                  _Renglon(renglon: r, repartidorId: rider.id),
-                  const SizedBox(height: MySpacing.xs),
-                ],
-                const SizedBox(height: MySpacing.md),
-                MyCard(
-                  color: MyColors.secondaryContainer,
-                  shadows: const [],
-                  child: Row(
-                    children: [
-                      Icon(Symbols.shield, color: MyColors.secondary),
-                      const SizedBox(width: MySpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'Tus archivos los ve solamente la administración de MODO YA. '
-                          'Ningún local ni cliente tiene acceso.',
-                          style: MyType.bodySm.copyWith(color: MyColors.onSecondaryFixed),
-                        ),
-                      ),
-                    ],
-                  ),
+                Text(
+                  c.total == 0
+                      ? 'Para ${rider.vehiculo.label.toLowerCase()} no se pide ninguno.'
+                      : c.completa
+                          ? 'Los tenés todos al día.'
+                          : c.titular,
+                  style: MyType.bodyMd.copyWith(color: MyColors.onSurfaceVariant),
+                ),
+                for (final r in c.renglones) _Renglon(renglon: r, repartidorId: rider.id),
+                const SizedBox(height: MySpacing.xs),
+                Text(
+                  'Los ve solamente la administración de MODO YA: ningún local ni cliente.',
+                  style: MyType.bodySm.copyWith(color: MyColors.onSurfaceVariant),
                 ),
               ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _Resumen extends StatelessWidget {
-  const _Resumen({required this.carpeta, required this.vehiculo});
-
-  final CarpetaRider carpeta;
-  final Vehiculo vehiculo;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = carpeta;
-    return MyHeroCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MyBadge(
-            c.completa ? 'AL DÍA' : 'TE FALTA ALGO',
-            tone: c.completa ? MyBadgeTone.success : MyBadgeTone.dark,
-          ),
-          const SizedBox(height: MySpacing.sm),
-          Text(c.titular, style: MyType.headlineMd.copyWith(color: MyColors.inverseOnSurface)),
-          const SizedBox(height: MySpacing.xxs),
-          Text(
-            c.total == 0
-                ? 'Para ${vehiculo.label.toLowerCase()} no se pide documentación.'
-                : '${c.alDia} de ${c.total} aprobados · ${vehiculo.label}',
-            style: MyType.bodyMd.copyWith(color: MyColors.inverseOnSurface.withValues(alpha: 0.72)),
-          ),
-        ],
-      ),
+            ),
     );
   }
 }
@@ -160,66 +103,45 @@ class _RenglonState extends ConsumerState<_Renglon> {
       _ => (Symbols.add_a_photo, MyColors.outline, 'Todavía no lo subiste'),
     };
 
-    return MyCard(
-      padding: const EdgeInsets.all(MySpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final detalle = r.rechazado && d?.observacion != null
+        ? d!.observacion!
+        : r.alDia && d?.venceEn != null
+            ? 'Vence el ${Formato.fechaCorta(d!.venceEn!)}'
+            : null;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(icono, color: color, fill: r.alDia ? 1 : 0),
-              const SizedBox(width: MySpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.tipo, style: MyType.labelLg),
-                    Text(estado, style: MyType.bodySm.copyWith(color: MyColors.secondary)),
-                  ],
+          Icon(icono, color: color, fill: r.alDia ? 1 : 0, size: 28),
+          const SizedBox(width: MySpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r.tipo, style: MyType.labelLg.copyWith(fontSize: 15)),
+                Text(
+                  [estado, if (!r.obligatorio) 'ya no se pide', ?detalle].join(' · '),
+                  style: MyType.bodyMd.copyWith(
+                    color: r.rechazado || r.vencido ? MyColors.error : MyColors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              if (!r.obligatorio) const MyBadge('Ya no se pide', tone: MyBadgeTone.neutral),
-            ],
-          ),
-          if (r.rechazado && d?.observacion != null) ...[
-            const SizedBox(height: MySpacing.sm),
-            MyCard(
-              color: MyColors.errorContainer,
-              shadows: const [],
-              padding: const EdgeInsets.all(MySpacing.sm),
-              child: Text(
-                d!.observacion!,
-                style: MyType.bodySm.copyWith(color: MyColors.onErrorContainer),
-              ),
+              ],
             ),
-          ],
-          if (r.alDia && d?.venceEn != null) ...[
-            const SizedBox(height: MySpacing.xxs),
-            Text(
-              'Vence el ${Formato.fechaCorta(d!.venceEn!)}',
-              style: MyType.bodySm.copyWith(color: MyColors.secondary),
-            ),
-          ],
-          const SizedBox(height: MySpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (r.subido)
-                MyBoton(
-                  label: _abriendo ? 'Abriendo…' : 'Ver',
-                  icon: Symbols.visibility,
-                  tipo: MyBotonTipo.texto,
-                  onPressed: _abriendo ? null : _ver,
-                ),
-              const SizedBox(width: MySpacing.xs),
-              MyBoton(
-                label: r.subido ? 'Subir de nuevo' : 'Subir',
-                icon: Symbols.photo_camera,
-                tipo: r.leFaltaAlRider ? MyBotonTipo.principal : MyBotonTipo.secundario,
-                onPressed: _subir,
-              ),
-            ],
           ),
+          const SizedBox(width: MySpacing.xs),
+          if (r.leFaltaAlRider)
+            MyBoton(label: 'Sacar foto', icon: Symbols.photo_camera, onPressed: _subir)
+          else
+            PopupMenuButton<void>(
+              tooltip: 'Opciones de ${r.tipo}',
+              enabled: !_abriendo,
+              icon: Icon(Symbols.more_vert, color: MyColors.onSurface),
+              itemBuilder: (_) => [
+                PopupMenuItem(onTap: _ver, child: const Text('Ver el que subiste')),
+                PopupMenuItem(onTap: _subir, child: const Text('Subir uno nuevo')),
+              ],
+            ),
         ],
       ),
     );

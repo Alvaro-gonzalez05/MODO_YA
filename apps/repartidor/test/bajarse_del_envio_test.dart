@@ -60,6 +60,7 @@ void main() {
       overrides: [
         sesionActualProvider.overrideWith((ref) async => null),
         envioProvider(envio.id).overrideWith((ref) => Stream.value(envio)),
+        enviosDelRepartidorProvider.overrideWith((ref) => Stream.value([envio])),
         enviosRepositoryProvider.overrideWith((ref) => repo),
       ],
       child: MaterialApp.router(theme: MyTheme.claro, routerConfig: router),

@@ -16,10 +16,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
+import 'package:modo_ya_repartidor/features/deslizar.dart';
+import 'package:modo_ya_repartidor/features/detalle_de_viaje.dart';
 import 'package:modo_ya_repartidor/features/inicio_page.dart';
 import 'package:modo_ya_repartidor/features/oferta_sheet.dart';
 import 'package:modo_ya_repartidor/features/servicio_page.dart';
-import 'package:modo_ya_repartidor/features/servicios_page.dart';
 import 'package:modo_ya_repartidor/features/ubicacion.dart';
 
 /// La ubicación ya "andando": así el inicio de un rider conectado no intenta
@@ -95,12 +96,12 @@ void main() {
 
   group('El servicio en curso', () {
     for (final (estado, paso) in [
-      (EstadoEnvio.asignado, 'Paso 1 de 4'),
-      (EstadoEnvio.enLocal, 'Paso 2 de 4'),
-      (EstadoEnvio.retirado, 'Paso 3 de 4'),
-      (EstadoEnvio.enCamino, 'Paso 4 de 4'),
+      (EstadoEnvio.asignado, 'Ya llegué'),
+      (EstadoEnvio.enLocal, 'Ya tengo los 2'),
+      (EstadoEnvio.retirado, 'Salgo para el cliente'),
+      (EstadoEnvio.enCamino, 'Ya llegué'),
     ]) {
-      testWidgets('${estado.label}: no desborda y dice en qué paso va', (tester) async {
+      testWidgets('${estado.label}: no desborda y el botón que sigue está a mano', (tester) async {
         pantalla(tester, celular);
         final e = envio('1', estado);
         await tester.pumpWidget(ProviderScope(
@@ -114,10 +115,12 @@ void main() {
         ));
         await esperar(tester);
 
-        expect(find.textContaining(paso), findsOneWidget);
-        // La lista es perezosa: lo de abajo recién existe al bajar.
-        await tester.scrollUntilVisible(find.textContaining('MY-E-002'), 200, scrollable: find.byType(Scrollable).first);
-        expect(find.textContaining('MY-E-002'), findsOneWidget, reason: 'el otro envío que lleva');
+        expect(find.text(paso).hitTestable(), findsOneWidget);
+        // El otro que lleva. En el local salen juntos, con el nombre de cada uno.
+        expect(
+          find.textContaining(estado == EstadoEnvio.enLocal ? ' y lo de ' : 'MY-E-002'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       });
     }
@@ -134,9 +137,14 @@ void main() {
       ));
       await esperar(tester);
 
-      await tester.scrollUntilVisible(find.byTooltip('Llamar'), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.byTooltip('Llamar'), findsOneWidget);
-      expect(find.text('Confirmar entrega').hitTestable(), findsOneWidget, reason: 'el botón está fijo abajo');
+      expect(find.byTooltip('Llamar').hitTestable(), findsOneWidget);
+      expect(find.text('Ya llegué').hitTestable(), findsOneWidget, reason: 'el botón está fijo abajo');
+
+      // El teclado del código es lo más alto de la app: tiene que entrar.
+      await tester.tap(find.text('Ya llegué'));
+      await esperar(tester);
+      expect(find.widgetWithText(TextButton, '0'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -173,7 +181,7 @@ void main() {
       await abrirOferta(tester);
 
       expect(find.text('Aceptar').hitTestable(), findsOneWidget);
-      expect(find.text('Rechazar').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Rechazar').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -238,7 +246,7 @@ void main() {
     ));
     await esperar(tester);
 
-    await tester.tap(find.text('Conectarme'));
+    await tester.dragFrom(tester.getTopLeft(find.byType(Deslizar)) + const Offset(30, 30), const Offset(300, 0));
     await esperar(tester);
     await tester.tap(find.text('Entendido, seguir'));
     await esperar(tester);
@@ -247,22 +255,15 @@ void main() {
     await tester.tap(find.text('Abrir ajustes'));
     await esperar(tester);
     expect(ubicacion.vecesQueAbrioAjustes, 1);
-    expect(find.text('Desconectado'), findsOneWidget);
+    expect(find.text('Estás desconectado'), findsOneWidget);
   });
 
-  testWidgets('en Servicios, uno entregado abre su detalle encima de la lista', (tester) async {
+  testWidgets('el detalle de un viaje dice lo que ganó y lo que juntó', (tester) async {
     pantalla(tester, celular);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        sesionActualProvider.overrideWith((ref) async => null),
-        enviosDelRepartidorProvider.overrideWith((ref) => Stream.value([envio('5', EstadoEnvio.entregado)])),
-      ],
-      child: MaterialApp(theme: MyTheme.claro, home: const Scaffold(body: ServiciosPage())),
+    await tester.pumpWidget(MaterialApp(
+      theme: MyTheme.claro,
+      home: Scaffold(body: SingleChildScrollView(child: DetalleDeViaje(envio: envio('5', EstadoEnvio.entregado)))),
     ));
-    await esperar(tester);
-    expect(tester.takeException(), isNull);
-
-    await tester.tap(find.text('MY-E-005'));
     await esperar(tester);
 
     expect(find.text('Ganaste'), findsOneWidget);

@@ -22,11 +22,16 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: Versión de los archivos, para probarlos o subirlos a mano a la tienda (1.2.3)
+        default: '0.0.0'
 
 env:
   FLUTTER_VERSION: '3.47.4'
   # URL + publishable key (pública por diseño). Ver .gitignore.
   CONFIG: env/publico.json
+  VERSION_A_MANO: ${{ inputs.version || '0.0.0' }}
 
 jobs:
   android:
@@ -56,7 +61,7 @@ jobs:
       # no instala una actualización con un versionCode menor.
       - name: Versión desde el tag
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="$VERSION_A_MANO"; fi
           IFS=. read -r mayor menor parche <<< "$v"
           echo "VERSION=$v" >> "$GITHUB_ENV"
           echo "BUILD=$(( ${mayor:-0} * 10000 + ${menor:-0} * 100 + ${parche:-0} ))" >> "$GITHUB_ENV"
@@ -183,7 +188,7 @@ jobs:
       - name: Compilar y armar el instalador
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.0.0' }
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { $env:VERSION_A_MANO }
           .\installer\armar_windows.ps1 -Version $version -Entorno $env:CONFIG
           New-Item -ItemType Directory -Force salida | Out-Null
           Move-Item "build\instaladores\MODO_YA_Setup_$version.exe" salida\MODO_YA-Windows-Setup.exe

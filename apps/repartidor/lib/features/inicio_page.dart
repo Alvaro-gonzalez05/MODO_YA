@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:my_core/my_core.dart';
 import 'package:my_ui/my_ui.dart';
 
+import '../navegacion/camino.dart';
+import '../navegacion/mapa_vivo.dart';
+import '../navegacion/pantalla_con_mapa.dart';
+import 'deslizar.dart';
 import 'notificaciones.dart';
-import 'oferta_sheet.dart';
 import 'ubicacion.dart';
 
-/// Inicio del rider (B2). Conectarme / desconectarme y espera de ofertas.
+/// Lo que ganó hoy, de la misma función que arma la liquidación.
+final miHoyProvider = Provider<PendienteRider?>((ref) {
+  final ahora = DateTime.now();
+  final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+  return ref.watch(miLiquidacionDeRiderProvider((desde: hoy, hasta: hoy))).value;
+});
+
+/// Inicio del rider (B2): el mapa, conectarse, y la espera de pedidos. Las
+/// ofertas las atiende el contenedor (`RepartidorShell`).
 class InicioRepartidorPage extends ConsumerStatefulWidget {
   const InicioRepartidorPage({super.key});
 
@@ -18,39 +30,6 @@ class InicioRepartidorPage extends ConsumerStatefulWidget {
 }
 
 class _InicioRepartidorPageState extends ConsumerState<InicioRepartidorPage> {
-  /// Ofertas ya mostradas, para no abrir dos veces la misma.
-  final _vistas = <String>{};
-  var _mostrando = false;
-
-  Future<void> _atender(OfertaServicio oferta) async {
-    if (_mostrando || _vistas.contains(oferta.id) || oferta.vencida) return;
-    _mostrando = true;
-    _vistas.add(oferta.id);
-
-    final respuesta = await OfertaSheet.mostrar(context, oferta);
-    _mostrando = false;
-    if (!mounted) return;
-
-    // Si se vencio no se llama a nada: la base ya la cierra sola y la pasa al
-    // siguiente rider.
-    if (respuesta == RespuestaOferta.vencio) return;
-    try {
-      await ref.read(enviosRepositoryProvider).responderOferta(oferta.id, acepta: respuesta == RespuestaOferta.acepta);
-      if (respuesta != RespuestaOferta.acepta || !mounted) return;
-      await mostrarExito(
-        context,
-        titulo: '¡Servicio tuyo!',
-        mensaje: oferta.envio.esMandado
-            ? 'Andá a retirarlo a ${oferta.envio.origen.calle}.'
-            : 'Andá a buscarlo a ${oferta.envio.comercioNombre}.',
-        icono: Symbols.sports_motorsports,
-      );
-      if (mounted) context.push('/servicio/${oferta.envio.id}');
-    } catch (e) {
-      if (mounted) mostrarError(context, e);
-    }
-  }
-
   Future<void> _cambiarConexion(bool conectar) async {
     final ubicacion = ref.read(ubicacionRiderProvider.notifier);
     try {
@@ -163,214 +142,188 @@ class _InicioRepartidorPageState extends ConsumerState<InicioRepartidorPage> {
       }
     });
 
-    ref.listen(ofertasProvider, (_, ahora) {
-      final primera = ahora.value?.firstOrNull;
-      if (primera != null) _atender(primera);
-    });
+    final l = lectura is LecturaOk ? lectura : null;
 
-    return Column(
-      children: [
-        MyTopBar(
-          zona: 'Malargüe',
-          onPerfil: () => context.go('/perfil'),
-          // Lo que manda la administración a los riders.
-          trailing: const MiCampanita(),
+    return PantallaConMapa(
+      abajo: MySpacing.dockClearance,
+      mapa: (tapado) => ValueListenableBuilder(
+        valueListenable: ubic.posicion,
+        builder: (context, p, _) => MapaVivo(
+          vista: VistaMapa.yo,
+          yo: p != null
+              ? aMetros(LatLng(p.latitude, p.longitude))
+              : l == null
+                  ? null
+                  : aMetros(LatLng(l.lat, l.lng)),
+          rumbo: 0.5,
+          zoom: conectado ? 0.62 : 1,
+          arriba: 150,
+          abajo: tapado,
+          radar: conectado && enCurso.isEmpty,
+          apagado: !conectado,
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(MySpacing.screenEdge, MySpacing.xs, MySpacing.screenEdge, MySpacing.dockClearance),
-            children: [
-              if (rider != null && !rider.aprobacion.puedeOperar)
-                MyCard(
-                  color: MyColors.errorContainer,
-                  shadows: const [],
-                  child: Text(
-                    'Tu cuenta está ${rider.aprobacion.label.toLowerCase()}. Hablalo con la administración.',
-                    style: MyType.labelLg.copyWith(color: MyColors.onErrorContainer),
-                  ),
-                )
-              else
-                _TarjetaConexion(
-                  conectado: conectado,
-                  nombre: rider?.nombre ?? '',
-                  onCambiar: _cambiarConexion,
-                ),
-
-              // Antes la documentacion no tenia pantalla: el rider no sabia que
-              // se le pedia ni que le faltaba, y la administracion lo aprobaba
-              // a ciegas. El aviso va en el inicio porque el perfil casi nadie
-              // lo abre.
-              if (carpeta != null && !carpeta.completa) ...[
-                const SizedBox(height: MySpacing.sm),
-                MyCard(
-                  color: MyColors.primaryFixed,
-                  shadows: const [],
-                  onTap: () => context.go('/perfil/documentacion'),
-                  child: Row(
-                    children: [
-                      Icon(Symbols.badge, color: MyColors.onPrimaryFixed, fill: 1),
-                      const SizedBox(width: MySpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(carpeta.titular,
-                                style: MyType.labelLg.copyWith(color: MyColors.onPrimaryFixed)),
-                            Text(
-                              'Tocá para subirla. Sin la documentación al día no podés trabajar.',
-                              style: MyType.bodySm.copyWith(color: MyColors.onPrimaryFixedVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Symbols.chevron_right, color: MyColors.onPrimaryFixed),
-                    ],
-                  ),
-                ),
-              ],
-
-              if (conectado && lectura != null) ...[
-                const SizedBox(height: MySpacing.sm),
-                _EstadoUbicacion(lectura: lectura),
-              ],
-
-              if (permitirSimularUbicacion) ...[
-                const SizedBox(height: MySpacing.xs),
-                SwitchListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  value: ubic.simular,
-                  onChanged: (v) => setState(() => ubic.simular = v),
-                  title: Text('Simular ubicación (solo desarrollo)', style: MyType.labelMd),
-                  subtitle: Text('La app usa el centro de Malargüe si esta PC no tiene GPS', style: MyType.bodySm),
-                ),
-              ],
-
-              if (enCurso.isNotEmpty) ...[
-                const SizedBox(height: MySpacing.lg),
-                Text(
-                  enCurso.length > 1 ? 'Llevás ${enCurso.length} envíos' : 'Tu envío en curso',
-                  style: MyType.headlineMd,
-                ),
-              ],
-              for (final e in enCurso) ...[
-                const SizedBox(height: MySpacing.sm),
-                _ServicioEnCurso(
-                  envio: e,
-                  orden: enCurso.length > 1 ? '${enCurso.indexOf(e) + 1} de ${enCurso.length}' : null,
-                ),
-              ],
-              // Desde 0077 al que reparte le pueden llegar ofertas, hasta dos
-              // envíos a la vez: que no se sorprenda con una a mitad de camino,
-              // ni espere una que no va a llegar.
-              if (conectado && enCurso.isNotEmpty) ...[
-                const SizedBox(height: MySpacing.sm),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Symbols.info, size: 18, color: MyColors.secondary),
-                    const SizedBox(width: MySpacing.xs),
-                    Expanded(
-                      child: Text(
-                        enCurso.length >= 2
-                            ? 'Con dos envíos encima no te llegan ofertas nuevas hasta que entregues uno.'
-                            : 'Mientras repartís te puede llegar otro envío. Llevás hasta dos a la vez.',
-                        style: MyType.bodySm.copyWith(color: MyColors.secondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-
-              const SizedBox(height: MySpacing.lg),
-              Text('Tu jornada', style: MyType.headlineMd),
-              const SizedBox(height: MySpacing.sm),
-              MyStatRow(tiles: [
-                MyStatTile(icon: Symbols.package_2, value: '${rider?.viajesCompletados ?? 0}', label: 'Viajes'),
-                MyStatTile(icon: Symbols.star, value: (rider?.reputacion ?? 5).toStringAsFixed(1), label: 'Reputación'),
-                MyStatTile(icon: Symbols.two_wheeler, value: rider?.vehiculo.label ?? '-', label: 'Vehículo'),
-              ]),
-
-              const SizedBox(height: MySpacing.lg),
-              if (conectado && enCurso.isEmpty)
-                MyCard(
-                  child: Column(
-                    children: [
-                      const MyCargando(size: 44, padding: EdgeInsets.zero),
-                      const SizedBox(height: MySpacing.md),
-                      Text('Esperando pedidos', style: MyType.headlineSm),
-                      Text(
-                        'Cuando haya un envío cerca te aparece acá. Deja la app abierta.',
-                        style: MyType.bodyMd.copyWith(color: MyColors.secondary),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              if (!conectado)
-                const MyEmptyState(
-                  icon: Symbols.wifi_off,
-                  title: 'Estás desconectado',
-                  message: 'Conectate para recibir ofertas de envíos cerca tuyo.',
-                ),
-            ],
-          ),
+      ),
+      encima: (_) => [
+        Align(
+          alignment: Alignment.topCenter,
+          child: _Cabecera(nombre: rider?.nombre ?? '', hoy: ref.watch(miHoyProvider)),
         ),
       ],
+      hoja: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rider != null && !rider.aprobacion.puedeOperar)
+            TituloDeHoja(
+              'Tu cuenta está ${rider.aprobacion.label.toLowerCase()}',
+              bajada: 'Hablalo con la administración.',
+            )
+          else if (!conectado)
+            const TituloDeHoja('Estás desconectado', bajada: 'Conectate y te empiezan a llegar pedidos.')
+          else if (enCurso.isEmpty)
+            const TituloDeHoja(
+              'Buscando pedidos…',
+              bajada: 'Guardá el celular tranquilo: cuando haya uno, suena.',
+            ),
+          if (enCurso.isNotEmpty) ...[
+            if (!conectado) const SizedBox(height: MySpacing.md),
+            TituloDeHoja(enCurso.length > 1 ? 'Llevás ${enCurso.length} envíos' : 'Tu envío en curso'),
+            for (final e in enCurso) ...[
+              const SizedBox(height: MySpacing.sm),
+              _ServicioEnCurso(
+                envio: e,
+                orden: enCurso.length > 1 ? '${enCurso.indexOf(e) + 1} de ${enCurso.length}' : null,
+              ),
+            ],
+            // Desde 0077 al que reparte le pueden llegar ofertas, hasta dos
+            // envíos a la vez: que no se sorprenda con una a mitad de camino,
+            // ni espere una que no va a llegar.
+            if (conectado) ...[
+              const SizedBox(height: MySpacing.sm),
+              Text(
+                enCurso.length >= 2
+                    ? 'Con dos envíos encima no te llegan ofertas nuevas hasta que entregues uno.'
+                    : 'Mientras repartís te puede llegar otro envío. Llevás hasta dos a la vez.',
+                style: MyType.bodyMd.copyWith(color: MyColors.onSurfaceVariant),
+              ),
+            ],
+          ],
+
+          // Va en el inicio porque el perfil casi nadie lo abre, y sin los
+          // papeles al día no puede trabajar.
+          if (carpeta != null)
+            if (_avisoDePapeles(carpeta) case (final titulo, final texto)?)
+              AvisoDeHoja(
+                icono: Symbols.badge,
+                titulo: titulo,
+                texto: texto,
+                onTap: () => context.go('/perfil'),
+              ),
+
+          if (conectado && lectura != null) _EstadoUbicacion(lectura: lectura),
+
+          if (permitirSimularUbicacion)
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              value: ubic.simular,
+              onChanged: (v) => setState(() => ubic.simular = v),
+              title: Text('Simular ubicación (solo desarrollo)', style: MyType.labelMd),
+            ),
+        ],
+      ),
+      pie: rider != null && !rider.aprobacion.puedeOperar
+          ? null
+          : conectado
+              ? Deslizar(
+                  key: const ValueKey('desconectar'),
+                  texto: 'Deslizá para desconectarte',
+                  oscuro: true,
+                  onListo: () => _cambiarConexion(false),
+                )
+              : Deslizar(
+                  key: const ValueKey('conectar'),
+                  texto: 'Deslizá para conectarte',
+                  onListo: () => _cambiarConexion(true),
+                ),
     );
+  }
+
+  /// Lo que falta, o lo que está por vencer: si se entera el día que venció,
+  /// ese día no trabaja.
+  static (String, String)? _avisoDePapeles(CarpetaRider c) {
+    if (!c.completa && c.total > 0) {
+      return (c.titular, 'Sin la documentación al día no podés trabajar.');
+    }
+    final hoy = DateTime.now();
+    for (final r in c.exigidos) {
+      final vence = r.documento?.venceEn;
+      if (vence == null) continue;
+      final dias = DateTime(vence.year, vence.month, vence.day).difference(DateTime(hoy.year, hoy.month, hoy.day)).inDays;
+      if (dias < 0 || dias > 15) continue;
+      final cuando = switch (dias) { 0 => 'vence hoy', 1 => 'vence mañana', _ => 'vence en $dias días' };
+      return ('${r.tipo}: $cuando', 'Sacale una foto al nuevo.');
+    }
+    return null;
   }
 }
 
-class _TarjetaConexion extends StatelessWidget {
-  const _TarjetaConexion({required this.conectado, required this.nombre, required this.onCambiar});
+/// "Hola, Nico. Hoy ganaste $6.000".
+class _Cabecera extends StatelessWidget {
+  const _Cabecera({required this.nombre, required this.hoy});
 
-  final bool conectado;
   final String nombre;
-  final Future<void> Function(bool) onCambiar;
+  final PendienteRider? hoy;
 
   @override
   Widget build(BuildContext context) {
-    if (!conectado) {
-      return MyCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final viajes = hoy?.envios ?? 0;
+    final chico = MyType.bodyMd.copyWith(color: MyColors.onPrimary, fontWeight: FontWeight.w500);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // La hora y la batería en negro: sobre el amarillo el blanco no se lee.
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+          MySpacing.screenEdge,
+          MediaQuery.paddingOf(context).top + MySpacing.sm,
+          MySpacing.screenEdge,
+          MySpacing.lg,
+        ),
+        decoration: BoxDecoration(
+          color: MyColors.primary,
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(MyRadius.hero)),
+          boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 6))],
+        ),
+        child: Row(
           children: [
-            const MyOverline('Estado'),
-            Text('Desconectado', style: MyType.headlineLg),
-            Text('No vas a recibir ofertas', style: MyType.bodyMd.copyWith(color: MyColors.secondary)),
-            const SizedBox(height: MySpacing.md),
-            MyBotonAccion(label: 'Conectarme', icon: Symbols.bolt, onPressed: () => onCambiar(true)),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${nombre.isEmpty ? '' : 'Hola, ${nombre.split(' ').first}. '}Hoy ganaste',
+                    style: chico,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  MyNumeroAnimado(
+                    valor: hoy?.ganancias ?? 0,
+                    formato: Formato.pesos,
+                    style: MyType.displayLg.copyWith(
+                      color: MyColors.onPrimary,
+                      fontSize: 40,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text('$viajes ${viajes == 1 ? 'viaje' : 'viajes'}', style: chico),
+                ],
+              ),
+            ),
+            // Lo que manda la administración a los riders.
+            const MiCampanita(size: 46),
           ],
         ),
-      );
-    }
-    return MyHeroCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Wrap: en un celular angosto el botón pasa abajo de la pastilla en
-          // vez de desbordar la tarjeta.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: MySpacing.sm,
-            children: [
-              const MyBadge('CONECTADO', tone: MyBadgeTone.dark, dot: true),
-              TextButton(
-                onPressed: () => onCambiar(false),
-                style: TextButton.styleFrom(foregroundColor: MyColors.inverseOnSurface),
-                child: const Text('Desconectarme'),
-              ),
-            ],
-          ),
-          const SizedBox(height: MySpacing.md),
-          Text(nombre.isEmpty ? 'Listo para trabajar' : 'Hola, ${nombre.split(' ').first}',
-              style: MyType.headlineLg.copyWith(color: MyColors.inverseOnSurface)),
-          Text(
-            'Tu ubicación se comparte solo mientras estás conectado.',
-            style: MyType.bodyMd.copyWith(color: MyColors.inverseOnSurface.withValues(alpha: 0.72)),
-          ),
-        ],
       ),
     );
   }
@@ -409,6 +362,8 @@ class _EstadoUbicacion extends ConsumerWidget {
         ],
       );
     }
+    // Si anda bien no hace falta decirlo: ya se ve en el mapa.
+    if (l is LecturaOk && !l.simulada) return const SizedBox.shrink();
     final (icono, texto, color) = switch (l) {
       LecturaOk(simulada: true) => (Symbols.science, 'Ubicación simulada (centro de Malargüe)', MyColors.secondary),
       LecturaOk() => (Symbols.my_location, 'Ubicación enviada', MyColors.success),

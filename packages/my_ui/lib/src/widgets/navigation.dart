@@ -340,12 +340,16 @@ class MyDockScaffold extends StatelessWidget {
     required this.onSelect,
     this.appBar,
     this._backgroundColor,
+    this.conEtiquetas = false,
   });
 
   final Widget body;
   final List<MyDockItem> items;
   final int currentIndex;
   final ValueChanged<int> onSelect;
+
+  /// Ver [MyDock.conEtiquetas].
+  final bool conEtiquetas;
   final PreferredSizeWidget? appBar;
   final Color? _backgroundColor;
   Color get backgroundColor => _backgroundColor ?? MyColors.surface;
@@ -364,6 +368,7 @@ class MyDockScaffold extends StatelessWidget {
               items: items,
               currentIndex: currentIndex,
               onSelect: onSelect,
+              conEtiquetas: conEtiquetas,
             ),
           ),
         ],
